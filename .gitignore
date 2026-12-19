@@ -1,0 +1,23 @@
+# Dependencies and build output
+node_modules/
+
+# Local agent and editor config (machine-specific, may contain local permissions)
+.claude/
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Secrets and logs (none exist today; guard against future ones)
+.env
+.env.*
+*.log
+
+# Local backup of the previous homepage preview (restorable; not part of the project)
+design/homepage-preview-v1-ivory-gold/
+
+# Stale screenshots: they still show the old ivory/gold palette and need a scripted drag to regenerate
+design/homepage-preview/hero-deck-swipe-*.png
