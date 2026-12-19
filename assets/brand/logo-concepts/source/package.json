@@ -1,0 +1,12 @@
+{
+  "name": "framesetu-logo-concepts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "^5.2.0",
+    "@fontsource/jost": "^5.2.0",
+    "@fontsource/montserrat": "^5.2.0",
+    "opentype.js": "^2.0.2"
+  }
+}
