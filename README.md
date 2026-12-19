@@ -22,17 +22,18 @@ Planned stack (per the master prompt): Next.js App Router, TypeScript, Tailwind 
 .
 ├── README.md                  this file
 ├── BRIEF.md                   running project brief: decisions, scope, milestones, references
-├── prompts/                   master build prompts. Current: 06. 00 to 05 are superseded, kept for history
-├── inputs/                    the owner's and client's inputs, verbatim
+├── prompts/                   master build prompts. Current: 07 (v6 plus the About page and founders). 00 to 06 are superseded, kept for history
+├── inputs/                    the owner's and client's inputs, verbatim (item 4 prompt, item 6 client notes, item 7 About-page and founder copy)
+├── drafts/                    messages for the owner to send (the photograph and social-link request for the Our Story page); none has been sent
 ├── assets/brand/
 │   ├── logo/                  CURRENT logo kit: Maison style, Midnight Platinum (SVG, PNG, icons, preview, build scripts)
 │   ├── logo-v1/               the original kit (champagne-gold brackets, light and bold sans), kept for reference
 │   ├── logo-concepts/         the four logo styles and five colour themes compared before the choice
 │   └── logo-original.jpg      the client's original logo file
-└── design/homepage-preview/   homepage design direction (source, standalone viewer, screenshots)
+└── design/homepage-preview/   homepage and About page design direction (source, standalone viewer, screenshots)
 ```
 
-Start with `BRIEF.md`, then `prompts/06-master-prompt-v6-platform.md`.
+Start with `BRIEF.md`, then `prompts/07-master-prompt-v7-platform.md`.
 
 ## Brand
 
@@ -57,6 +58,7 @@ Start with `BRIEF.md`, then `prompts/06-master-prompt-v6-platform.md`.
 - **Open it:** open `standalone-preview.html` in a browser. It switches device, theme and type pairing, and runs the swipeable style deck, shortlist and compare. It loads fonts from Google Fonts, so it needs a connection.
 - **Source:** `Main.dc.html` is the source of the design canvas.
 - **Screenshots:** `desktop-light.png`, `desktop-dark.png`, `mobile-light.png`, plus section shots.
+- **About page ("Our Story" in the menu; draft, Layout A chosen by the owner):** the preview bar has a Homepage/Our Story switch. The page has two layouts (Layout A, the owner's choice, and Layout B, kept as a fallback) and a founder-card switch (Cards now, + Links, + Links + story) that shows how the cards grow once social links and a written story exist. Every photograph is a labelled placeholder until the client's official photographs arrive. Screenshots: `about-layout-a-*.png` and `about-layout-b-*.png`. The live copy below has it (published 2026-12-20).
 - **Live copy:** https://claude.ai/artifact/2Dsmz8zpcRMHCcmX3aQY19 (public).
 
 ## Rebuilding the logo kit
