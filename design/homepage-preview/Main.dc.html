@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FRAMESETU homepage</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&amp;family=Jost:wght@300;400;500;600&amp;family=Montserrat:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit;text-decoration:none}
+.root{min-height:100vh;background:var(--page);font-family:var(--fb);color:var(--fg)}
+.pbar{position:sticky;top:0;z-index:70;display:flex;align-items:center;justify-content:space-between;gap:16px;height:48px;padding:0 20px;background:#101214;color:#F3EFE6;font-size:13px;overflow:hidden;white-space:nowrap}
+.seg{display:inline-flex;border:1px solid #3a3f43;border-radius:999px;padding:3px}.seg button{border:0;background:transparent;color:#F3EFE6;padding:0 14px;border-radius:999px;font-size:13px;min-height:32px}.seg button.on{background:#F3EFE6;color:#101214}
+.pbar .g{display:flex;gap:12px}.pbar .t{overflow:hidden;text-overflow:ellipsis}
+.site{container-type:inline-size;container-name:site;position:relative;overflow-x:clip;margin:0 auto;background:var(--bg);color:var(--fg);font-size:16px;line-height:1.5}.site.m{box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(0,0,0,.28)}
+.serif{font-family:var(--fd);font-weight:var(--fw);letter-spacing:-.01em}.wrap{max-width:1240px;margin:0 auto;padding-left:40px;padding-right:40px}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:var(--goldtext)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;border:1px solid var(--fg);background:transparent;color:var(--fg);font-weight:500;font-size:15px;transition:transform .2s,background .2s;white-space:nowrap}.btn:hover{transform:translateY(-1px)}.btn-p{background:var(--btnbg);color:var(--btnfg);border-color:var(--btnbg)}.btn-g{background:var(--gold);border-color:var(--gold);color:#0A1226}
+.chip{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;font-size:14px;transition:border-color .2s,background .2s}.chip:hover{border-color:var(--gold)}.chip.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hdr{position:sticky;top:48px;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}.hdr-in{display:flex;align-items:center;gap:28px;height:76px}.logo{display:block;width:190px;color:var(--fg)}.logo svg{display:block;width:100%;height:auto}
+.nav{display:flex;gap:26px;margin-left:12px;font-size:15px}.nav a{padding:8px 2px;border-bottom:1px solid transparent}.nav a:hover{border-color:var(--gold)}.hdr-r{margin-left:auto;display:flex;align-items:center;gap:12px}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;display:inline-flex;align-items:center;justify-content:center}.slp{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);font-size:14px}.slp b{font-weight:600;color:var(--goldtext)}.show-sm{display:none}
+.mmenu{border-top:1px solid var(--line);padding:8px 0 16px}.mmenu a{display:block;padding:12px 0;font-size:18px;border-bottom:1px solid var(--line)}
+.hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);grid-template-areas:"top hv" "srch hv" ". hd";column-gap:64px;padding-top:56px;padding-bottom:80px}.hl-top{grid-area:top;align-self:end}.hl-srch{grid-area:srch;align-self:start;position:relative;z-index:40}.hl-dial{grid-area:hd;padding:0 22px}.hl-pop{grid-area:hp;display:none}.hv{grid-area:hv}.hm{display:block}.only-sm{display:none}.h1{font-size:60px;font-size:calc(clamp(46px,6.2cqi,88px)*var(--dh));line-height:.98;margin:18px 0 22px}.h1 em{font-style:italic;color:var(--goldtext)}.lead{max-width:30em;font-size:18px;color:var(--muted);margin:0 0 28px}
+.srch{position:relative}.sbox{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 20px;box-shadow:0 12px 40px rgba(10,18,36,.08)}.sbox svg{color:var(--muted)}.sbox:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(159,171,194,.35),0 12px 40px rgba(10,18,36,.08)}.sbox input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:16px;color:var(--fg);outline:0;height:44px}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 10px);z-index:20;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px;box-shadow:0 24px 60px rgba(10,18,36,.18)}.sug h4{margin:10px 10px 4px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:500}.sug button{display:flex;width:100%;text-align:left;border:0;background:transparent;padding:10px 12px;border-radius:12px;font-size:15px}.sug button:hover{background:var(--bg2)}
+.pop{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;align-items:center;font-size:14px;color:var(--muted)}.pop .chip{min-height:36px;font-size:13px}
+.hv{position:relative;padding:22px}.hframe{position:relative;aspect-ratio:4/5;border-radius:3px;overflow:hidden;background:#222}.bk{position:absolute;width:64px;height:64px;border:3px solid var(--gold);z-index:4;pointer-events:none}.bk-tl{top:0;left:0;border-right:0;border-bottom:0}.bk-br{bottom:0;right:0;border-left:0;border-top:0}
+.hcap{position:absolute;left:0;right:0;bottom:0;padding:110px 26px 24px;background:linear-gradient(0deg,rgba(0,0,0,.68),transparent);color:#fff;z-index:3}.hcount{position:absolute;left:22px;top:20px;z-index:3;color:#fff;font-size:12px;letter-spacing:.22em}.hcap .k{font-size:12px;letter-spacing:.2em;text-transform:uppercase}.hcap .n{font-size:calc(46px*var(--ds));line-height:1.05;margin:4px 0 6px}.hcap .s{font-size:13px;opacity:.9}.dial{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.sec{padding:84px 0;scroll-margin-top:130px}.sec-h{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:36px}.h2{font-size:44px;font-size:calc(clamp(34px,4.4cqi,60px)*var(--ds));line-height:1.02;margin:12px 0 0}.sub{max-width:28em;margin:0;color:var(--muted);font-size:17px}
+.cats{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px}.cat{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:420px;padding:26px;border-radius:3px;overflow:hidden;color:#fff}.cat1{grid-column:span 7}.cat2{grid-column:span 5}.cat3{grid-column:span 5}.cat4{grid-column:span 7}
+.cat .scrim{position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.74),rgba(0,0,0,.04) 64%)}.cat>*{position:relative}.cat .num{font-size:13px;letter-spacing:.2em}.cat .nm{font-size:calc(48px*var(--ds));line-height:1;margin:0}.cat .sv{margin:12px 0 0;font-size:14px;max-width:34em;opacity:.94}.cat .bt{display:block;padding-right:64px}.cat .go{position:absolute;right:26px;bottom:26px}.go{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.75);display:inline-flex;align-items:center;justify-content:center;transition:background .2s,color .2s}.cat:hover .go{background:#fff;color:#0A1226}
+.frame:before,.frame:after{content:"";position:absolute;width:26px;height:26px;border:2px solid var(--gold);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:6}.frame:before{top:12px;left:12px;border-right:0;border-bottom:0;transform:translate(6px,6px)}.frame:after{bottom:12px;right:12px;border-left:0;border-top:0;transform:translate(-6px,-6px)}.frame:hover:before,.frame:hover:after{opacity:1;transform:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.mas{column-count:3;column-gap:18px}.tile{position:relative;display:block;break-inside:avoid;margin:0 0 18px;border-radius:3px;overflow:hidden}.tile-hit{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;z-index:2}.tcap{position:absolute;left:0;right:0;bottom:0;padding:56px 16px 14px;background:linear-gradient(0deg,rgba(0,0,0,.66),transparent);color:#fff;z-index:3;font-size:13px;pointer-events:none}.tcap b{display:block;font-weight:500;font-size:15px}
+.save{position:absolute;right:10px;top:10px;z-index:7;width:44px;height:44px;border-radius:50%;border:0;background:rgba(241,244,250,.94);color:#0A1226;display:inline-flex;align-items:center;justify-content:center}.save.on{background:var(--gold)}
+.srow,.cgrid,.lgrid,.tgrid{scrollbar-width:thin;scrollbar-color:rgba(70,85,122,.5) transparent}.srow::-webkit-scrollbar,.cgrid::-webkit-scrollbar,.lgrid::-webkit-scrollbar,.tgrid::-webkit-scrollbar{height:6px}.srow::-webkit-scrollbar-thumb,.cgrid::-webkit-scrollbar-thumb,.lgrid::-webkit-scrollbar-thumb,.tgrid::-webkit-scrollbar-thumb{background:rgba(70,85,122,.5);border-radius:6px}.srow::-webkit-scrollbar-track,.cgrid::-webkit-scrollbar-track,.lgrid::-webkit-scrollbar-track,.tgrid::-webkit-scrollbar-track{background:transparent}.srow{display:flex;gap:18px;overflow-x:auto;padding-bottom:18px;scroll-snap-type:x mandatory}.scard{position:relative;flex:0 0 250px;aspect-ratio:3/4;border-radius:3px;overflow:hidden;scroll-snap-align:start;color:#fff;display:flex;align-items:flex-end}.scard .tcap{padding-top:90px;font-size:14px}.scard .nm{font-size:calc(30px*var(--ds));line-height:1.05;display:block;margin-bottom:4px}
+.cgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.ccard{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:3px;overflow:hidden;padding:0;transition:border-color .25s}.ccard:hover,.ccard:focus-within{border-color:var(--goldtext);transform:none;box-shadow:none}.cmedia{position:relative;display:grid;grid-template-columns:1.35fr 1fr;grid-template-rows:1fr 1fr;gap:2px;aspect-ratio:4/3.4;border-radius:0;overflow:hidden;background:var(--card)}.cmedia .cm1{grid-row:span 2}.cmedia .cm2,.cmedia .cm3{min-height:0}.crole{position:absolute;left:0;bottom:0;display:inline-flex;align-items:center;padding:8px 14px;border-radius:0;background:rgba(10,18,36,.74);border:0;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#F1F4FA;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:500}.csave{position:absolute;right:10px;top:10px;z-index:3;width:44px;height:44px;border-radius:50%;border:0;background:rgba(241,244,250,.94);color:#0A1226;display:inline-flex;align-items:center;justify-content:center}.csave:before{display:none}.csave svg{position:relative}.csave.on:before{background:var(--gold);border-color:var(--gold)}.csave.on{background:var(--gold);color:#0A1226}.csave.on svg{fill:currentColor}.cbody{display:flex;flex-direction:column;gap:14px;padding:20px 20px 0}.cid{display:flex;flex-direction:column;gap:6px;margin:0;position:static}.cav{flex:none;width:52px;height:52px;border:3px solid var(--card);box-shadow:0 6px 16px -6px rgba(10,18,36,.35);background:var(--bg2)}.cname{font-size:calc(26px*var(--ds));line-height:1.08;font-weight:500;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cbody .sub2{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:5px;margin-top:3px;flex-wrap:wrap}.cbody .sub2 svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}.ctags{display:flex;flex-wrap:wrap;gap:4px 0}.ctag{padding:0;border-radius:0;background:none;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;color:var(--muted)}.cfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px -20px 0;padding:0 20px;min-height:58px;border-top:1px solid var(--line)}.cfoot .price{font-size:14px;white-space:nowrap}.cfoot .price b{font-weight:500}.cgo{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;font-weight:500;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--fg);white-space:nowrap;transition:color .2s}.cgo svg{width:16px;height:16px;padding:0;border-radius:0;background:none;color:inherit;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}.cnum{margin:0;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:500;color:var(--goldtext)}.ctag+.ctag:before{content:"\00b7";margin:0 9px;color:var(--goldtext)}.cgo:hover,.cgo:focus-visible{color:var(--goldtext)}.cbr{position:absolute;inset:12px;z-index:2;pointer-events:none;opacity:0;transition:opacity .3s;filter:drop-shadow(0 0 1.5px rgba(10,18,36,.7))}.cbr:before,.cbr:after{content:"";position:absolute;width:22px;height:22px;border:0 solid #F1F4FA}.cbr:before{left:0;top:0;border-left-width:2px;border-top-width:2px}.cbr:after{right:0;bottom:0;border-right-width:2px;border-bottom-width:2px}.ccard:hover .cbr,.ccard:focus-within .cbr{opacity:1}@media (prefers-reduced-motion:reduce){.cbr,.ccard,.cgo,.cgo svg{transition:none}}.cgo:hover svg{transform:translateX(3px)}.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.strip div{aspect-ratio:1/1.25;border-radius:2px}.av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg2);border:1px solid var(--line);font-size:20px}.vb{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--goldtext);font-weight:500}.vb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.mu{color:var(--muted);font-size:14px}.price{font-size:14px;color:var(--fg)}
+.locs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line)}.loc{display:flex;flex-direction:column;gap:2px;padding:22px 12px 22px 0;border-bottom:1px solid var(--line);transition:padding .25s}.loc:hover{padding-left:10px}.loc .n{font-size:calc(36px*var(--ds));line-height:1.05}.loc .m{font-size:13px;color:var(--muted)}.near{margin:22px 0 0;color:var(--muted);font-size:15px}
+.how{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:64px;align-items:start}.step{display:grid;grid-template-columns:56px 1fr;gap:18px;padding:22px 0;border-top:1px solid var(--line)}.step .n{font-size:38px;line-height:1;color:var(--goldtext)}.step h3{margin:0 0 4px;font-size:20px;font-weight:500}.step p{margin:0;color:var(--muted)}
+.enq{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:24px;box-shadow:0 30px 70px rgba(10,18,36,.10)}.etabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.f label{display:block;font-size:12px;letter-spacing:.06em;color:var(--muted);margin:0 0 4px}.f input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font:inherit;font-size:15px;color:var(--fg)}.f.w{grid-column:span 2}.consent{display:flex;gap:10px;align-items:flex-start;margin:16px 0;font-size:13.5px;color:var(--muted)}.consent i{flex:none;width:18px;height:18px;border:1.5px solid var(--gold);border-radius:4px;margin-top:2px}
+.tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.tcard{border:1px solid var(--line);border-radius:6px;padding:26px;background:var(--card)}.tcard .lv{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--goldtext);font-weight:500}.tcard h3{font-size:calc(30px*var(--ds));line-height:1.05;margin:10px 0 10px}.tcard p{margin:0;color:var(--muted);font-size:15px}.pledge{display:flex;gap:28px;flex-wrap:wrap;margin-top:28px;font-size:15px}.pledge span{display:inline-flex;gap:10px;align-items:center}
+.join{background:#0A1226;color:#F1F4FA;padding:96px 0}.join .eyebrow{color:#B9C5DE}.join .h2{font-size:56px;font-size:calc(clamp(38px,5.4cqi,76px)*var(--ds))}.jg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:56px;align-items:end}.jl{list-style:none;margin:0;padding:0;display:grid;gap:14px}.jl li{display:flex;gap:12px;align-items:flex-start;padding-bottom:14px;border-bottom:1px solid rgba(241,244,250,.18);color:#DDE3F0}.jl svg{color:#B9C5DE;margin-top:2px}.join .btn{border-color:#F1F4FA;color:#F1F4FA}.join .btn-g{border-color:#9FABC2;color:#0A1226}
+.foot{background:var(--bg2);border-top:1px solid var(--line);padding:64px 0 130px}.fcols{display:grid;grid-template-columns:1.5fr repeat(3,1fr);gap:32px}.fcols h5{margin:0 0 14px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:500;color:var(--goldtext)}.fcols a{display:block;padding:5px 0;font-size:15px;color:var(--fg)}.fcols a:hover{color:var(--goldtext)}.fine{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.dock{position:sticky;bottom:0;height:0;z-index:55}.tray{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;padding:10px 10px 10px 18px;background:var(--fg);color:var(--bg);border-radius:999px;box-shadow:0 20px 50px rgba(0,0,0,.3);white-space:nowrap}.slot{width:44px;height:44px;border-radius:50%;border:1.5px dashed rgba(127,127,127,.8);display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:#fff}.slot.f{border:2px solid var(--gold)}.tray .btn{min-height:44px;border-color:var(--bg);color:var(--bg)}.tray .btn-g{border-color:var(--gold);color:#0A1226}.tray .cnt{font-size:14px}
+.tabbar{display:none;position:absolute;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px 12px;grid-template-columns:repeat(4,1fr)}.tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:48px;justify-content:center;font-size:11.5px;color:var(--muted);position:relative}.tabbar a b{position:absolute;top:2px;right:calc(50% - 22px);background:var(--gold);color:#0A1226;border-radius:999px;font-size:11px;padding:0 5px;min-width:16px;text-align:center}
+.ov.m{align-items:flex-end;padding:0}.ov.m .mc{max-width:390px;border-radius:18px 18px 0 0;max-height:86vh}.ov{position:fixed;inset:0;z-index:100;background:rgba(5,10,24,.62);display:flex;align-items:center;justify-content:center;padding:20px}.mc{position:relative;background:var(--bg);color:var(--fg);border-radius:10px;width:100%;max-width:520px;max-height:90vh;overflow:auto}.mc.wide{max-width:980px}.mc .x{position:absolute;right:12px;top:12px;z-index:5;width:44px;height:44px;border-radius:50%;border:0;background:rgba(241,244,250,.94);color:#0A1226;display:inline-flex;align-items:center;justify-content:center}.mb{padding:22px 24px 24px}.mrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.cmpg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.cmpc{border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:10px;font-size:14.5px}.cmpc .l{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}.empty{align-items:center;justify-content:center;text-align:center;color:var(--muted);min-height:200px;border-style:dashed}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:120;background:#0A1226;color:#F1F4FA;padding:12px 20px;border-radius:999px;font-size:14px;box-shadow:0 12px 30px rgba(0,0,0,.3)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.deck{position:relative;aspect-ratio:4/5;isolation:isolate;overflow:visible;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;outline-offset:4px}.deck:active{cursor:grabbing}
+.dcard{position:absolute;top:0;bottom:42px;left:9%;width:82%;border-radius:28px;overflow:hidden;box-shadow:0 16px 28px -16px rgba(10,18,36,.5),0 3px 8px -3px rgba(10,18,36,.2);will-change:transform,opacity;transform-origin:50% 100%;backface-visibility:hidden}.dcard .dv{position:absolute;inset:0;background:linear-gradient(0deg,rgba(26,15,10,.82) 0,rgba(26,15,10,.4) 34%,transparent 60%),linear-gradient(180deg,rgba(26,15,10,.4),transparent 28%),linear-gradient(135deg,rgba(255,255,255,.16),transparent 36%)}.dshade{position:absolute;inset:0;background:var(--dimc,#0A1226);z-index:6;pointer-events:none}
+.dcard.on{box-shadow:0 36px 54px -28px rgba(10,18,36,.6),0 10px 22px -10px rgba(10,18,36,.28)}
+.dtop{position:absolute;left:20px;right:20px;top:20px;display:flex;justify-content:space-between;align-items:center;z-index:4;color:#fff}.dchip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 12px;border-radius:999px;background:rgba(10,18,36,.36);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:12.5px;letter-spacing:.06em}.dchip i{width:6px;height:6px;border-radius:50%;background:var(--gold)}.dcount{font-size:12.5px;letter-spacing:.16em;font-variant-numeric:tabular-nums;text-shadow:0 1px 10px rgba(0,0,0,.5)}.dcount b{font-weight:600}.dcount span{opacity:.62}
+.dcap{position:absolute;left:24px;right:20px;bottom:22px;z-index:4;color:#fff}.dcap .k{font-size:11px;letter-spacing:.24em;text-transform:uppercase;opacity:.8}.dcap .n{font-size:42px;font-size:calc(42px*var(--ds));line-height:1;margin:6px 0 16px}.dm{display:flex;align-items:center;gap:8px;font-size:13px}.dpills{display:flex;flex-wrap:wrap;gap:8px;min-width:0}.dpill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.22);white-space:nowrap}.dpill svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.dgo{flex:none;margin-left:auto;width:50px;height:50px;border-radius:50%;background:#F1F4FA;color:#0A1226;display:inline-flex;align-items:center;justify-content:center;transition:transform .25s}.dgo:hover{transform:scale(1.07)}
+.dctl{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px}.dbtn{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:inline-flex;align-items:center;justify-content:center;transition:border-color .2s,transform .2s}.dbtn:hover{border-color:var(--gold)}.dbtn:active{transform:scale(.94)}.dbtn.off{opacity:.4;pointer-events:none}.dnext{flex:none;height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--btnbg);color:var(--btnfg);display:inline-flex;align-items:center;gap:8px;font-weight:500;font-size:15px;transition:transform .2s}.dnext:active{transform:scale(.97)}
+.sico{display:none}.sbox .btn svg{color:var(--btnfg)}.dticks{display:flex;gap:2px}.dtick{position:relative;width:22px;height:44px;border:0;background:transparent;padding:0}.dtick:after{content:"";position:absolute;left:2px;right:2px;top:50%;height:3px;margin-top:-1.5px;border-radius:2px;background:var(--line);transition:background .3s}.dtick.on:after{background:var(--gold)}.dhint{margin:2px 0 0;text-align:center;font-size:13px;color:var(--muted)}
+.lgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;align-items:start}.ltile{position:relative;display:block;aspect-ratio:3/4;border-radius:6px;overflow:hidden;color:#fff;isolation:isolate;transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s}.ltile:nth-child(5n+2),.ltile:nth-child(5n+4){margin-top:28px}.ltile:hover,.ltile:focus-visible{transform:translateY(-6px);box-shadow:0 24px 50px rgba(10,18,36,.3)}
+.lbg{position:absolute;inset:0;z-index:-2;transition:transform .9s cubic-bezier(.2,.8,.2,1)}.ltile:hover .lbg{transform:scale(1.08)}.lscrim{position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(0,0,0,.8),rgba(0,0,0,0) 68%)}.lnum{position:absolute;top:14px;left:16px;font-size:12px;letter-spacing:.2em;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.linfo{position:absolute;left:16px;right:16px;bottom:16px;display:flex;flex-direction:column;gap:5px}.lpin{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;opacity:.95;text-shadow:0 1px 8px rgba(0,0,0,.5)}.lpin svg{width:15px;height:15px;fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.lname{font-size:30px;font-size:calc(30px*var(--ds));line-height:1.05}
+.lgo{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s}.lgo svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ltile:hover .lgo,.ltile:focus-visible .lgo{opacity:1;transform:none}@media (hover:none){.lgo{opacity:1;transform:none}}
+.lreq{display:flex;align-items:center;justify-content:center;text-align:center;border:1.5px dashed var(--gold);background:transparent;color:var(--fg);padding:20px}.lreq .lname{font-size:26px}.lreq p{margin:8px 0 0;font-size:14px;color:var(--muted)}
+@container site (max-width:900px){.wrap{padding-left:24px;padding-right:24px}.hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "srch" "hv" "hd";padding-top:32px;padding-bottom:56px}.hl-top{align-self:auto}.hl-dial{padding:0}.deck{overflow-x:clip}.nav,.hide-sm{display:none}.show-sm{display:inline-flex}.cat1,.cat2,.cat3,.cat4{grid-column:span 6}.cat{min-height:300px}.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.how{grid-template-columns:minmax(0,1fr);gap:36px}.tgrid{grid-template-columns:minmax(0,1fr)}.jg{grid-template-columns:minmax(0,1fr);gap:32px}.locs{grid-template-columns:repeat(3,minmax(0,1fr))}.fcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sec{padding:64px 0}.sec-h{flex-direction:column;align-items:flex-start;gap:12px}.hdr-in{gap:14px}.lgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.ltile{margin-top:0!important}}
+@container site (max-width:560px){
+.sbox>svg{display:none}.stx{display:none}.sico{display:block}.sbox .btn{width:46px;min-width:46px;padding:0}.sbox{padding-left:20px}.eyebrow{letter-spacing:.14em;font-size:11.5px}.wrap{padding-left:20px;padding-right:20px}.logo{width:148px}.hdr-in{height:60px;gap:10px}.slp{display:none}.btn{padding:0 18px}.sec{padding:56px 0}.sec-h{margin-bottom:24px}.h2{font-size:34px;font-size:calc(34px*var(--ds))}.sub{font-size:16px}
+.hero{padding-top:24px;padding-bottom:40px}.h1{font-size:44px;font-size:calc(44px*var(--ds));margin:12px 0 14px}.lead{font-size:16px;margin:0 0 20px}.hv{padding:10px 0 0;margin:0 -20px}.bk{display:none}.deck{aspect-ratio:5/6}.dticks{display:none}.dcap .n{font-size:calc(36px*var(--ds))}.dtop{left:16px;right:16px;top:16px}.dcap{left:20px;right:16px;bottom:18px}.hl-dial{padding:0}
+.dial,.pop,.chips{flex-wrap:nowrap;overflow-x:auto;margin-left:-20px;margin-right:-20px;padding:2px 20px 6px;scrollbar-width:none}.dial .chip,.pop .chip,.chips .chip{flex:none;min-height:44px}.dial{margin-top:14px}.pop{margin-top:6px}
+.cats{gap:12px}.cat{min-height:0;aspect-ratio:3/4;padding:16px}.cat .nm{font-size:26px;font-size:calc(26px*var(--ds))}.cat .sv{display:none}.cat .num{font-size:12px}.cat .go{right:12px;top:12px;bottom:auto;width:36px;height:36px}.cat .bt{padding-right:0}.cat .nm{max-width:9em}
+.mas{column-count:2;column-gap:12px}.tile{margin-bottom:12px}.tcap{padding:40px 12px 10px;font-size:12px}.tcap b{font-size:13px}.save{width:44px;height:44px;right:6px;top:6px}
+.scard{flex-basis:62%}.srow{gap:12px;margin-right:-20px;padding-right:20px}.cgrid{display:flex;overflow-x:auto;gap:12px;scroll-snap-type:x mandatory;padding:4px 20px 14px;margin-left:-20px;margin-right:-20px;scroll-padding-left:20px}.ccard{flex:0 0 78%;scroll-snap-align:start}.ccard:hover{transform:none;box-shadow:none}
+.lgrid{grid-auto-flow:column;grid-template-rows:repeat(2,auto);grid-template-columns:none;grid-auto-columns:44%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-left:-20px;margin-right:-20px;padding:2px 20px 10px;scroll-padding-left:20px}.ltile{scroll-snap-align:start}.ltile:hover,.ltile:focus-visible{transform:none;box-shadow:none}.lname{font-size:24px;font-size:calc(24px*var(--ds))}.lgo{opacity:1;transform:none;font-size:12.5px}.lnum{top:10px;left:12px}.linfo{left:12px;right:12px;bottom:12px}.hm{display:none}.only-sm{display:flex}
+.step{grid-template-columns:40px 1fr;gap:12px;padding:18px 0}.step .n{font-size:32px}.enq{padding:18px}.fields{gap:10px}.f label{font-size:11.5px}
+.tgrid{display:flex;overflow-x:auto;gap:12px;scroll-snap-type:x mandatory;margin-right:-20px;padding-right:20px;padding-bottom:6px}.tcard{flex:0 0 84%;scroll-snap-align:start;padding:20px}.pledge{flex-direction:column;gap:12px}
+.join{padding:64px 0}.join .h2{font-size:38px;font-size:calc(38px*var(--ds))}.jb{flex-direction:column}.jb .btn{width:100%}.foot{padding:48px 0 150px}.fcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 16px}.fcols>div:first-child{grid-column:span 2}
+.tabbar{display:grid;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}.tray{left:12px;right:12px;transform:none;bottom:78px;justify-content:space-between;border-radius:20px;gap:8px}.tray .cnt{display:none}}
+@media (max-width:700px){.cmpg{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</helmet>
+<div class="root" style="--fd: {{t.fd}}; --fb: {{t.fb}}; --ds: {{t.ds}}; --dh: {{t.dh}}; --fw: {{t.fw}}; --bg: {{t.bg}}; --bg2: {{t.bg2}}; --fg: {{t.fg}}; --muted: {{t.muted}}; --line: {{t.line}}; --gold: #9FABC2; --goldtext: {{t.goldtext}}; --brk: {{t.brk}}; --card: {{t.card}}; --btnbg: {{t.btnbg}}; --btnfg: {{t.btnfg}}; --page: {{t.page}}">
+
+<div class="pbar">
+  <span class="t">Design preview · Homepage · sample content</span>
+  <div class="g">
+    <div class="seg" role="group" aria-label="Preview device">
+      <button class="{{ devD.cls }}" aria-pressed="{{ devD.pressed }}" onClick="{{ setDesktop }}">Desktop</button>
+      <button class="{{ devM.cls }}" aria-pressed="{{ devM.pressed }}" onClick="{{ setMobile }}">Mobile</button>
+    </div>
+    <div class="seg" role="group" aria-label="Preview theme">
+      <button class="{{ thL.cls }}" aria-pressed="{{ thL.pressed }}" onClick="{{ setLight }}">Light Editorial</button>
+      <button class="{{ thD.cls }}" aria-pressed="{{ thD.pressed }}" onClick="{{ setDark }}">Dark Studio</button>
+    </div>
+    <div class="seg" role="group" aria-label="Type pairing">
+      <button class="{{ tyA.cls }}" aria-pressed="{{ tyA.pressed }}" onClick="{{ setTypeA }}">Type A</button>
+      <button class="{{ tyB.cls }}" aria-pressed="{{ tyB.pressed }}" onClick="{{ setTypeB }}">Type B</button>
+    </div>
+  </div>
+</div>
+
+<div class="{{ siteCls }}" style="width: {{ siteW }}">
+
+<header class="hdr">
+  <div class="wrap hdr-in">
+    <a class="logo" href="#top" aria-label="FRAMESETU home"><svg viewBox="20 20 954 158" role="img" aria-label="FRAMESETU"><g stroke="var(--brk)" stroke-width="9" stroke-linejoin="miter" stroke-miterlimit="10" fill="none"><path d="M159 28H28V99"/><path d="M863 170H966V99"/></g><path fill="currentColor" d="M68.48 140Q68.24 140 68.24 139.28Q68.24 138.56 68.48 138.56Q72.92 138.56 75.14 137.96Q77.36 137.36 78.14 135.56Q78.92 133.76 78.92 130.28L78.92 74.72Q78.92 71.24 78.14 69.50Q77.36 67.76 75.20 67.10Q73.04 66.44 68.60 66.44Q68.36 66.44 68.36 65.72Q68.36 65 68.60 65L116.84 65Q117.92 65 117.92 66.08L118.16 80.84Q118.16 81.20 117.56 81.20Q116.96 81.32 116.84 81.08Q116.84 81.08 116.84 80.96Q116.48 74.48 112.94 71Q109.40 67.52 103.76 67.52L96.44 67.52Q90.44 67.52 88.52 68.96Q86.60 70.40 86.60 74.84L86.60 101.12L98.84 101.12Q105.20 101.12 107.90 99.08Q110.60 97.04 110.60 92.72Q110.60 92.48 111.32 92.48Q112.04 92.48 112.04 92.72Q112.04 96.32 111.98 98.30Q111.92 100.28 111.92 102.44Q111.92 105.20 112.04 107.84Q112.16 110.48 112.16 113.48Q112.16 113.72 111.44 113.72Q110.72 113.72 110.72 113.48Q110.72 108.20 107.90 105.92Q105.08 103.64 98.48 103.64L86.60 103.64L86.60 129.80Q86.60 133.40 87.62 135.26Q88.64 137.12 91.82 137.84Q95 138.56 101.24 138.56Q101.60 138.56 101.60 139.28Q101.60 140 101.24 140Q97.28 140 92.78 139.88Q88.28 139.76 82.76 139.76Q78.80 139.76 75.08 139.88Q71.36 140 68.48 140M230.36 140L215 140Q212.96 140 208.46 135.38Q203.96 130.76 197.60 122Q191.48 113.84 184.04 102.68Q180.80 103.40 177.32 103.40Q176.12 103.40 174.62 103.28Q173.12 103.16 171.92 103.04L171.92 130.28Q171.92 133.76 172.58 135.56Q173.24 137.36 175.46 137.96Q177.68 138.56 182.12 138.56Q182.48 138.56 182.48 139.28Q182.48 140 182.12 140Q179.24 140 175.70 139.88Q172.16 139.76 167.96 139.76Q164 139.76 160.34 139.88Q156.68 140 153.68 140Q153.44 140 153.44 139.28Q153.44 138.56 153.68 138.56Q158.12 138.56 160.34 137.96Q162.56 137.36 163.40 135.56Q164.24 133.76 164.24 130.28L164.24 74.72Q164.24 71.24 163.46 69.50Q162.68 67.76 160.52 67.10Q158.36 66.44 153.92 66.44Q153.56 66.44 153.56 65.72Q153.56 65 153.92 65Q156.80 65 160.40 65.18Q164 65.36 167.96 65.36Q171.68 65.36 176.54 65Q181.40 64.64 184.76 64.64Q194.36 64.64 199.46 69.02Q204.56 73.40 204.56 80.48Q204.56 86.96 200.78 92.18Q197 97.40 190.88 100.40Q190.76 100.40 190.64 100.52Q200.36 114.32 207.32 122.48Q214.40 131.12 219.86 134.84Q225.32 138.56 230.36 138.56Q230.72 138.56 230.72 139.28Q230.72 140 230.36 140M196.40 83.96Q196.40 77.36 194.42 73.52Q192.44 69.68 188.84 68.06Q185.24 66.44 180.20 66.44Q175.76 66.44 173.84 68Q171.92 69.56 171.92 74.96L171.92 100.16Q173.60 100.40 175.52 100.52Q177.44 100.64 179 100.64Q188.72 100.64 192.56 96.38Q196.40 92.12 196.40 83.96M337.16 138.56Q337.64 138.56 337.64 139.28Q337.64 140 337.16 140Q333.68 140 330.08 139.76Q326.48 139.52 323.12 139.52Q319.40 139.52 316.64 139.76Q313.88 140 310.52 140Q310.04 140 310.04 139.28Q310.04 138.56 310.52 138.56Q316.88 138.56 318.44 136.70Q320 134.84 317.60 129.68L306.92 107L278.24 107L270.68 124.76Q267.68 132.08 270.32 135.32Q272.96 138.56 280.76 138.56Q281.36 138.56 281.36 139.28Q281.36 140 280.76 140Q277.16 140 274.16 139.76Q271.16 139.52 266.60 139.52Q262.28 139.52 259.70 139.76Q257.12 140 253.40 140Q252.92 140 252.92 139.28Q252.92 138.56 253.40 138.56Q256.64 138.56 259.04 137.30Q261.44 136.04 263.54 132.86Q265.64 129.68 268.16 123.68L293.48 63.92Q293.72 63.56 294.32 63.56Q294.92 63.56 295.04 63.92L323.36 123.56Q326.12 129.44 328.28 132.74Q330.44 136.04 332.54 137.30Q334.64 138.56 337.16 138.56M279.20 104.60L305.72 104.60L291.68 74.96M375.80 126.92L376.88 71.36Q373.16 66.44 367.04 66.44Q366.80 66.44 366.80 65.72Q366.80 65 367.04 65Q368.96 65 371.18 65.12Q373.40 65.24 374.84 65.24Q376.76 65.24 378.38 65.12Q380 65 380.84 65Q382.52 65 383.48 66.08Q384.44 67.16 386.36 71.24L413.24 127.76L439.28 68Q439.88 66.56 440.84 65.78Q441.80 65 442.88 65Q443.60 65 444.80 65.12Q446 65.24 447.68 65.24Q450.92 65.24 452.96 65.12Q455 65 457.28 65Q457.52 65 457.52 65.72Q457.52 66.44 457.28 66.44Q451.52 66.44 448.76 68.12Q446 69.80 446.24 74.72L448.64 130.28Q448.76 133.76 449.48 135.56Q450.20 137.36 452.42 137.96Q454.64 138.56 458.96 138.56Q459.32 138.56 459.32 139.28Q459.32 140 458.96 140Q456.08 140 452.42 139.88Q448.76 139.76 444.80 139.76Q440.96 139.76 437.66 139.88Q434.36 140 431.72 140Q431.48 140 431.48 139.28Q431.48 138.56 431.72 138.56Q437.72 138.56 439.40 137Q441.08 135.44 440.84 130.28L438.68 75.68L411.32 139.16Q411.20 139.64 410.36 139.64Q409.52 139.64 409.28 139.16L379.76 76.16L378.68 126.92Q378.56 133.16 380.78 135.86Q383 138.56 388.88 138.56Q389.12 138.56 389.12 139.28Q389.12 140 388.88 140Q386.24 140 383.42 139.88Q380.60 139.76 377.24 139.76Q374.12 139.76 371.36 139.88Q368.60 140 366.20 140Q365.96 140 365.96 139.28Q365.96 138.56 366.20 138.56Q371.24 138.56 373.46 135.86Q375.68 133.16 375.80 126.92M541.16 140L490.88 140Q490.64 140 490.64 139.28Q490.64 138.56 490.88 138.56Q495.32 138.56 497.48 137.96Q499.64 137.36 500.42 135.56Q501.20 133.76 501.20 130.28L501.20 74.72Q501.20 71.24 500.42 69.50Q499.64 67.76 497.48 67.10Q495.32 66.44 490.88 66.44Q490.64 66.44 490.64 65.72Q490.64 65 490.88 65L539.12 65Q540.20 65 540.20 66.08L540.44 80.84Q540.44 81.20 539.84 81.20Q539.24 81.32 539.12 81.08Q539.12 81.08 539.12 80.96Q538.76 74.48 535.22 71Q531.68 67.52 526.04 67.52L518.72 67.52Q514.64 67.52 512.54 68.12Q510.44 68.72 509.66 70.40Q508.88 72.08 508.88 75.32L508.88 99.68L523.64 99.68Q529.40 99.68 531.86 97.70Q534.32 95.72 534.32 91.28Q534.32 91.04 535.04 91.04Q535.76 91.04 535.76 91.28Q535.76 94.88 535.70 96.86Q535.64 98.84 535.64 101Q535.64 103.76 535.76 106.40Q535.88 109.04 535.88 112.04Q535.88 112.28 535.16 112.28Q534.44 112.28 534.44 112.04Q534.44 106.76 531.86 104.48Q529.28 102.20 523.28 102.20L508.88 102.20L508.88 129.80Q508.88 132.92 509.66 134.60Q510.44 136.28 512.42 136.88Q514.40 137.48 518.36 137.48L527.96 137.48Q533.72 137.48 537.62 133.34Q541.52 129.20 542.72 122.12Q542.72 122 542.72 122Q542.84 121.76 543.44 121.88Q544.16 122 544.16 122.36Q543.68 125.48 543.38 129.92Q543.08 134.36 543.08 138.20Q543.08 140 541.16 140"/><path fill="currentColor" d="M593.84 77.84Q593.84 82.52 596.24 85.94Q598.64 89.36 602.42 92.12Q606.20 94.88 610.40 97.52Q614.96 100.28 619.10 103.40Q623.24 106.52 625.94 110.54Q628.64 114.56 628.64 120.32Q628.64 126.56 625.40 131.30Q622.16 136.04 616.46 138.74Q610.76 141.44 603.08 141.44Q599.84 141.44 596.30 140.84Q592.76 140.24 589.70 139.16Q586.64 138.08 584.72 136.88Q584.24 136.52 583.94 136.04Q583.64 135.56 583.52 134.60L582.80 116.48Q582.80 116.24 582.80 116Q583.04 115.88 583.40 115.76Q584 115.76 584.12 116.24Q585.56 119.84 587.54 123.86Q589.52 127.88 592.16 131.24Q594.80 134.60 598.22 136.70Q601.64 138.80 606.08 138.80Q609.20 138.80 611.96 137.72Q614.72 136.64 616.52 133.94Q618.32 131.24 618.32 126.56Q618.32 120.92 615.74 116.90Q613.16 112.88 609.20 109.88Q605.24 106.88 600.92 104.24Q596.72 101.48 592.88 98.60Q589.04 95.72 586.58 91.94Q584.12 88.16 584.12 82.76Q584.12 76.16 587.72 71.96Q591.32 67.76 596.90 65.72Q602.48 63.68 608.36 63.68Q612.32 63.68 616.40 64.40Q620.48 65.12 623.36 66.44Q624.44 66.80 624.80 67.40Q625.16 68 625.16 68.72L625.40 84.92Q625.40 85.40 624.86 85.52Q624.32 85.64 624.08 85.28Q623.48 83.48 622.28 80.30Q621.08 77.12 618.92 73.88Q616.76 70.64 613.52 68.36Q610.28 66.08 605.60 66.08Q602 66.08 599.36 67.52Q596.72 68.96 595.28 71.54Q593.84 74.12 593.84 77.84M716.12 140L664.04 140Q663.68 140 663.68 139.28Q663.68 138.56 664.04 138.56Q668 138.56 669.92 137.96Q671.84 137.36 672.50 135.56Q673.16 133.76 673.16 130.28L673.16 74.72Q673.16 71.24 672.50 69.50Q671.84 67.76 669.92 67.10Q668 66.44 664.04 66.44Q663.68 66.44 663.68 65.72Q663.68 65 664.04 65L713.96 65Q715.16 65 715.16 66.08L715.40 81.68Q715.40 81.92 714.80 81.98Q714.20 82.04 713.96 81.68Q712.64 74.84 708.44 71.48Q704.24 68.12 697.40 68.12L692.48 68.12Q689.48 68.12 687.74 68.78Q686 69.44 685.28 70.94Q684.56 72.44 684.56 74.96L684.56 99.44L696.08 99.44Q702.80 99.44 706.04 97.16Q709.28 94.88 709.28 90.56Q709.28 90.20 709.94 90.20Q710.60 90.20 710.60 90.56Q710.60 94.40 710.54 96.56Q710.48 98.72 710.48 101Q710.48 103.88 710.66 106.70Q710.84 109.52 710.84 112.88Q710.84 113.12 710.12 113.12Q709.40 113.12 709.40 112.88Q709.40 107.84 706.04 105.20Q702.68 102.56 695.96 102.56L684.56 102.56L684.56 129.80Q684.56 132.32 685.22 133.94Q685.88 135.56 687.32 136.22Q688.76 136.88 691.40 136.88L697.28 136.88Q705.44 136.88 710.48 132.98Q715.52 129.08 717.68 121.40Q717.80 121.04 718.46 121.16Q719.12 121.28 719.12 121.52Q718.64 124.88 718.28 129.56Q717.92 134.24 717.92 138.20Q717.92 140 716.12 140M773.84 67.52Q766.52 67.52 761.90 72.08Q757.28 76.64 754.64 85.52Q754.64 85.64 754.64 85.64Q754.52 85.88 754.04 85.76Q753.32 85.76 753.32 85.52Q753.56 83.84 753.80 80.90Q754.04 77.96 754.34 74.48Q754.64 71 754.82 67.70Q755 64.40 755 62.36Q755 61.76 755.66 61.76Q756.32 61.76 756.32 62.36Q756.32 63.56 757.58 64.10Q758.84 64.64 760.40 64.82Q761.96 65 763.04 65Q773.36 65.36 787.16 65.36Q795.68 65.36 800.66 65.18Q805.64 65 810.32 65Q814.64 65 816.86 64.46Q819.08 63.92 819.68 62Q819.80 61.52 820.40 61.52Q821 61.52 821 62Q820.88 63.92 820.64 67.22Q820.40 70.52 820.28 74.18Q820.16 77.84 820.04 80.90Q819.92 83.96 819.92 85.52Q819.92 85.76 819.26 85.76Q818.60 85.76 818.48 85.52Q817.16 76.04 812.72 71.78Q808.28 67.52 800.84 67.52Q797.60 67.52 795.92 68.12Q794.24 68.72 793.64 70.34Q793.04 71.96 793.04 74.96L793.04 130.28Q793.04 133.76 793.82 135.56Q794.60 137.36 796.82 137.96Q799.04 138.56 803.60 138.56Q803.96 138.56 803.96 139.28Q803.96 140 803.60 140Q800.36 140 796.22 139.88Q792.08 139.76 787.16 139.76Q782.48 139.76 778.40 139.88Q774.32 140 770.84 140Q770.60 140 770.60 139.28Q770.60 138.56 770.84 138.56Q775.40 138.56 777.68 137.96Q779.96 137.36 780.74 135.56Q781.52 133.76 781.52 130.28L781.52 74.72Q781.52 71.72 780.98 70.22Q780.44 68.72 778.76 68.12Q777.08 67.52 773.84 67.52M917.96 113.36L917.96 79.64Q917.96 73.40 915.14 69.92Q912.32 66.44 907.04 66.44Q906.80 66.44 906.80 65.72Q906.80 65 907.04 65Q910.04 65 913.10 65.18Q916.16 65.36 919.76 65.36Q922.88 65.36 925.94 65.18Q929 65 931.52 65Q931.76 65 931.76 65.72Q931.76 66.44 931.52 66.44Q926.72 66.44 924.20 69.92Q921.68 73.40 921.68 79.64L921.68 113.24Q921.68 122 918.02 128.36Q914.36 134.72 907.76 138.20Q901.16 141.68 892.28 141.68Q883.52 141.68 876.68 138.26Q869.84 134.84 866.06 128.48Q862.28 122.12 862.28 113.36L862.28 74.72Q862.28 71.24 861.62 69.50Q860.96 67.76 858.98 67.10Q857 66.44 853.16 66.44Q852.80 66.44 852.80 65.72Q852.80 65 853.16 65Q856.16 65 859.94 65.18Q863.72 65.36 867.92 65.36Q872.36 65.36 876.08 65.18Q879.80 65 882.80 65Q883.16 65 883.16 65.72Q883.16 66.44 882.80 66.44Q878.84 66.44 876.92 67.16Q875 67.88 874.34 69.68Q873.68 71.48 873.68 74.96L873.68 109.16Q873.68 123.80 879.74 130.64Q885.80 137.48 896.24 137.48Q906.44 137.48 912.20 131.18Q917.96 124.88 917.96 113.36"/></svg></a>
+    <nav class="nav" aria-label="Main" style="min-width: 385px">
+      <a href="#feed">Inspiration</a><a href="#categories">Categories</a><a href="#styles">Styles</a><a href="#locations">Locations</a><a href="#trust">Trust</a>
+    </nav>
+    <div class="hdr-r">
+      <button class="icon-btn" aria-label="Switch between light and dark theme" onClick="{{ toggleTheme }}">
+        <sc-if value="{{ isDark }}" hint-placeholder-val="{{ false }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></sc-if>
+        <sc-if value="{{ isLight }}" hint-placeholder-val="{{ true }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></sc-if>
+      </button>
+      <a class="slp" href="#feed">Shortlist <b>{{ slCount }}/3</b></a>
+      <a class="btn btn-p hide-sm" href="#join">Join as a Creator</a>
+      <button class="icon-btn show-sm" aria-label="Menu" aria-expanded="{{ menuOpen }}" onClick="{{ toggleMenu }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </div>
+  </div>
+  <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="wrap mmenu"><a href="#feed" onClick="{{ toggleMenu }}">Inspiration</a><a href="#categories" onClick="{{ toggleMenu }}">Categories</a><a href="#styles" onClick="{{ toggleMenu }}">Styles</a><a href="#locations" onClick="{{ toggleMenu }}">Locations</a><a href="#join" onClick="{{ toggleMenu }}">Join as a Creator</a></div>
+  </sc-if>
+</header>
+
+<section id="top" class="wrap hero">
+  <div class="hl-top">
+    <p class="eyebrow">Photography • Films • Beauty • Creative</p>
+    <h1 class="serif h1">Find the <em>artist</em> behind the look.</h1>
+    <p class="lead">Browse real work by photographers, film makers, makeup artists and salons across Raigad. Choose the style you love, then meet the creator behind it.</p>
+  </div>
+  <div class="hl-srch">
+    <div class="srch">
+      <label class="sr" for="q">Search services, styles, places or creators</label>
+      <div class="sbox">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="q" type="text" autocomplete="off" placeholder="“Bridal makeup in Alibag”" value="{{ query }}" onInput="{{ onQuery }}" onChange="{{ onQuery }}" onFocus="{{ openSearch }}" onBlur="{{ closeSearch }}">
+        <button class="btn btn-p" aria-label="Search" onClick="{{ doSearch }}"><span class="stx">Search</span><svg class="i sico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+      </div>
+      <sc-if value="{{ sOpen }}" hint-placeholder-val="{{ false }}">
+        <div class="sug">
+          <sc-for list="{{ sugGroups }}" as="g" hint-placeholder-count="2">
+            <h4>{{ g.title }}</h4>
+            <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3"><button onMouseDown="{{ it.pick }}">{{ it.label }}</button></sc-for>
+          </sc-for>
+        </div>
+      </sc-if>
+    </div>
+    <div class="pop"><span>Popular:</span>
+      <sc-for list="{{ popular }}" as="p" hint-placeholder-count="3"><button class="chip" onClick="{{ p.pick }}">{{ p.label }}</button></sc-for>
+    </div>
+  </div>
+  <div class="hv">
+    <div class="deck" role="region" aria-roledescription="carousel" aria-label="Style gallery. Swipe either way for a new style, or use the buttons." tabindex="0" onPointerDown="{{ dkDown }}" onPointerMove="{{ dkMove }}" onPointerUp="{{ dkUp }}" onPointerCancel="{{ dkUp }}" onPointerLeave="{{ dkUp }}" onKeyDown="{{ dkKey }}">
+      <sc-for list="{{ deckCards }}" as="c" hint-placeholder-count="5">
+        <div class="{{ c.cls }}" aria-hidden="{{ c.hidden }}" style="transform: {{ c.tf }}; opacity: {{ c.op }}; z-index: {{ c.z }}; transition: {{ c.tr }}; background: {{ c.bg }}">
+          <span class="dv" style="opacity: {{ c.dvop }}"></span><span class="dshade" style="opacity: {{ c.sh }}"></span>
+          <div class="dtop" style="opacity: {{ c.capop }}"><span class="dchip"><i></i>{{ c.cat }}</span><span class="dcount"><b>{{ c.num }}</b><span> / 08</span></span></div>
+          <div class="dcap" style="opacity: {{ c.capop }}">
+            <div class="k">Style</div>
+            <div class="serif n">{{ c.name }}</div>
+            <div class="dm"><div class="dpills"><span class="dpill">{{ c.kind }}</span><span class="dpill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>{{ c.where }}</span></div><a class="dgo" href="#feed" tabindex="{{ c.tab }}" aria-label="Explore {{ c.name }} work" onClick="{{ c.go }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <p class="sr" role="status" aria-live="polite">{{ deckStatus }}</p>
+  </div>
+  <div class="hl-dial">
+    <div class="dctl">
+      <button class="{{ prevCls }}" aria-label="Previous style" aria-disabled="{{ prevDis }}" onClick="{{ dkPrev }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+      <div class="dticks" role="group" aria-label="Go to a style"><sc-for list="{{ deckTicks }}" as="t" hint-placeholder-count="8"><button class="{{ t.cls }}" aria-label="{{ t.label }}" aria-current="{{ t.current }}" onClick="{{ t.pick }}"></button></sc-for></div>
+      <button class="dnext" onClick="{{ dkNext }}">Next style <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </div>
+    <p class="dhint">Swipe either way for a new style</p>
+  </div>
+</section>
+
+<section id="feed" class="sec" style="background: var(--bg2)">
+  <div class="wrap">
+    <div class="sec-h"><div><p class="eyebrow">Get inspired</p><h2 class="serif h2">Start with a look you love.</h2></div><p class="sub">Tap any work to meet its creator. Save up to three and compare them side by side.</p></div>
+    <div class="chips" role="group" aria-label="Filter inspiration by category" style="margin-bottom:28px">
+      <sc-for list="{{ feedChips }}" as="c" hint-placeholder-count="5"><button class="{{ c.cls }}" aria-pressed="{{ c.pressed }}" onClick="{{ c.pick }}">{{ c.label }}</button></sc-for>
+    </div>
+    <div class="mas">
+      <sc-for list="{{ works }}" as="w" hint-placeholder-count="12">
+        <article class="tile frame {{ w.hm }}" style="aspect-ratio: {{ w.ar }}; background: {{ w.bg }}">
+          <button class="tile-hit" aria-label="{{ w.aria }}" onClick="{{ w.open }}"></button>
+          <button class="{{ w.saveCls }}" aria-pressed="{{ w.saved }}" aria-label="{{ w.saveAria }}" onClick="{{ w.toggle }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg></button>
+          <div class="tcap"><b>{{ w.style }} · {{ w.occ }}</b>{{ w.creator }} · {{ w.loc }}</div>
+        </article>
+      </sc-for>
+    </div>
+    <div class="only-sm" style="justify-content:center;margin-top:20px"><a class="btn" href="#feed">See all work</a></div>
+  </div>
+</section>
+<section id="categories" class="sec">
+  <div class="wrap">
+    <div class="sec-h"><div><p class="eyebrow">Browse by category</p><h2 class="serif h2">Four worlds, one frame.</h2></div><p class="sub">From weddings and bridal looks to a quiet hair spa, find the right kind of creator.</p></div>
+    <div class="cats">
+      <sc-for list="{{ cats }}" as="c" hint-placeholder-count="4">
+        <a class="cat frame {{ c.cls }}" href="#feed" style="background: {{ c.bg }}">
+          <span class="scrim"></span>
+          <span class="num">{{ c.num }} / 04</span>
+          <span class="bt"><h3 class="serif nm">{{ c.name }}</h3><p class="sv">{{ c.sv }}</p></span><span class="go"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </a>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+
+<section id="styles" class="sec" style="background: var(--bg2)">
+  <div class="wrap">
+    <div class="sec-h"><div><p class="eyebrow">Discover by style</p><h2 class="serif h2">Not just who. How they see.</h2></div>
+      <div class="chips" role="group" aria-label="Style families">
+        <button class="{{ stPhoto.cls }}" aria-pressed="{{ stPhoto.pressed }}" onClick="{{ stPhoto.pick }}">Photography and films</button>
+        <button class="{{ stBeauty.cls }}" aria-pressed="{{ stBeauty.pressed }}" onClick="{{ stBeauty.pick }}">Beauty and makeup</button>
+      </div></div>
+    <div class="srow">
+      <sc-for list="{{ styleCards }}" as="s" hint-placeholder-count="8">
+        <a class="scard frame" href="#feed" style="background: {{ s.bg }}"><div class="tcap"><span class="serif nm">{{ s.label }}</span>Explore creators</div></a>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section id="creators" class="sec">
+  <div class="wrap">
+    <div class="sec-h"><div><p class="eyebrow">Featured creators</p><h2 class="serif h2">Creators you can trust.</h2></div><p class="sub">Every profile is reviewed before it goes live, and verified creators have had their identity and work checked. New creators show “New”, never an empty star rating.</p></div>
+    <div class="cgrid">
+      <sc-for list="{{ creators }}" as="c" hint-placeholder-count="4">
+        <article class="ccard">
+          <div class="cmedia">
+            <div class="cm1" style="background: {{ c.s1 }}"></div><div class="cm2" style="background: {{ c.s2 }}"></div><div class="cm3" style="background: {{ c.s3 }}"></div>
+            <span class="crole">{{ c.role }}</span>
+            <button class="{{ c.cs }}" aria-pressed="{{ c.saved }}" aria-label="{{ c.saveAria }}" onClick="{{ c.toggle }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg></button>
+            <span class="cbr" aria-hidden="true"></span>
+          </div>
+          <div class="cbody">
+            <p class="cnum">N° {{ c.num }}</p><div class="cid"><div style="min-width:0"><strong class="serif cname">{{ c.name }}</strong><div class="sub2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0113 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>{{ c.loc }}</div></div></div>
+            <div class="ctags"><span class="ctag">{{ c.t1 }}</span><span class="ctag">{{ c.t2 }}</span></div>
+            <div class="vb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.4 1.8 3-.2.9 2.9 2.4 1.8-1 2.8 1 2.8-2.4 1.8-.9 2.9-3-.2L12 21l-2.4-1.8-3 .2-.9-2.9L3.3 14.7l1-2.8-1-2.8 2.4-1.8.9-2.9 3 .2z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>{{ c.badge }}</div>
+            <div class="cfoot"><span class="price">from <b>₹ [price]</b></span><a class="cgo" href="#feed">View<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+          </div>
+        </article>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<section id="locations" class="sec" style="background: var(--bg2)">
+  <div class="wrap">
+    <div class="sec-h"><div><p class="eyebrow">Popular locations</p><h2 class="serif h2">Raigad first. Maharashtra next.</h2></div>
+      <div class="chips" role="group" aria-label="Region">
+        <button class="{{ ltR.cls }}" aria-pressed="{{ ltR.pressed }}" onClick="{{ ltR.pick }}">Raigad</button>
+        <button class="{{ ltN.cls }}" aria-pressed="{{ ltN.pressed }}" onClick="{{ ltN.pick }}">Nearby</button>
+      </div></div>
+    <div class="lgrid">
+      <sc-for list="{{ places }}" as="l" hint-placeholder-count="10">
+        <a class="ltile frame" href="#feed" aria-label="Browse creators in {{ l.name }}">
+          <span class="lbg" style="background: {{ l.bg }}"></span><span class="lscrim"></span>
+          <span class="lnum">{{ l.num }}</span>
+          <span class="linfo"><span class="lpin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>{{ l.sub }}</span><span class="serif lname">{{ l.name }}</span><span class="lgo">Browse creators <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+        </a>
+      </sc-for>
+      <sc-if value="{{ showReq }}" hint-placeholder-val="{{ false }}"><a class="ltile lreq" href="#join"><span><span class="serif lname">Not listed?</span><p>Tell us your town and we will add it as creators join.</p></span></a></sc-if>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="sec">
+  <div class="wrap how">
+    <div>
+      <p class="eyebrow">How it works</p><h2 class="serif h2">Shortlist three. Send one enquiry.</h2>
+      <div style="margin-top:32px">
+        <div class="step"><span class="serif n">1</span><div><h3>Discover</h3><p>Browse work by style, service and place. Tap an image to meet the creator.</p></div></div>
+        <div class="step"><span class="serif n">2</span><div><h3>Shortlist and compare</h3><p>Save up to three creators and compare portfolio, services, price, experience and availability.</p></div></div>
+        <div class="step"><span class="serif n">3</span><div><h3>One enquiry</h3><p>Send a single enquiry to all three. Each creator receives it separately and never sees the others’ quotes.</p></div></div>
+        <div class="step" style="border-bottom:1px solid var(--line)"><span class="serif n">4</span><div><h3>Quotes and connect</h3><p>Compare their offers, then connect with the one you prefer.</p></div></div>
+      </div>
+    </div>
+    <div class="enq">
+      <p class="eyebrow">Smart enquiry · the form adapts to what you need</p>
+      <div class="etabs" role="group" aria-label="Enquiry type">
+        <sc-for list="{{ enqTabs }}" as="e" hint-placeholder-count="3"><button class="{{ e.cls }}" aria-pressed="{{ e.pressed }}" onClick="{{ e.pick }}">{{ e.label }}</button></sc-for>
+      </div>
+      <div class="fields">
+        <sc-for list="{{ enqFields }}" as="f" hint-placeholder-count="6"><div class="{{ f.cls }}"><label for="{{ f.id }}">{{ f.label }}</label><input id="{{ f.id }}" type="text" placeholder="{{ f.ph }}"></div></sc-for>
+      </div>
+      <div class="consent"><i></i><span>Share my details only with the {{ slCountWord }} I selected. I will confirm my mobile number with a one-time code.</span></div>
+      <button class="btn btn-p" style="width:100%" onClick="{{ enqFlash }}">{{ enqBtn }}</button>
+    </div>
+  </div>
+</section>
+
+<section id="trust" class="sec" style="background: var(--bg2)">
+  <div class="wrap">
+    <div class="sec-h"><div><p class="eyebrow">Trust</p><h2 class="serif h2">Verified means we checked.</h2></div><p class="sub">The criteria are public, the date of every check is recorded, and a badge can be taken away.</p></div>
+    <div class="tgrid">
+      <div class="tcard"><span class="lv">Level 1</span><h3 class="serif">Listed</h3><p>Approved by an admin. Mobile and email confirmed, a real person or business, at least eight genuine portfolio pieces and a signed rights declaration.</p></div>
+      <div class="tcard"><span class="lv">Level 2</span><h3 class="serif">Verified</h3><p>Identity and work verified: government photo ID, proof the portfolio is theirs, a real business presence and one past-client reference. Re-checked every 12 months.</p></div>
+      <div class="tcard"><span class="lv">Later</span><h3 class="serif">Top rated</h3><p>Earned from genuine reviews, collected only after an enquiry is completed. No bought, invented or anonymous ratings.</p></div>
+    </div>
+    <div class="pledge"><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--goldtext)"><path d="M8.5 12l2.5 2.5 4.5-5"/><circle cx="12" cy="12" r="9"/></svg>No fake reviews. New creators show “New”.</span><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--goldtext)"><path d="M8.5 12l2.5 2.5 4.5-5"/><circle cx="12" cy="12" r="9"/></svg>Your number goes only to creators you choose.</span><span><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--goldtext)"><path d="M8.5 12l2.5 2.5 4.5-5"/><circle cx="12" cy="12" r="9"/></svg>Report any profile or image in one tap.</span></div>
+  </div>
+</section>
+
+<section id="join" class="join">
+  <div class="wrap jg">
+    <div>
+      <p class="eyebrow">For photographers, film makers, makeup artists and salons</p>
+      <h2 class="serif h2" style="margin-top:14px">Your work deserves its <em style="color:#B9C5DE">frame</em>.</h2>
+      <div class="jb" style="display:flex;gap:12px;flex-wrap:wrap;margin-top:32px"><a class="btn btn-g" href="#join">Join as a Creator</a><a class="btn" href="#trust">How verification works</a></div>
+    </div>
+    <ul class="jl">
+      <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4.5 4.5L19 7"/></svg>Free to list while we launch in Raigad</li>
+      <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4.5 4.5L19 7"/></svg>Your own profile page with your best work, packages and service areas</li>
+      <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4.5 4.5L19 7"/></svg>Enquiries by email and WhatsApp, answered from one simple inbox</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="fcols">
+      <div><a class="logo" href="#top" aria-label="FRAMESETU home" style="width:200px"><svg viewBox="20 20 954 158" role="img" aria-label="FRAMESETU"><g stroke="var(--brk)" stroke-width="9" stroke-linejoin="miter" stroke-miterlimit="10" fill="none"><path d="M159 28H28V99"/><path d="M863 170H966V99"/></g><path fill="currentColor" d="M68.48 140Q68.24 140 68.24 139.28Q68.24 138.56 68.48 138.56Q72.92 138.56 75.14 137.96Q77.36 137.36 78.14 135.56Q78.92 133.76 78.92 130.28L78.92 74.72Q78.92 71.24 78.14 69.50Q77.36 67.76 75.20 67.10Q73.04 66.44 68.60 66.44Q68.36 66.44 68.36 65.72Q68.36 65 68.60 65L116.84 65Q117.92 65 117.92 66.08L118.16 80.84Q118.16 81.20 117.56 81.20Q116.96 81.32 116.84 81.08Q116.84 81.08 116.84 80.96Q116.48 74.48 112.94 71Q109.40 67.52 103.76 67.52L96.44 67.52Q90.44 67.52 88.52 68.96Q86.60 70.40 86.60 74.84L86.60 101.12L98.84 101.12Q105.20 101.12 107.90 99.08Q110.60 97.04 110.60 92.72Q110.60 92.48 111.32 92.48Q112.04 92.48 112.04 92.72Q112.04 96.32 111.98 98.30Q111.92 100.28 111.92 102.44Q111.92 105.20 112.04 107.84Q112.16 110.48 112.16 113.48Q112.16 113.72 111.44 113.72Q110.72 113.72 110.72 113.48Q110.72 108.20 107.90 105.92Q105.08 103.64 98.48 103.64L86.60 103.64L86.60 129.80Q86.60 133.40 87.62 135.26Q88.64 137.12 91.82 137.84Q95 138.56 101.24 138.56Q101.60 138.56 101.60 139.28Q101.60 140 101.24 140Q97.28 140 92.78 139.88Q88.28 139.76 82.76 139.76Q78.80 139.76 75.08 139.88Q71.36 140 68.48 140M230.36 140L215 140Q212.96 140 208.46 135.38Q203.96 130.76 197.60 122Q191.48 113.84 184.04 102.68Q180.80 103.40 177.32 103.40Q176.12 103.40 174.62 103.28Q173.12 103.16 171.92 103.04L171.92 130.28Q171.92 133.76 172.58 135.56Q173.24 137.36 175.46 137.96Q177.68 138.56 182.12 138.56Q182.48 138.56 182.48 139.28Q182.48 140 182.12 140Q179.24 140 175.70 139.88Q172.16 139.76 167.96 139.76Q164 139.76 160.34 139.88Q156.68 140 153.68 140Q153.44 140 153.44 139.28Q153.44 138.56 153.68 138.56Q158.12 138.56 160.34 137.96Q162.56 137.36 163.40 135.56Q164.24 133.76 164.24 130.28L164.24 74.72Q164.24 71.24 163.46 69.50Q162.68 67.76 160.52 67.10Q158.36 66.44 153.92 66.44Q153.56 66.44 153.56 65.72Q153.56 65 153.92 65Q156.80 65 160.40 65.18Q164 65.36 167.96 65.36Q171.68 65.36 176.54 65Q181.40 64.64 184.76 64.64Q194.36 64.64 199.46 69.02Q204.56 73.40 204.56 80.48Q204.56 86.96 200.78 92.18Q197 97.40 190.88 100.40Q190.76 100.40 190.64 100.52Q200.36 114.32 207.32 122.48Q214.40 131.12 219.86 134.84Q225.32 138.56 230.36 138.56Q230.72 138.56 230.72 139.28Q230.72 140 230.36 140M196.40 83.96Q196.40 77.36 194.42 73.52Q192.44 69.68 188.84 68.06Q185.24 66.44 180.20 66.44Q175.76 66.44 173.84 68Q171.92 69.56 171.92 74.96L171.92 100.16Q173.60 100.40 175.52 100.52Q177.44 100.64 179 100.64Q188.72 100.64 192.56 96.38Q196.40 92.12 196.40 83.96M337.16 138.56Q337.64 138.56 337.64 139.28Q337.64 140 337.16 140Q333.68 140 330.08 139.76Q326.48 139.52 323.12 139.52Q319.40 139.52 316.64 139.76Q313.88 140 310.52 140Q310.04 140 310.04 139.28Q310.04 138.56 310.52 138.56Q316.88 138.56 318.44 136.70Q320 134.84 317.60 129.68L306.92 107L278.24 107L270.68 124.76Q267.68 132.08 270.32 135.32Q272.96 138.56 280.76 138.56Q281.36 138.56 281.36 139.28Q281.36 140 280.76 140Q277.16 140 274.16 139.76Q271.16 139.52 266.60 139.52Q262.28 139.52 259.70 139.76Q257.12 140 253.40 140Q252.92 140 252.92 139.28Q252.92 138.56 253.40 138.56Q256.64 138.56 259.04 137.30Q261.44 136.04 263.54 132.86Q265.64 129.68 268.16 123.68L293.48 63.92Q293.72 63.56 294.32 63.56Q294.92 63.56 295.04 63.92L323.36 123.56Q326.12 129.44 328.28 132.74Q330.44 136.04 332.54 137.30Q334.64 138.56 337.16 138.56M279.20 104.60L305.72 104.60L291.68 74.96M375.80 126.92L376.88 71.36Q373.16 66.44 367.04 66.44Q366.80 66.44 366.80 65.72Q366.80 65 367.04 65Q368.96 65 371.18 65.12Q373.40 65.24 374.84 65.24Q376.76 65.24 378.38 65.12Q380 65 380.84 65Q382.52 65 383.48 66.08Q384.44 67.16 386.36 71.24L413.24 127.76L439.28 68Q439.88 66.56 440.84 65.78Q441.80 65 442.88 65Q443.60 65 444.80 65.12Q446 65.24 447.68 65.24Q450.92 65.24 452.96 65.12Q455 65 457.28 65Q457.52 65 457.52 65.72Q457.52 66.44 457.28 66.44Q451.52 66.44 448.76 68.12Q446 69.80 446.24 74.72L448.64 130.28Q448.76 133.76 449.48 135.56Q450.20 137.36 452.42 137.96Q454.64 138.56 458.96 138.56Q459.32 138.56 459.32 139.28Q459.32 140 458.96 140Q456.08 140 452.42 139.88Q448.76 139.76 444.80 139.76Q440.96 139.76 437.66 139.88Q434.36 140 431.72 140Q431.48 140 431.48 139.28Q431.48 138.56 431.72 138.56Q437.72 138.56 439.40 137Q441.08 135.44 440.84 130.28L438.68 75.68L411.32 139.16Q411.20 139.64 410.36 139.64Q409.52 139.64 409.28 139.16L379.76 76.16L378.68 126.92Q378.56 133.16 380.78 135.86Q383 138.56 388.88 138.56Q389.12 138.56 389.12 139.28Q389.12 140 388.88 140Q386.24 140 383.42 139.88Q380.60 139.76 377.24 139.76Q374.12 139.76 371.36 139.88Q368.60 140 366.20 140Q365.96 140 365.96 139.28Q365.96 138.56 366.20 138.56Q371.24 138.56 373.46 135.86Q375.68 133.16 375.80 126.92M541.16 140L490.88 140Q490.64 140 490.64 139.28Q490.64 138.56 490.88 138.56Q495.32 138.56 497.48 137.96Q499.64 137.36 500.42 135.56Q501.20 133.76 501.20 130.28L501.20 74.72Q501.20 71.24 500.42 69.50Q499.64 67.76 497.48 67.10Q495.32 66.44 490.88 66.44Q490.64 66.44 490.64 65.72Q490.64 65 490.88 65L539.12 65Q540.20 65 540.20 66.08L540.44 80.84Q540.44 81.20 539.84 81.20Q539.24 81.32 539.12 81.08Q539.12 81.08 539.12 80.96Q538.76 74.48 535.22 71Q531.68 67.52 526.04 67.52L518.72 67.52Q514.64 67.52 512.54 68.12Q510.44 68.72 509.66 70.40Q508.88 72.08 508.88 75.32L508.88 99.68L523.64 99.68Q529.40 99.68 531.86 97.70Q534.32 95.72 534.32 91.28Q534.32 91.04 535.04 91.04Q535.76 91.04 535.76 91.28Q535.76 94.88 535.70 96.86Q535.64 98.84 535.64 101Q535.64 103.76 535.76 106.40Q535.88 109.04 535.88 112.04Q535.88 112.28 535.16 112.28Q534.44 112.28 534.44 112.04Q534.44 106.76 531.86 104.48Q529.28 102.20 523.28 102.20L508.88 102.20L508.88 129.80Q508.88 132.92 509.66 134.60Q510.44 136.28 512.42 136.88Q514.40 137.48 518.36 137.48L527.96 137.48Q533.72 137.48 537.62 133.34Q541.52 129.20 542.72 122.12Q542.72 122 542.72 122Q542.84 121.76 543.44 121.88Q544.16 122 544.16 122.36Q543.68 125.48 543.38 129.92Q543.08 134.36 543.08 138.20Q543.08 140 541.16 140"/><path fill="currentColor" d="M593.84 77.84Q593.84 82.52 596.24 85.94Q598.64 89.36 602.42 92.12Q606.20 94.88 610.40 97.52Q614.96 100.28 619.10 103.40Q623.24 106.52 625.94 110.54Q628.64 114.56 628.64 120.32Q628.64 126.56 625.40 131.30Q622.16 136.04 616.46 138.74Q610.76 141.44 603.08 141.44Q599.84 141.44 596.30 140.84Q592.76 140.24 589.70 139.16Q586.64 138.08 584.72 136.88Q584.24 136.52 583.94 136.04Q583.64 135.56 583.52 134.60L582.80 116.48Q582.80 116.24 582.80 116Q583.04 115.88 583.40 115.76Q584 115.76 584.12 116.24Q585.56 119.84 587.54 123.86Q589.52 127.88 592.16 131.24Q594.80 134.60 598.22 136.70Q601.64 138.80 606.08 138.80Q609.20 138.80 611.96 137.72Q614.72 136.64 616.52 133.94Q618.32 131.24 618.32 126.56Q618.32 120.92 615.74 116.90Q613.16 112.88 609.20 109.88Q605.24 106.88 600.92 104.24Q596.72 101.48 592.88 98.60Q589.04 95.72 586.58 91.94Q584.12 88.16 584.12 82.76Q584.12 76.16 587.72 71.96Q591.32 67.76 596.90 65.72Q602.48 63.68 608.36 63.68Q612.32 63.68 616.40 64.40Q620.48 65.12 623.36 66.44Q624.44 66.80 624.80 67.40Q625.16 68 625.16 68.72L625.40 84.92Q625.40 85.40 624.86 85.52Q624.32 85.64 624.08 85.28Q623.48 83.48 622.28 80.30Q621.08 77.12 618.92 73.88Q616.76 70.64 613.52 68.36Q610.28 66.08 605.60 66.08Q602 66.08 599.36 67.52Q596.72 68.96 595.28 71.54Q593.84 74.12 593.84 77.84M716.12 140L664.04 140Q663.68 140 663.68 139.28Q663.68 138.56 664.04 138.56Q668 138.56 669.92 137.96Q671.84 137.36 672.50 135.56Q673.16 133.76 673.16 130.28L673.16 74.72Q673.16 71.24 672.50 69.50Q671.84 67.76 669.92 67.10Q668 66.44 664.04 66.44Q663.68 66.44 663.68 65.72Q663.68 65 664.04 65L713.96 65Q715.16 65 715.16 66.08L715.40 81.68Q715.40 81.92 714.80 81.98Q714.20 82.04 713.96 81.68Q712.64 74.84 708.44 71.48Q704.24 68.12 697.40 68.12L692.48 68.12Q689.48 68.12 687.74 68.78Q686 69.44 685.28 70.94Q684.56 72.44 684.56 74.96L684.56 99.44L696.08 99.44Q702.80 99.44 706.04 97.16Q709.28 94.88 709.28 90.56Q709.28 90.20 709.94 90.20Q710.60 90.20 710.60 90.56Q710.60 94.40 710.54 96.56Q710.48 98.72 710.48 101Q710.48 103.88 710.66 106.70Q710.84 109.52 710.84 112.88Q710.84 113.12 710.12 113.12Q709.40 113.12 709.40 112.88Q709.40 107.84 706.04 105.20Q702.68 102.56 695.96 102.56L684.56 102.56L684.56 129.80Q684.56 132.32 685.22 133.94Q685.88 135.56 687.32 136.22Q688.76 136.88 691.40 136.88L697.28 136.88Q705.44 136.88 710.48 132.98Q715.52 129.08 717.68 121.40Q717.80 121.04 718.46 121.16Q719.12 121.28 719.12 121.52Q718.64 124.88 718.28 129.56Q717.92 134.24 717.92 138.20Q717.92 140 716.12 140M773.84 67.52Q766.52 67.52 761.90 72.08Q757.28 76.64 754.64 85.52Q754.64 85.64 754.64 85.64Q754.52 85.88 754.04 85.76Q753.32 85.76 753.32 85.52Q753.56 83.84 753.80 80.90Q754.04 77.96 754.34 74.48Q754.64 71 754.82 67.70Q755 64.40 755 62.36Q755 61.76 755.66 61.76Q756.32 61.76 756.32 62.36Q756.32 63.56 757.58 64.10Q758.84 64.64 760.40 64.82Q761.96 65 763.04 65Q773.36 65.36 787.16 65.36Q795.68 65.36 800.66 65.18Q805.64 65 810.32 65Q814.64 65 816.86 64.46Q819.08 63.92 819.68 62Q819.80 61.52 820.40 61.52Q821 61.52 821 62Q820.88 63.92 820.64 67.22Q820.40 70.52 820.28 74.18Q820.16 77.84 820.04 80.90Q819.92 83.96 819.92 85.52Q819.92 85.76 819.26 85.76Q818.60 85.76 818.48 85.52Q817.16 76.04 812.72 71.78Q808.28 67.52 800.84 67.52Q797.60 67.52 795.92 68.12Q794.24 68.72 793.64 70.34Q793.04 71.96 793.04 74.96L793.04 130.28Q793.04 133.76 793.82 135.56Q794.60 137.36 796.82 137.96Q799.04 138.56 803.60 138.56Q803.96 138.56 803.96 139.28Q803.96 140 803.60 140Q800.36 140 796.22 139.88Q792.08 139.76 787.16 139.76Q782.48 139.76 778.40 139.88Q774.32 140 770.84 140Q770.60 140 770.60 139.28Q770.60 138.56 770.84 138.56Q775.40 138.56 777.68 137.96Q779.96 137.36 780.74 135.56Q781.52 133.76 781.52 130.28L781.52 74.72Q781.52 71.72 780.98 70.22Q780.44 68.72 778.76 68.12Q777.08 67.52 773.84 67.52M917.96 113.36L917.96 79.64Q917.96 73.40 915.14 69.92Q912.32 66.44 907.04 66.44Q906.80 66.44 906.80 65.72Q906.80 65 907.04 65Q910.04 65 913.10 65.18Q916.16 65.36 919.76 65.36Q922.88 65.36 925.94 65.18Q929 65 931.52 65Q931.76 65 931.76 65.72Q931.76 66.44 931.52 66.44Q926.72 66.44 924.20 69.92Q921.68 73.40 921.68 79.64L921.68 113.24Q921.68 122 918.02 128.36Q914.36 134.72 907.76 138.20Q901.16 141.68 892.28 141.68Q883.52 141.68 876.68 138.26Q869.84 134.84 866.06 128.48Q862.28 122.12 862.28 113.36L862.28 74.72Q862.28 71.24 861.62 69.50Q860.96 67.76 858.98 67.10Q857 66.44 853.16 66.44Q852.80 66.44 852.80 65.72Q852.80 65 853.16 65Q856.16 65 859.94 65.18Q863.72 65.36 867.92 65.36Q872.36 65.36 876.08 65.18Q879.80 65 882.80 65Q883.16 65 883.16 65.72Q883.16 66.44 882.80 66.44Q878.84 66.44 876.92 67.16Q875 67.88 874.34 69.68Q873.68 71.48 873.68 74.96L873.68 109.16Q873.68 123.80 879.74 130.64Q885.80 137.48 896.24 137.48Q906.44 137.48 912.20 131.18Q917.96 124.88 917.96 113.36"/></svg></a><p class="mu" style="max-width:22em;margin:14px 0 0">Every Moment Deserves Its Frame.</p></div>
+      <div><h5>Discover</h5><a href="#categories">Photography</a><a href="#categories">Films and videography</a><a href="#categories">Beauty and makeup</a><a href="#categories">Salon and beauty</a></div>
+      <div><h5>Platform</h5><a href="#how">How it works</a><a href="#trust">Trust and verification</a><a href="#join">Join as a Creator</a><a href="#top">Contact</a></div>
+      <div><h5>Legal</h5><a href="#top">Terms</a><a href="#top">Privacy</a><a href="#top">Cookie notice</a><a href="#top">Report and takedown</a></div>
+    </div>
+    <div class="fine">hello@framesetu.example · +91 00000 00000 · Instagram and YouTube links to come · © FRAMESETU (placeholder details)</div>
+  </div>
+</footer>
+
+<div class="dock">
+  <sc-if value="{{ showTray }}" hint-placeholder-val="{{ false }}">
+    <div class="tray">
+      <span class="cnt">{{ slCount }} of 3 shortlisted</span>
+      <sc-for list="{{ slots }}" as="s" hint-placeholder-count="3"><span class="{{ s.cls }}" style="background: {{ s.bg }}">{{ s.label }}</span></sc-for>
+      <button class="btn" onClick="{{ openCompare }}">Compare</button>
+      <a class="btn btn-g" href="#how">Enquire</a>
+    </div>
+  </sc-if>
+  <nav class="tabbar" aria-label="Quick navigation">
+    <a href="#top"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Discover</a>
+    <a href="#top"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Search</a>
+    <a href="#feed"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4z"/></svg>Shortlist<sc-if value="{{ showTray }}" hint-placeholder-val="{{ false }}"><b>{{ slCount }}</b></sc-if></a>
+    <a href="#join"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></svg>Join</a>
+  </nav>
+</div>
+
+</div>
+
+<sc-if value="{{ peekOpen }}" hint-placeholder-val="{{ false }}">
+  <div class="{{ ovCls }}" onClick="{{ closePeek }}">
+    <div class="mc" role="dialog" aria-label="Work details" onClick="{{ stop }}">
+      <button class="x" aria-label="Close" onClick="{{ closePeek }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div style="aspect-ratio:4/3;background: {{ peek.bg }}"></div>
+      <div class="mb">
+        <p class="eyebrow">{{ peek.style }} · {{ peek.occ }}</p>
+        <h3 class="serif" style="font-size:34px;line-height:1.05;margin:8px 0 4px;font-weight:400">{{ peek.creator }}</h3>
+        <div class="mu">{{ peek.role }} · {{ peek.loc }}</div>
+        <div class="vb" style="margin-top:10px">{{ peek.badge }}</div>
+        <div class="mrow"><a class="btn btn-p" href="#creators" onClick="{{ closePeek }}">View creator profile</a><button class="btn" onClick="{{ peek.toggle }}">{{ peek.saveLabel }}</button></div>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ compareOpen }}" hint-placeholder-val="{{ false }}">
+  <div class="{{ ovCls }}" onClick="{{ closeCompare }}">
+    <div class="mc wide" role="dialog" aria-label="Compare creators" onClick="{{ stop }}">
+      <button class="x" aria-label="Close" style="background:var(--bg2);color:var(--fg)" onClick="{{ closeCompare }}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="mb">
+        <p class="eyebrow">Compare</p><h3 class="serif" style="font-size:36px;line-height:1.05;margin:8px 0 20px;font-weight:400">Side by side.</h3>
+        <div class="cmpg">
+          <sc-for list="{{ cmp }}" as="c" hint-placeholder-count="3">
+            <div class="cmpc {{ c.cls }}">
+              <sc-if value="{{ c.has }}" hint-placeholder-val="{{ true }}">
+                <div class="strip"><div style="background: {{ c.s1 }}"></div><div style="background: {{ c.s2 }}"></div><div style="background: {{ c.s3 }}"></div></div>
+                <strong style="font-weight:500;font-size:18px">{{ c.name }}</strong>
+                <div><span class="l">Services</span>{{ c.tags }}</div>
+                <div><span class="l">Starting price</span>from ₹ [price]</div>
+                <div><span class="l">Packages</span>[packages]</div>
+                <div><span class="l">Experience</span>[years]</div>
+                <div><span class="l">Location</span>{{ c.loc }}</div>
+                <div><span class="l">Verified reviews</span>New · no reviews yet</div>
+                <div><span class="l">Availability</span>[next free date]</div>
+                <div class="vb">{{ c.badge }}</div>
+              </sc-if>
+              <sc-if value="{{ c.none }}" hint-placeholder-val="{{ false }}"><span>Add another creator from the inspiration feed</span></sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}"><div class="toast" role="status">{{ toast }}</div></sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":8469}}'>
+const SC = {
+  cinematic:'radial-gradient(60% 45% at 70% 28%,#F2A65A 0%,rgba(242,166,90,0) 70%),linear-gradient(0deg,#06161B 0 20%,transparent 20%),linear-gradient(180deg,#0E2A33 0%,#1B4A55 48%,#C97B3F 100%)',
+  candid:'radial-gradient(50% 50% at 30% 28%,#FFE7B5,rgba(255,231,181,0) 72%),linear-gradient(160deg,#F3D9B1,#E7B98A 55%,#B9774B)',
+  traditional:'radial-gradient(40% 40% at 50% 38%,#F6C453,rgba(246,196,83,0) 70%),linear-gradient(170deg,#7A1220,#A3202F 50%,#4A0B14)',
+  editorial:'radial-gradient(20% 20% at 68% 36%,#D6362B 0%,rgba(214,54,43,0) 72%),linear-gradient(115deg,#E9E9E6 0 48%,#1C1C1C 48% 100%)',
+  minimal:'radial-gradient(60% 40% at 50% 62%,rgba(0,0,0,.13),transparent 70%),linear-gradient(180deg,#F4EFE6,#E3DBCC)',
+  luxury:'radial-gradient(40% 30% at 62% 30%,rgba(159,171,194,.95),transparent 70%),linear-gradient(160deg,#1B1F21,#0A0C0D 60%,#2A2217)',
+  natural:'radial-gradient(45% 40% at 28% 28%,#F7F0C8,transparent 70%),linear-gradient(170deg,#C5D1A4,#8FA26B 55%,#4E6A47)',
+  creative:'radial-gradient(50% 40% at 70% 30%,#FF8FB1,transparent 65%),linear-gradient(150deg,#3D2B8E,#7B3FA8 55%,#E0568A)',
+  nat_mu:'radial-gradient(50% 45% at 40% 35%,#F8DCCB,transparent 70%),linear-gradient(170deg,#EAC3AE,#D6A58C 60%,#B98169)',
+  glam:'radial-gradient(45% 40% at 60% 30%,#FFD9C2,transparent 65%),linear-gradient(160deg,#C97B84,#8C3A55 55%,#3E1830)',
+  hdbridal:'radial-gradient(55% 45% at 50% 32%,#FFFFFF,transparent 70%),linear-gradient(170deg,#F7E9E4,#EBCFC8 60%,#D8AFA6)',
+  airbrush:'radial-gradient(50% 50% at 35% 30%,#FDEBF0,transparent 70%),linear-gradient(165deg,#F3D3DC,#E0AFC0 60%,#C98CA3)',
+  tradbridal:'radial-gradient(40% 35% at 50% 35%,#F1C76B,transparent 70%),linear-gradient(170deg,#9E1B32,#C13A3A 55%,#5C0F1D)',
+  minbridal:'radial-gradient(60% 40% at 50% 55%,rgba(0,0,0,.10),transparent 70%),linear-gradient(180deg,#F6EFE9,#E5D8CB)'
+};
+const PHOTO = [['Cinematic','cinematic'],['Candid','candid'],['Traditional','traditional'],['Editorial','editorial'],['Minimal','minimal'],['Luxury','luxury'],['Natural','natural'],['Creative','creative']];
+const BEAUTY = [['Natural Makeup','nat_mu'],['Glam Makeup','glam'],['HD Bridal','hdbridal'],['Airbrush','airbrush'],['Traditional Bridal','tradbridal'],['Minimal Bridal','minbridal']];
+const CREATORS = [
+  {name:'Sample creator 01',role:'Photographer',loc:'Alibag',tags:'Wedding · Candid',v:true,sc:['cinematic','candid','traditional']},
+  {name:'Sample creator 02',role:'Film maker',loc:'Karjat',tags:'Wedding films · Drone',v:false,sc:['luxury','natural','cinematic']},
+  {name:'Sample creator 03',role:'Makeup artist',loc:'Panvel',tags:'Bridal · HD makeup',v:true,sc:['hdbridal','tradbridal','glam']},
+  {name:'Sample creator 04',role:'Salon',loc:'Pen',tags:'Hair · Skin care',v:false,sc:['nat_mu','minbridal','airbrush']},
+  {name:'Sample creator 05',role:'Photographer',loc:'Kharghar',tags:'Portrait · Editorial',v:true,sc:['editorial','minimal','creative']},
+  {name:'Sample creator 06',role:'Makeup artist',loc:'Khopoli',tags:'Glam · Airbrush',v:false,sc:['glam','airbrush','hdbridal']}
+];
+const WORKS = [
+  {c:0,cat:'Photography',style:'Cinematic',occ:'Wedding',sc:'cinematic',ar:'4 / 5'},
+  {c:2,cat:'Beauty',style:'HD Bridal',occ:'Bridal makeup',sc:'hdbridal',ar:'1 / 1'},
+  {c:1,cat:'Films',style:'Luxury',occ:'Wedding film',sc:'luxury',ar:'3 / 4'},
+  {c:3,cat:'Salon',style:'Natural',occ:'Hair and skin',sc:'nat_mu',ar:'1 / 1'},
+  {c:4,cat:'Photography',style:'Editorial',occ:'Portrait',sc:'editorial',ar:'3 / 4'},
+  {c:5,cat:'Beauty',style:'Glam Makeup',occ:'Party glam',sc:'glam',ar:'5 / 4'},
+  {c:0,cat:'Photography',style:'Candid',occ:'Pre-wedding',sc:'candid',ar:'4 / 5'},
+  {c:2,cat:'Beauty',style:'Traditional Bridal',occ:'Bridal makeup',sc:'tradbridal',ar:'5 / 6'},
+  {c:1,cat:'Films',style:'Natural',occ:'Drone film',sc:'natural',ar:'1 / 1'},
+  {c:4,cat:'Photography',style:'Minimal',occ:'Product',sc:'minimal',ar:'4 / 5'},
+  {c:5,cat:'Beauty',style:'Airbrush',occ:'Engagement makeup',sc:'airbrush',ar:'5 / 4'},
+  {c:3,cat:'Salon',style:'Minimal',occ:'Nail art',sc:'minbridal',ar:'2 / 3'}
+];
+const CATS = [
+  {name:'Photography',sv:'Wedding · Pre-wedding · Candid · Traditional · Portrait and fashion · Product · Maternity and baby · Event',sc:'cinematic'},
+  {name:'Films and Videography',sv:'Cinematic wedding films · Pre-wedding films · Event videography · Commercial · Drone · Reels',sc:'luxury'},
+  {name:'Beauty and Makeup',sv:'Bridal · Engagement · Party · HD · Airbrush · Hairstyling · Saree draping',sc:'glam'},
+  {name:'Salon and Beauty',sv:'Beauty parlours · Hair · Skin care · Hair treatments · Nail art · Spa · Home services',sc:'nat_mu'}
+];
+const LOCS = ['Alibag','Panvel','Kharghar','Pen','Karjat','Khopoli','Roha','Mahad','Murud','Uran'];
+const SERV = ['Wedding Photography','Pre-Wedding Photography','Candid Photography','Wedding Cinematic Films','Drone Videography','Bridal Makeup','Airbrush Makeup','Hair Styling','Skin Care','Nail Art','Saree Draping','Home Beauty Services'];
+const STY = ['Cinematic','Candid','Traditional','Editorial','Minimal','Luxury','Natural','Creative','HD Bridal','Glam Makeup'];
+const PLACES = ['Alibag','Panvel','Kharghar','Pen','Karjat','Khopoli','Roha','Mahad','Murud','Uran','Mumbai','Navi Mumbai','Thane','Pune'];
+const FEED = ['All','Photography','Films','Beauty','Salon'];
+const ENQ = [
+  {label:'Wedding photography',fields:[['Full name','Your name'],['Mobile number','+91'],['Event type','Type of event'],['Event date','DD / MM / YYYY'],['Event location','Venue or town'],['Approximate budget','₹'],['Coverage needed','What to cover'],['Preferred style','Pick a style']]},
+  {label:'Bridal makeup',fields:[['Full name','Your name'],['Mobile number','+91'],['Makeup type','HD, airbrush'],['Event date','DD / MM / YYYY'],['Event location','Venue or town'],['Home service?','Yes or no'],['Approximate budget','₹'],['Preferred style','Pick a style']]},
+  {label:'Salon appointment',fields:[['Full name','Your name'],['Mobile number','+91'],['Services','Hair, skin, nails'],['Preferred date and time','DD / MM, morning or evening'],['At the salon or at home?','Salon or home visit'],['Anything we should know','Allergies, references']]}
+];
+const DECK = [
+  {name:'Cinematic',cat:'Films',sc:'cinematic',meta:'Wedding film · Karjat'},
+  {name:'Glam Makeup',cat:'Beauty',sc:'glam',meta:'Party glam · Khopoli'},
+  {name:'Candid',cat:'Photography',sc:'candid',meta:'Pre-wedding · Alibag'},
+  {name:'HD Bridal',cat:'Beauty',sc:'hdbridal',meta:'Bridal makeup · Panvel'},
+  {name:'Editorial',cat:'Photography',sc:'editorial',meta:'Portrait · Kharghar'},
+  {name:'Traditional Bridal',cat:'Beauty',sc:'tradbridal',meta:'Bridal makeup · Panvel'},
+  {name:'Luxury',cat:'Films',sc:'luxury',meta:'Wedding film · Karjat'},
+  {name:'Natural',cat:'Salon',sc:'nat_mu',meta:'Hair and skin · Pen'}
+];
+const scene = (top, bot, orb, ox, oy, land, lh, hill) => 'radial-gradient(circle at ' + ox + '% ' + oy + '%,' + orb + ' 0 5.5%,transparent 6%),radial-gradient(45% 32% at ' + ox + '% ' + oy + '%,' + orb + '66,transparent 70%),radial-gradient(130% 34% at ' + (100 - ox) + '% 104%,' + hill + ' 0 96%,transparent 100%),linear-gradient(0deg,' + land + ' 0 ' + lh + '%,transparent ' + lh + '%),linear-gradient(180deg,' + top + ',' + bot + ')';
+const RAIGAD = [
+  ['Alibag','#1B3A4B','#F2A65A','#FFE2B0',70,62,'#0B2530',22,'#12303B'],['Panvel','#162447','#E07A5F','#FFD6A5',30,58,'#0D1424',18,'#1A2142'],
+  ['Kharghar','#2F4858','#9BC4A8','#FFF1C1',75,36,'#274C3F',24,'#33604F'],['Pen','#CFE3C0','#7FA36B','#FFFBE0',25,30,'#4C7A45',26,'#5E8E55'],
+  ['Karjat','#6C8FA3','#D7E3E8','#FFFFFF',55,38,'#3C5A4A',22,'#4C6E5C'],['Khopoli','#4B5D73','#A7B6C5','#E8EEF5',65,30,'#2B3A46',20,'#364857'],
+  ['Roha','#F4C98B','#F7E4C4','#FFF7E6',40,50,'#9A6B3A',22,'#B27F47'],['Mahad','#8A5A2B','#E3B873','#FFE9B8',70,44,'#4A3018',24,'#5E3F20'],
+  ['Murud','#0F7C8C','#F2B880','#FFF0D2',28,60,'#0A4F5A',24,'#0C6370'],['Uran','#3A2A5E','#E58AA1','#FFD1DC',60,56,'#1B1230',20,'#271B46']
+];
+const NEARBY = [
+  ['Mumbai','#0D1B3A','#C97B3F','#FFE08A',50,52,'#070D1D',26,'#0B1530'],['Navi Mumbai','#1F3B5C','#8FB7D1','#FFFFFF',35,34,'#14283E',20,'#1B3550'],
+  ['Thane','#3E5C76','#EAC9A0','#FFF2DA',68,46,'#26384A',22,'#304658'],['Palghar','#5B8E7D','#F2D6A2','#FFF6DC',30,40,'#2E5548',24,'#3B6A5B'],
+  ['Pune','#6A4C93','#F6BD60','#FFF3C4',62,52,'#2F2142',22,'#3E2C57'],['Satara','#355E3B','#C9D98B','#FFFBE6',40,32,'#1F3D24',26,'#2A5130'],
+  ['Ratnagiri','#0B6E80','#F4A261','#FFE9C6',72,58,'#073F4B',22,'#0A5666']
+];
+const shuffle = (arr) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+const ALLK = DECK.map((d, i) => i);
+const extendQ = (q, pos) => { let out = q.slice(); while (out.length < pos + 5) { let block = shuffle(ALLK), tries = 0; while (tries++ < 30 && block.slice(0, 3).some((x) => out.slice(-3).includes(x))) block = shuffle(ALLK); out = out.concat(block); } return out; };
+class Component extends DCLogic {
+  state = {font:'B',dark:false,mobile:false,queue:extendQ([], 0),pos:0,ex:-1,drag:false,dx:0,tm:'commit',lt:'raigad',feed:'All',sl:[],peek:null,stab:'photo',enq:0,query:'',sOpen:false,compare:false,toast:'',menu:false};
+  advance(dir){ const st = this.state; let pos = st.pos + 1, q = st.queue; if (pos > 30) { q = q.slice(pos - 10); pos = 10; } q = extendQ(q, pos); this.setState({queue:q, pos, ex:dir, drag:false, dx:0, tm:'commit'}); }
+  back(){ const st = this.state; if (st.pos <= 0) return; this.setState({pos:st.pos - 1, drag:false, dx:0, tm:'commit'}); }
+  goTo(k){ const st = this.state; if (st.queue[st.pos] === k) return; const rest = st.queue.slice(st.pos + 1).filter((x) => x !== k); let q = st.queue.slice(0, st.pos + 1).concat([k], rest); q = extendQ(q, st.pos + 1); this.setState({queue:q, pos:st.pos + 1, ex:-1, drag:false, dx:0, tm:'commit'}); }
+  flash(m){ this.setState({toast:m}); clearTimeout(this._t); this._t = setTimeout(() => this.setState({toast:''}), 2400); }
+  save(id){ const cur = this.state.sl; if (cur.includes(id)) { this.setState({sl:cur.filter(x => x !== id)}); } else if (cur.length >= 3) { this.flash('You can shortlist up to 3 creators'); } else { this.setState({sl:[...cur, id]}); } }
+  renderVals(){
+    const s = this.state, dark = s.dark, sl = s.sl;
+    const t = dark ? {bg:'#0A1226',bg2:'#101A34',fg:'#F1F4FA',muted:'#A5AFC4',line:'rgba(241,244,250,.18)',goldtext:'#B9C5DE',brk:'#9FABC2',card:'#0E1730',btnbg:'#F1F4FA',btnfg:'#0A1226',page:'#050A18'} : {bg:'#F5F6F8',bg2:'#E9ECF1',fg:'#0A1224',muted:'#4D5870',line:'rgba(10,18,36,.15)',goldtext:'#46557A',brk:'#7C89A6',card:'#FFFFFF',btnbg:'#0A1224',btnfg:'#F5F6F8',page:'#DDE1E9'};
+    Object.assign(t, s.font === 'B' ? {fd:"'Cormorant Garamond',Georgia,serif", fb:"'Montserrat',system-ui,sans-serif", ds:'1.1', dh:'.86', fw:'500'} : {fd:"'Instrument Serif',Georgia,serif", fb:"'Jost',system-ui,sans-serif", ds:'1', dh:'1', fw:'400'});
+    const seg = (on) => ({cls: on ? 'on' : '', pressed: on});
+    const q = s.query.trim().toLowerCase();
+    const mk = (label) => ({label, pick: () => this.setState({query:label, sOpen:false})});
+    let sugGroups;
+    if (!q) { sugGroups = [{title:'Popular', items:['Bridal makeup in Alibag','Candid wedding photographer','Pre-wedding film in Karjat','Hair spa in Pen'].map(mk)}]; }
+    else {
+      const f = (arr) => arr.filter(x => x.toLowerCase().includes(q)).slice(0,3).map(mk);
+      sugGroups = [{title:'Services', items:f(SERV)},{title:'Styles', items:f(STY)},{title:'Locations', items:f(PLACES)}].filter(g => g.items.length);
+      if (!sugGroups.length) sugGroups = [{title:'No match in this preview', items:[]}];
+    }
+    const n = sl.length;
+    const word = n === 0 ? 'creators' : (n === 1 ? 'creator' : n + ' creators');
+    const workList = WORKS.map((w, i) => ({w, i})).filter(o => s.feed === 'All' || o.w.cat === s.feed);
+    const cr = (id) => CREATORS[id];
+    const badge = (c) => c.v ? 'Identity and work verified' : 'Listed · admin-approved';
+    const peekW = s.peek === null ? null : WORKS[s.peek];
+    const peekC = peekW ? cr(peekW.c) : null;
+    const styleList = s.stab === 'photo' ? PHOTO : BEAUTY;
+    const cmp = [0,1,2].map(i => {
+      const id = sl[i];
+      if (id === undefined) return {has:false, none:true, cls:'empty'};
+      const c = cr(id);
+      return {has:true, none:false, cls:'', name:c.name, tags:c.tags, loc:c.loc, badge:badge(c), s1:SC[c.sc[0]], s2:SC[c.sc[1]], s3:SC[c.sc[2]]};
+    });
+    const cw = this._cw || 330, rd = (n) => Math.round(n * 100) / 100, lerp = (a, b, t) => a + (b - a) * t;
+    const POSE = {'0':[0,0,1,0,1,0],'1':[-3.4,12,0.955,-3.8,1,0.16],'2':[3.6,24,0.91,4.4,1,0.34],'3':[0,34,0.87,0,0,0.5]};
+    const pose = (re) => { re = Math.max(0, Math.min(3, re)); const lo = Math.floor(re), hi = Math.min(3, lo + 1), t = re - lo; return POSE[lo].map((v, i) => lerp(v, POSE[hi][i], t)); };
+    const dq = s.queue, top = dq[s.pos], n1 = dq[s.pos + 1], n2 = dq[s.pos + 2], prevK = s.pos > 0 ? dq[s.pos - 1] : -1;
+    const p = s.drag ? Math.min(1, Math.abs(s.dx) / (cw * 0.8)) : 0;
+    const tr = s.drag ? 'none' : (s.tm === 'snap' ? 'transform .5s cubic-bezier(.34,1.45,.64,1), opacity .3s ease' : 'transform .6s cubic-bezier(.22,1,.36,1), opacity .45s ease');
+    const deckCards = DECK.map((d, k) => {
+      const r = k === top ? 0 : (k === n1 ? 1 : (k === n2 ? 2 : (k === prevK ? -1 : 3)));
+      let x, y, sc, rot, op, sh, xs, re = r;
+      if (r === -1) { xs = (s.ex * 130) + '%'; y = 0; sc = 1; rot = s.ex * 14; op = 0; sh = 0; }
+      else if (r === 0 && p > 0) { const p0 = pose(0); xs = s.dx + 'px'; y = p0[1] + Math.abs(s.dx) * 0.03; sc = 1; rot = Math.max(-14, Math.min(14, s.dx * 0.05)); op = 1 - Math.max(0, p - 0.6) * 1.5; sh = 0; }
+      else { re = r - p; const qq = pose(re); xs = rd(qq[0]) + '%'; y = qq[1]; sc = qq[2]; rot = qq[3]; op = qq[4]; sh = qq[5]; }
+      const a = r === -1 ? 1 : Math.abs(Math.max(0, Math.min(3, re)));
+      return {cls: r === 0 ? 'dcard on' : 'dcard', tf: 'translate3d(' + xs + ',' + rd(y) + 'px,0) scale(' + rd(sc) + ') rotate(' + rd(rot) + 'deg)', op: rd(Math.max(0, op)), z: r === -1 ? 40 : Math.round(30 - Math.max(0, Math.min(3, re)) * 10), tr, bg: SC[d.sc], num: '0' + (k + 1), cat: d.cat, name: d.name, kind: d.meta.split(' · ')[0], where: d.meta.split(' · ')[1], sh: rd(sh), dvop: rd(1 - Math.min(1, a) * 0.65), capop: rd(Math.max(0, 1 - a * 1.8)), hidden: r !== 0, tab: r === 0 ? 0 : -1, go: (ev) => { if (Math.abs(this._moved || 0) > 6 && ev && ev.preventDefault) ev.preventDefault(); }};
+    });
+    const deckTicks = DECK.map((d, k) => ({cls: k === top ? 'dtick on' : 'dtick', label: 'Show ' + d.name, current: k === top, pick: () => this.goTo(k)}));
+    return {
+      t, isDark:dark, isLight:!dark,
+      siteCls: s.mobile ? 'site m' : 'site', siteW: s.mobile ? '390px' : '100%',
+      devD: seg(!s.mobile), devM: seg(s.mobile), thL: seg(!dark), thD: seg(dark), tyA: seg(s.font === 'A'), tyB: seg(s.font === 'B'), setTypeA: () => this.setState({font:'A'}), setTypeB: () => this.setState({font:'B'}), ovCls: s.mobile ? 'ov m' : 'ov',
+      setDesktop: () => this.setState({mobile:false}), setMobile: () => this.setState({mobile:true}),
+      setLight: () => this.setState({dark:false}), setDark: () => this.setState({dark:true}),
+      toggleTheme: () => this.setState({dark:!dark}),
+      slCount: n, slCountWord: word, enqBtn: n === 0 ? 'Send enquiry' : 'Send enquiry to ' + word, showTray: n > 0, menuOpen: s.menu, toggleMenu: () => this.setState({menu:!s.menu}),
+      query: s.query, sOpen: s.sOpen && sugGroups.length > 0, sugGroups,
+      onQuery: (e) => this.setState({query:e.target.value, sOpen:true}),
+      openSearch: () => this.setState({sOpen:true}),
+      closeSearch: () => { setTimeout(() => this.setState({sOpen:false}), 200); },
+      doSearch: () => this.flash('Search is part of the build. This preview shows the layout.'),
+      popular: ['Bridal makeup in Alibag','Candid wedding photographer','Pre-wedding film'].map(mk),
+      cats: CATS.map((c, i) => ({name:c.name, sv:c.sv, bg:SC[c.sc], num:'0' + (i + 1), cls:'cat' + (i + 1)})),
+      feedChips: FEED.map(f => ({label:f, cls: f === s.feed ? 'chip on' : 'chip', pressed: f === s.feed, pick: () => this.setState({feed:f})})),
+      works: workList.map((o, idx) => { const w = o.w, c = cr(w.c), saved = sl.includes(w.c); return {
+        hm: idx >= 6 ? 'hm' : '', ar:w.ar, bg:SC[w.sc], style:w.style, occ:w.occ, creator:c.name, loc:c.loc,
+        aria:'Open ' + w.style + ' ' + w.occ + ' by ' + c.name,
+        saved, saveCls: saved ? 'save on' : 'save', saveAria: (saved ? 'Remove ' : 'Save ') + c.name + (saved ? ' from' : ' to') + ' shortlist',
+        open: () => this.setState({peek:o.i}), toggle: () => this.save(w.c)}; }),
+      peekOpen: peekW !== null,
+      peek: peekW ? {bg:SC[peekW.sc], style:peekW.style, occ:peekW.occ, creator:peekC.name, role:peekC.role, loc:peekC.loc, badge:badge(peekC), saveLabel: sl.includes(peekW.c) ? 'Remove from shortlist' : 'Save to shortlist', toggle: () => this.save(peekW.c)} : {bg:'',style:'',occ:'',creator:'',role:'',loc:'',badge:'',saveLabel:'',toggle:() => {}},
+      closePeek: () => this.setState({peek:null}), stop: (e) => { if (e && e.stopPropagation) e.stopPropagation(); },
+      stPhoto: {cls: s.stab === 'photo' ? 'chip on' : 'chip', pressed: s.stab === 'photo', pick: () => this.setState({stab:'photo'})},
+      stBeauty: {cls: s.stab === 'beauty' ? 'chip on' : 'chip', pressed: s.stab === 'beauty', pick: () => this.setState({stab:'beauty'})},
+      styleCards: styleList.map(p => ({label:p[0], bg:SC[p[1]]})),
+      creators: [0,2,4,3].map(id => { const c = cr(id), saved = sl.includes(id); return {
+        num:'0' + (id + 1), name:c.name, role:c.role, loc:c.loc, tags:c.tags, badge:badge(c),
+        s1:SC[c.sc[0]], s2:SC[c.sc[1]], s3:SC[c.sc[2]],
+        t1: c.tags.split(' · ')[0], t2: c.tags.split(' · ')[1], cs: saved ? 'csave on' : 'csave', saved, saveAria: (saved ? 'Remove ' : 'Save ') + c.name + (saved ? ' from' : ' to') + ' shortlist',
+        saveCls: saved ? 'btn-g' : '', saveLabel: saved ? 'Shortlisted' : 'Shortlist', toggle: () => this.save(id)}; }),
+      ltR: {cls: s.lt === 'raigad' ? 'chip on' : 'chip', pressed: s.lt === 'raigad', pick: () => this.setState({lt:'raigad'})},
+      ltN: {cls: s.lt === 'near' ? 'chip on' : 'chip', pressed: s.lt === 'near', pick: () => this.setState({lt:'near'})},
+      places: (s.lt === 'raigad' ? RAIGAD : NEARBY).map((p, i) => ({name:p[0], sub: s.lt === 'raigad' ? 'Raigad' : 'Nearby', num:(i < 9 ? '0' : '') + (i + 1), bg:scene(p[1], p[2], p[3], p[4], p[5], p[6], p[7], p[8])})),
+      showReq: s.lt === 'near',
+      deckCards, deckTicks, deckStatus: DECK[top].name + ', style ' + (top + 1) + ' of ' + DECK.length, prevCls: s.pos > 0 ? 'dbtn' : 'dbtn off', prevDis: s.pos <= 0,
+      dkDown: (e) => { this._sx = e.clientX; this._lx = e.clientX; this._lt = Date.now(); this._vx = 0; this._moved = 0; this._drag = true; const w = e.currentTarget && e.currentTarget.getBoundingClientRect ? e.currentTarget.getBoundingClientRect().width : 0; this._cw = (w || 380) * 0.82; this.setState({drag:true, dx:0}); },
+      dkMove: (e) => { if (!this._drag) return; const now = Date.now(), dt = Math.max(1, now - this._lt); this._vx = 0.7 * this._vx + 0.3 * ((e.clientX - this._lx) / dt); this._lx = e.clientX; this._lt = now; this._moved = e.clientX - this._sx; if (!this._raf) { this._raf = requestAnimationFrame(() => { this._raf = 0; if (this._drag) this.setState({dx:this._moved}); }); } },
+      dkUp: (e) => { if (!this._drag) return; this._drag = false; if (this._raf) { cancelAnimationFrame(this._raf); this._raf = 0; } const w = this._cw || 330, dx = (e.type === 'pointerup') ? e.clientX - this._sx : this._moved, vx = this._vx || 0; if (Math.abs(dx) > 0.22 * w || Math.abs(vx) > 0.6) { const dir = (Math.abs(dx) >= 12 ? dx : vx) < 0 ? -1 : 1; this.advance(dir); } else { this.setState({drag:false, dx:0, tm:'snap'}); } },
+      dkKey: (e) => { if (e.key === 'ArrowRight') this.advance(1); else if (e.key === 'ArrowLeft') this.advance(-1); },
+      dkPrev: () => this.back(),
+      dkNext: () => this.advance(-1),
+      enqTabs: ENQ.map((e, i) => ({label:e.label, cls: i === s.enq ? 'chip on' : 'chip', pressed: i === s.enq, pick: () => this.setState({enq:i})})),
+      enqFields: ENQ[s.enq].fields.map((f, i) => ({id:'ef' + i, label:f[0], ph:f[1], cls: i < 2 || f[0].length > 22 ? 'f w' : 'f'})),
+      enqFlash: () => this.flash('This is a preview of the enquiry form.'),
+      slots: [0,1,2].map(i => { const id = sl[i]; return id === undefined ? {cls:'slot', bg:'transparent', label:'+'} : {cls:'slot f', bg:SC[cr(id).sc[0]], label:'0' + (id + 1)}; }),
+      compareOpen: s.compare, openCompare: () => this.setState({compare:true}), closeCompare: () => this.setState({compare:false}), cmp,
+      hasToast: s.toast !== '', toast: s.toast
+    };
+  }
+}
+</script>
+</body>
+</html>
