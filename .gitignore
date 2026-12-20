@@ -14,6 +14,7 @@ desktop.ini
 # Secrets and logs (none exist today; guard against future ones)
 .env
 .env.*
+!.env.example
 *.log
 
 # Local backup of the previous homepage preview (restorable; not part of the project)

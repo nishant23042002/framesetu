@@ -1,0 +1,182 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./type.css";
+
+/* Mode is chosen by the data-theme attribute on <html>, not by the phone's setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Breakpoints (min-width): phone is below sm.
+ * sm 561 tablet | md 901 laptop | lg 1210 desktop (the header menu opens up here) | xl 1440 wide | 2xl 1920 ultra */
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-sm: 561px;
+  --breakpoint-md: 901px;
+  --breakpoint-lg: 1210px;
+  --breakpoint-xl: 1440px;
+  --breakpoint-2xl: 1920px;
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent-text);
+  --color-bracket: var(--bracket);
+  --color-line: var(--line);
+  --color-field: var(--field-border);
+  --color-btn: var(--btn-bg);
+  --color-btn-fg: var(--btn-fg);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-midnight: var(--midnight);
+  --color-on-midnight: var(--on-midnight);
+  --color-mist: var(--mist);
+  --color-platinum: var(--platinum);
+
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-montserrat), "Montserrat", system-ui, sans-serif;
+
+  --radius-card: 3px;
+  --radius-tile: 6px;
+  --radius-panel: 8px;
+  --radius-sheet: 18px;
+  --radius-deck: 28px;
+
+  --ease-frame: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Page container: 1240px outer width with side padding 20 / 24 / 40px (the preview's .wrap).
+ * From 1920px it widens to 1440px so the page uses a wide screen without stretching the text. */
+@utility wrap {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1240px;
+  padding-inline: 20px;
+  @media (width >= 561px) {
+    padding-inline: 24px;
+  }
+  @media (width >= 901px) {
+    padding-inline: 40px;
+  }
+  @media (width >= 1920px) {
+    max-width: 1440px;
+  }
+}
+
+/* Viewfinder corner brackets: top-left and bottom-right. Decorative, never over small text.
+ * Size, stroke and inset can be set with --bk-size, --bk-stroke and --bk-inset. */
+@utility brackets {
+  position: relative;
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    width: var(--bk-size, 28px);
+    height: var(--bk-size, 28px);
+    border: var(--bk-stroke, 2px) solid var(--bk-color, var(--bracket));
+    pointer-events: none;
+  }
+  &::before {
+    top: var(--bk-inset, 12px);
+    left: var(--bk-inset, 12px);
+    border-right: 0;
+    border-bottom: 0;
+  }
+  &::after {
+    bottom: var(--bk-inset, 12px);
+    right: var(--bk-inset, 12px);
+    border-left: 0;
+    border-top: 0;
+  }
+}
+
+/* Same corners, hidden until hover or keyboard focus inside. */
+@utility brackets-reveal {
+  position: relative;
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    width: var(--bk-size, 26px);
+    height: var(--bk-size, 26px);
+    border: var(--bk-stroke, 2px) solid var(--bk-color, var(--bracket));
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 250ms var(--ease-frame),
+      transform 250ms var(--ease-frame);
+  }
+  &::before {
+    top: var(--bk-inset, 12px);
+    left: var(--bk-inset, 12px);
+    border-right: 0;
+    border-bottom: 0;
+    transform: translate(6px, 6px);
+  }
+  &::after {
+    bottom: var(--bk-inset, 12px);
+    right: var(--bk-inset, 12px);
+    border-left: 0;
+    border-top: 0;
+    transform: translate(-6px, -6px);
+  }
+  &:hover::before,
+  &:hover::after,
+  &:focus-within::before,
+  &:focus-within::after {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* The sticky header (60px phone, 76px wider) must not cover a link target or a focused item. */
+    scroll-padding-top: 88px;
+    scroll-padding-bottom: 96px;
+  }
+
+  body {
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--platinum);
+    color: var(--midnight);
+  }
+
+  /* Images and media never overflow their box. */
+  img,
+  svg,
+  video {
+    max-width: 100%;
+  }
+}
+
+/* Reduced motion: no transitions or animations, content is visible by default. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

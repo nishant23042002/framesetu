@@ -1,0 +1,120 @@
+/*
+ * Type scale (Type B: Cormorant Garamond for headlines, Montserrat for text).
+ * Sizes are the preview's CSS with its Type B multipliers applied (serif x 1.1, main headline x 0.86).
+ * The headline face is used only at 26px and above (its hairlines are too thin below that).
+ * Phone: up to 560px. Wider: from 561px, scaling with the viewport and capped.
+ */
+
+@utility type-display {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 0.98;
+  font-size: 37.84px;
+  @media (width >= 561px) {
+    font-size: clamp(39.56px, 5.332vw, 75.68px);
+  }
+}
+
+@utility type-h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+  font-size: 37.4px;
+  @media (width >= 561px) {
+    font-size: clamp(37.4px, 4.84vw, 66px);
+  }
+}
+
+/* Vision points and similar: 37.4px on phones, 44px wider. */
+@utility type-h3-lg {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.05;
+  font-size: 37.4px;
+  @media (width >= 561px) {
+    font-size: 44px;
+  }
+}
+
+/* Beliefs and similar: 41.8px on phones, 48.4px wider. */
+@utility type-h3-xl {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.04;
+  font-size: 41.8px;
+  @media (width >= 561px) {
+    font-size: 48.4px;
+  }
+}
+
+/* Card titles (creator and founder names, tiles). */
+@utility type-h3-card {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.08;
+  font-size: 28.6px;
+}
+
+/* Large serif paragraph (Our Story first paragraph). */
+@utility type-lead {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.18;
+  font-size: 26.4px;
+  @media (width >= 561px) {
+    font-size: clamp(26.4px, 2.75vw, 39.6px);
+  }
+}
+
+@utility type-body {
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+@utility type-body-lg {
+  font-size: 16px;
+  line-height: 1.55;
+  @media (width >= 561px) {
+    font-size: 17px;
+  }
+}
+
+@utility type-small {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Small uppercase wide-tracked labels that echo the logo. A paragraph, never a heading. */
+@utility type-eyebrow {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  @media (width >= 561px) {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+  }
+}
+
+@utility type-label {
+  font-size: 11px;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+/* Italic emphasis inside a headline (one word, as on the homepage). */
+@utility type-em {
+  font-style: italic;
+  color: var(--accent-text);
+}

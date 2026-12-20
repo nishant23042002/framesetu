@@ -1,0 +1,67 @@
+{
+  "a11y": {
+    "skipToContent": "Skip to content",
+    "mainNavigation": "Main",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "footerNavigation": "Footer",
+    "tabNavigation": "Quick links",
+    "home": "FRAMESETU home",
+    "wordmarkLabel": "FRAMESETU"
+  },
+  "theme": {
+    "switchToDark": "Switch to dark theme",
+    "switchToLight": "Switch to light theme"
+  },
+  "nav": {
+    "inspiration": "Inspiration",
+    "categories": "Categories",
+    "styles": "Styles",
+    "locations": "Locations",
+    "trust": "Trust",
+    "ourStory": "Our Story"
+  },
+  "tabs": {
+    "home": "Home",
+    "search": "Search",
+    "shortlist": "Shortlist",
+    "join": "Join"
+  },
+  "header": {
+    "joinAsCreator": "Join as a Creator",
+    "shortlist": "Shortlist"
+  },
+  "footer": {
+    "discover": "Discover",
+    "platform": "Platform",
+    "legal": "Legal",
+    "photography": "Photography",
+    "films": "Films and videography",
+    "beauty": "Beauty and makeup",
+    "salon": "Salon and beauty",
+    "howItWorks": "How it works",
+    "trust": "Trust and verification",
+    "join": "Join as a Creator",
+    "contact": "Contact",
+    "terms": "Terms",
+    "privacy": "Privacy",
+    "cookies": "Cookie notice",
+    "report": "Report and takedown",
+    "socialToCome": "Social links to come"
+  },
+  "home": {
+    "eyebrow": "Photography • Films • Beauty • Creative",
+    "headlineBefore": "Every Moment Deserves Its",
+    "headlineEmphasis": "Frame."
+  },
+  "notFound": {
+    "title": "This page could not be found.",
+    "text": "The link may be old, or the page may not exist yet.",
+    "backHome": "Back to the home page"
+  },
+  "dev": {
+    "statusLabel": "Build status",
+    "statusText": "Foundations build (M1a). The real home page arrives in M2a. This notice is not shown on the production site.",
+    "styleGuideLink": "Open the style guide"
+  }
+}

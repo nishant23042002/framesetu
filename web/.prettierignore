@@ -1,0 +1,9 @@
+.next
+node_modules
+pnpm-lock.yaml
+public
+src/components/brand/wordmark-data.ts
+src/app/*.txt
+test-results
+playwright-report
+next-env.d.ts

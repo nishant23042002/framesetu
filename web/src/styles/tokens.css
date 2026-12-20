@@ -1,0 +1,55 @@
+/*
+ * FRAMESETU design tokens: Midnight Platinum, two modes.
+ * Values come from the approved preview (design/homepage-preview/Main.dc.html) and
+ * docs/BLUEPRINT-TECHNICAL.md section 6. tests/unit/contrast.test.ts reads this file
+ * and fails if any text pair drops below 4.5:1 or any edge below 3:1.
+ *
+ * Mode is set by the data-theme attribute on <html> (see components/layout/theme-script).
+ * Never use --bracket for small text: it is decorative (steel on cloud is 3.2:1).
+ * Use --accent-text for text.
+ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --surface: #f5f6f8;
+  --surface-2: #e9ecf1;
+  --card: #ffffff;
+  --ink: #0a1224;
+  --muted: #4d5870;
+  --accent-text: #46557a;
+  --bracket: #7c89a6;
+  --line: rgb(10 18 36 / 0.15);
+  --field-border: rgb(10 18 36 / 0.55);
+  --btn-bg: #0a1224;
+  --btn-fg: #f5f6f8;
+  --danger: #a3262a;
+  --ok: #1f6b4a;
+  --warn: #8a5a00;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #0a1226;
+  --surface-2: #101a34;
+  --card: #0e1730;
+  --ink: #f1f4fa;
+  --muted: #a5afc4;
+  --accent-text: #b9c5de;
+  --bracket: #9fabc2;
+  --line: rgb(241 244 250 / 0.18);
+  --field-border: rgb(241 244 250 / 0.55);
+  --btn-bg: #f1f4fa;
+  --btn-fg: #0a1226;
+  --danger: #ff9aa0;
+  --ok: #7fd1a7;
+  --warn: #e8b04a;
+}
+
+/* Same in both modes: the midnight bands (Our Story opening, Join band, photo captions). */
+:root {
+  --midnight: #0a1226;
+  --on-midnight: #f1f4fa;
+  --mist: #b9c5de;
+  --platinum: #9fabc2;
+}
