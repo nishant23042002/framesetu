@@ -22,3 +22,6 @@ design/homepage-preview-v1-ivory-gold/
 
 # Stale screenshots: they still show the old ivory/gold palette and need a scripted drag to regenerate
 design/homepage-preview/hero-deck-swipe-*.png
+
+# Vercel project link (machine-specific)
+.vercel/

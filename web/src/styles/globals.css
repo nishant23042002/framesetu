@@ -143,6 +143,12 @@
     scroll-padding-bottom: 96px;
   }
 
+  /* Moving parts (the style deck's flung card, rails, brackets) may travel outside the page edge. Clip them
+     sideways so they can never widen the page; clip (unlike hidden) keeps sticky and shadows working. */
+  main {
+    overflow-x: clip;
+  }
+
   body {
     background: var(--surface);
     color: var(--ink);

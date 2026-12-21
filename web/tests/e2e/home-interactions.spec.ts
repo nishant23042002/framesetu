@@ -80,6 +80,11 @@ test("dragging the deck either way brings up a different style", async ({ page }
     await page.mouse.move(to!, y, { steps: 4 });
     await page.mouse.up();
     await expect(status).not.toHaveText(before || "");
+    // The flung card leaves the screen; it must never leave the page wider than the window.
+    await page.waitForTimeout(500);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+    ).toBeLessThanOrEqual(0);
   }
 });
 
