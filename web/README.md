@@ -76,5 +76,7 @@ with `pnpm exec next start --port 3100`, then run `node scripts/capture-m2a.mjs`
   `APP_ENV=production pnpm build` prints the ones still open.
 - `APP_ENV` is `local`, `staging` or `production`. If it is missing, a production build behaves as production
   (no style guide, indexable). Local and staging builds are `noindex`.
-- The logo kit in `../assets/brand/logo` is used as it is. `pnpm brand:sync` copies it in; the wordmark is
-  inlined from it so it takes the theme colours.
+- The logo is the original kit in `../assets/brand/logo-v1` (gold brackets), used as it is. `pnpm brand:sync`
+  copies it in, `pnpm brand:wordmark` and `pnpm brand:og` rebuild the inline wordmark and share image; the
+  wordmark letters take the theme colours. `BRAND_KIT=logo` (the Maison kit, still in `../assets/brand/logo`)
+  switches all three scripts back.

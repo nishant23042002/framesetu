@@ -1,4 +1,5 @@
-// Copies the finished logo kit (assets/brand/logo, never redrawn) into the app.
+// Copies the finished logo kit into the app, never redrawn. The kit is assets/brand/<kit>; the default is
+// logo-v1 (the original logo, in use since 2026-12-21); BRAND_KIT=logo switches to the Maison kit.
 // Run from web/: pnpm brand:sync. The copies are committed, so a deploy with web/ as the root works.
 import { copyFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -6,7 +7,7 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const web = join(here, "..");
-const kit = join(web, "..", "assets", "brand", "logo");
+const kit = join(web, "..", "assets", "brand", process.env.BRAND_KIT || "logo-v1");
 
 /** [file in the kit, destination under web/] */
 const copies = [

@@ -8,7 +8,9 @@ import sharp from "sharp";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const web = join(here, "..");
-const svg = readFileSync(join(web, "..", "assets", "brand", "logo", "framesetu-logo-primary-dark.svg"));
+const svg = readFileSync(
+  join(web, "..", "assets", "brand", process.env.BRAND_KIT || "logo-v1", "framesetu-logo-primary-dark.svg"),
+);
 
 const WIDTH = 1200;
 const HEIGHT = 630;
