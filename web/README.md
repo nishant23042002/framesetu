@@ -4,9 +4,10 @@ Next.js 16 (App Router, Cache Components), TypeScript, Tailwind CSS 4. Read `../
 `../docs/BLUEPRINT.md`. **Read `AGENTS.md` in this folder before writing code:** this Next.js has changes
 that older documentation does not cover, and the current guides are in `node_modules/next/dist/docs/`.
 
-Status: **M1b, data and sign-in** (on top of M1a, foundations). The app shell, themes, tokens, brand wiring,
-a developer style guide, the local database (`../supabase`), and sign-in by code: `/sign-in`, the signed Send SMS
-hook, a developer code inbox at `/dev/outbox`, roles and sessions. There is no real home page yet (M2a).
+Status: **M2a, home and Our Story** (on top of M1a and M1b). The real home page, `/about`, a browser shortlist,
+themes, local catalog data, and sign-in by code are built. Search and browse pages arrive in M2b. The home
+search box previews suggestions but tells visitors that results are not available yet. Demo creator art is
+labelled in local and staging builds; it is not a real photograph.
 
 ## Run it
 
@@ -19,6 +20,12 @@ pnpm db:start                    # local database in Docker (Docker Desktop must
 pnpm dev:setup                   # again, now it copies the database keys into web/.env.local
 pnpm dev                         # http://localhost:3000
 ```
+
+To check the pages on a phone, connect the phone and computer to the same local network. On the computer,
+run `ipconfig` and use the active Wi-Fi or Ethernet IPv4 address in place of `localhost`; for example,
+`http://192.168.0.101:3000/` and `/about`. Keep `pnpm dev` running. If the phone cannot connect, allow Node.js
+through Windows Firewall on **Private** networks and check that the phone is not on a guest Wi-Fi network.
+The address can change when the computer reconnects.
 
 Sign in at `/sign-in` with a demo number (the code appears at `/dev/outbox`): customer `00000 00001`,
 admin `00000 00002`, creators `00000 00101` to `00000 00112`. See `../supabase/README.md`.
@@ -37,6 +44,11 @@ pnpm format         # Prettier
 
 `pnpm test:e2e` starts the built app itself on port 3000 (so close `pnpm dev` first). Run `pnpm build` first, with `APP_ENV=local`
 (from `.env.local`) so the style guide page exists.
+
+A production build with catalog data needs the local Supabase database running. If Supabase variables are absent,
+the data sections render empty. For M2a screenshots and local page measurements, start the built app on port 3100
+with `pnpm exec next start --port 3100`, then run `node scripts/capture-m2a.mjs` or
+`node scripts/measure-m2a.mjs`. The 16 captures are saved under `../docs/m2a-screenshots/`.
 
 ## Where things are
 

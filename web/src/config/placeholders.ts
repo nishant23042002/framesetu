@@ -107,4 +107,41 @@ export const PLACEHOLDERS: readonly PlaceholderItem[] = [
     supplier: "Build agent made them; the owner purges before launch",
     placeholder: true,
   },
+  ...(
+    [
+      ["about.story.background", "Opening background photograph"],
+      ["about.beginning.candid", "Candid founders photograph"],
+      ["about.founders.vijay-more.photo", "Vijay More portrait"],
+      ["about.founders.bharat-thakre.photo", "Bharat Thakre portrait"],
+      ["about.founders.nishant-sapkal.photo", "Nishant Sapkal portrait"],
+      ["about.founders.group", "Group founders photograph"],
+    ] as const
+  ).map(([id, what]) => ({
+    id,
+    what,
+    usedIn: "content/about",
+    supplier: "Client, through the owner",
+    placeholder: true,
+  })),
+  {
+    id: "about.founders.bios",
+    what: "Written founder stories",
+    usedIn: "content/about/founders.en.ts and future story pages",
+    supplier: "Founders, through the client",
+    placeholder: true,
+  },
+  {
+    id: "about.founders.social",
+    what: "Founder social link addresses",
+    usedIn: "content/about/founders.en.ts",
+    supplier: "Founders",
+    placeholder: true,
+  },
+  {
+    id: "demo.art",
+    what: "Generated gradient art standing in for real creator and place photographs",
+    usedIn: "src/lib/art/gradients.ts and home page",
+    supplier: "Approved creators and client",
+    placeholder: true,
+  },
 ];

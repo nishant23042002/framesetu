@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { localizedPath, type Locale } from "@/i18n/config";
 import type { Translate } from "@/i18n/translator";
-import { visibleColumns } from "@/config/nav";
+import { visibleColumns, type SectionPresence } from "@/config/nav";
 import type { Features } from "@/config/flags";
 import { site } from "@/config/site";
 import { cn } from "@/components/ui/cn";
@@ -16,18 +16,20 @@ export function Footer({
   locale,
   t,
   on,
+  sections,
   reserveTabBar,
   labelSuffix = "",
 }: {
   locale: Locale;
   t: Translate;
   on: Features;
+  sections?: SectionPresence;
   /** Adds bottom space so the phone tab bar never covers the last line. */
   reserveTabBar: boolean;
   /** Added to the landmark names (style guide samples). */
   labelSuffix?: string;
 }) {
-  const columns = visibleColumns(on);
+  const columns = visibleColumns(on, sections);
 
   return (
     <footer

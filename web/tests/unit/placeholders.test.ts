@@ -14,7 +14,9 @@ describe("PLACEHOLDERS.md stays current", () => {
 
   it("does not list an id the code does not know", () => {
     const ids = new Set(PLACEHOLDERS.map((p) => p.id));
-    const inMd = [...md.matchAll(/^\|\s*`((?:site|legal|provider)\.[\w.]+)`/gm)].map((m) => m[1]!);
+    const inMd = [...md.matchAll(/^\|\s*`((?:site|legal|provider|taxonomy|demo|about)\.[\w.-]+)`/gm)].map(
+      (m) => m[1]!,
+    );
     for (const id of inMd)
       expect(ids.has(id), `${id} is in PLACEHOLDERS.md but not in placeholders.ts`).toBe(true);
   });

@@ -42,9 +42,8 @@ describe("translator", () => {
 
   it("keeps the brand words in one place", () => {
     expect(englishMessages.home.eyebrow).toBe(descriptorLine);
-    expect(`${englishMessages.home.headlineBefore} ${englishMessages.home.headlineEmphasis}`).toBe(
-      site.tagline,
-    );
+    // the tagline sits in the footer; the home headline is the preview's "Find the artist behind the look."
+    expect(site.tagline).toBe("Every Moment Deserves Its Frame.");
   });
 });
 

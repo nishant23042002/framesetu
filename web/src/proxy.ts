@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { HOME_VARIANTS } from "@/config/home";
 import { defaultLocale, locales } from "@/i18n/config";
 import {
   SESSION_UNTIL_COOKIE,
@@ -73,6 +74,14 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const first = pathname.split("/")[1];
 
+  // The prebuilt home variants are an implementation detail: "/h/3" and "/en/h/3" go to "/".
+  if (/^\/(en\/)?h(\/|$)/.test(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/";
+    url.search = "";
+    return NextResponse.redirect(url, 307);
+  }
+
   if (first === defaultLocale) {
     const url = request.nextUrl.clone();
     url.pathname = pathname.slice(defaultLocale.length + 1) || "/";
@@ -86,7 +95,12 @@ export async function proxy(request: NextRequest) {
     response = NextResponse.next({ request });
   } else {
     const url = request.nextUrl.clone();
-    url.pathname = `/${defaultLocale}${pathname === "/" ? "" : pathname}`;
+    // The home page is one of HOME_VARIANTS prebuilt pages, picked at random for every visit, so the
+    // first style card differs from visit to visit and each page is still static and fast (BRIEF 8.7).
+    url.pathname =
+      pathname === "/"
+        ? `/${defaultLocale}/h/${Math.floor(Math.random() * HOME_VARIANTS)}`
+        : `/${defaultLocale}${pathname}`;
     response = NextResponse.rewrite(url, { request });
   }
 

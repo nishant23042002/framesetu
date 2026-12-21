@@ -10,7 +10,10 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { SkipLink } from "@/components/layout/SkipLink";
 import { TabBar, tabCount } from "@/components/layout/TabBar";
+import { MotionInit } from "@/components/layout/MotionInit";
+import { ShortlistTray } from "@/components/layout/ShortlistTray";
 import { THEME_COLOR, THEME_SCRIPT } from "@/components/layout/theme";
+import { getHomeData } from "@/lib/catalog";
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
@@ -44,6 +47,8 @@ export function generateStaticParams() {
 
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const { t, locale } = await getTranslator();
+  // Which home sections have something to show: links to the others are left out of the menus.
+  const { sections } = await getHomeData();
 
   return (
     <html lang={locale} data-theme="light" className={fontVariables} suppressHydrationWarning>
@@ -52,12 +57,36 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       </head>
       <body className="flex min-h-dvh flex-col">
         <SkipLink label={t("a11y.skipToContent")} />
-        <Header locale={locale} t={t} on={features} />
+        <Header locale={locale} t={t} on={features} sections={sections} />
         <main id="main" className="flex-1">
           {children}
         </main>
-        <Footer locale={locale} t={t} on={features} reserveTabBar={tabCount(features) >= 2} />
-        <TabBar locale={locale} t={t} on={features} />
+        <Footer
+          locale={locale}
+          t={t}
+          on={features}
+          sections={sections}
+          reserveTabBar={tabCount(features, sections) >= 2}
+        />
+        <TabBar locale={locale} t={t} on={features} sections={sections} />
+        {features.shortlist ? (
+          <ShortlistTray
+            showActions={features.enquiries}
+            copy={{
+              tray: t("shortlist.tray"),
+              count: t("shortlist.count", { n: "{n}" }),
+              slotEmpty: t("shortlist.slotEmpty"),
+              remove: t("shortlist.remove", { name: "{name}" }),
+              clear: t("shortlist.clear"),
+              compare: t("shortlist.compare"),
+              enquire: t("shortlist.enquire"),
+              added: t("shortlist.added", { name: "{name}" }),
+              removed: t("shortlist.removed", { name: "{name}" }),
+              full: t("shortlist.full"),
+            }}
+          />
+        ) : null}
+        <MotionInit />
       </body>
     </html>
   );

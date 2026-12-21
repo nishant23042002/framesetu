@@ -3,9 +3,10 @@ import { Wordmark } from "@/components/brand/Wordmark";
 import { ButtonLink } from "@/components/ui/Button";
 import { localizedPath, type Locale } from "@/i18n/config";
 import type { Translate } from "@/i18n/translator";
-import { NAV_ITEMS, visibleItems } from "@/config/nav";
+import { NAV_ITEMS, visibleItems, type SectionPresence } from "@/config/nav";
 import type { Features } from "@/config/flags";
 import { MobileMenu } from "./MobileMenu";
+import { ShortlistCounter } from "./ShortlistBits";
 import { ThemeToggle } from "./ThemeToggle";
 
 /**
@@ -17,15 +18,18 @@ export function Header({
   locale,
   t,
   on,
+  sections,
   labelSuffix = "",
 }: {
   locale: Locale;
   t: Translate;
   on: Features;
+  /** Which data-driven home sections exist; links to the others are left out. */
+  sections?: SectionPresence;
   /** Added to the landmark names so a sample header in the style guide has its own unique labels. */
   labelSuffix?: string;
 }) {
-  const items = visibleItems(NAV_ITEMS, on).map((item) => ({
+  const items = visibleItems(NAV_ITEMS, on, sections).map((item) => ({
     id: item.id,
     label: t(item.labelKey),
     href: localizedPath(locale, item.href),
@@ -65,13 +69,8 @@ export function Header({
 
         <div className="ml-auto flex items-center gap-3">
           <ThemeToggle toDarkLabel={t("theme.switchToDark")} toLightLabel={t("theme.switchToLight")} />
-          {on.shortlist ? (
-            <Link
-              href={localizedPath(locale, "/#feed")}
-              className="hidden min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm sm:inline-flex"
-            >
-              {t("header.shortlist")} <b className="font-semibold text-accent">0/3</b>
-            </Link>
+          {on.shortlist && (!sections || sections.creators) ? (
+            <ShortlistCounter href={localizedPath(locale, "/#creators")} label={t("header.shortlist")} />
           ) : null}
           {on.creatorSignup ? (
             <div className="hidden md:block">

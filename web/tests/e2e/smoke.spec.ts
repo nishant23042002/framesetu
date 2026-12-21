@@ -12,7 +12,7 @@ test.describe("foundations smoke", () => {
     expect(response?.status()).toBe(200);
     await expect(page).toHaveTitle(/FRAMESETU/);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Every Moment Deserves Its Frame.");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Find the artist behind the look.");
     await expect(page.getByText("Photography • Films • Beauty • Creative", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "FRAMESETU home" }).first()).toBeVisible();
     expect(problems).toEqual([]);
@@ -92,6 +92,6 @@ test.describe("foundations smoke", () => {
     // back to the home page through the wordmark link, still without an /en prefix
     await page.getByRole("link", { name: "FRAMESETU home" }).first().click();
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Every Moment Deserves Its Frame.");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Find the artist behind the look.");
   });
 });

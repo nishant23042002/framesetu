@@ -49,15 +49,15 @@ test.describe("shell layout", () => {
     }
   });
 
-  test("with every feature off, the header holds no links to pages that do not exist", async ({ page }) => {
+  test("the header links only to built pages and sections", async ({ page }) => {
     await page.goto("/");
     const links = page.locator("body > header a, body > footer a");
     const hrefs = await links.evaluateAll((els) =>
       els.map((e) => (e as HTMLAnchorElement).getAttribute("href")),
     );
-    // Only the wordmark links, both to the home page.
-    expect(hrefs.every((h) => h === "/")).toBe(true);
-    expect(await page.locator("body > nav").count()).toBe(0); // no tab bar yet
+    expect(hrefs.every((h) => h?.startsWith("/#") || h === "/" || h === "/about")).toBe(true);
+    expect(hrefs).toContain("/about");
+    expect(await page.locator("body > nav").count()).toBe(1);
   });
 
   test("every visible header and footer link returns 200", async ({ page, request }) => {

@@ -7,10 +7,9 @@ How it is kept current:
 - Site-wide items (the first table) live in code in `web/src/config/placeholders.ts` and `web/src/config/site.ts`.
   `web/tests/unit/placeholders.test.ts` fails if this file and the code disagree.
 - A production build (`APP_ENV=production pnpm build`) prints every site-wide item still open.
-- Photograph slots and open text items for the Our Story page (the second and third tables) get their
-  code in M2a, when the page is built. They are listed now so the supplier can start early.
+- Our Story photo slots and open text items also live in the code registry.
 
-Last updated: 2026-12-21 (M1b).
+Last updated: 2026-12-21 (M2a).
 
 ## Site-wide
 
@@ -29,6 +28,7 @@ Last updated: 2026-12-21 (M1b).
 | `taxonomy.starter_lists` | Categories, 25 services, 14 styles, 15 occasions and the Maharashtra places are starter lists (`app_settings` `taxonomy.confirmed_by_client` = false) | `supabase/seed/taxonomy` | Client confirms; local Marathi and Hindi names come later | open |
 | `taxonomy.budget_bands` | Budget bands are flagged drafts (`is_draft = true`; hidden from visitors in production) | `supabase/seed/taxonomy/06_app_settings_and_budget_bands.sql`, enquiry form and filter | Client confirms real price ranges | open |
 | `demo.data` | Flagged demo accounts and 12 demo creators (3 per category). Development and staging only; `pnpm db:purge-demo` removes them before launch | `supabase/seed/demo` | Build agent made them; the owner purges before launch | open |
+| `demo.art` | Generated gradient art standing in for real creator and place photographs; no stock images or faces | Home page | Approved creators and client | open |
 
 ## Our Story page: photograph slots (built in M2a)
 
@@ -50,8 +50,8 @@ written alt text.
 
 | Item | Needed for | Supplied by | Status |
 |---|---|---|---|
-| Founders' written stories (biographies) | The "Read story" control and `/about/[slug]` pages | The three founders, through the client and owner | open (no date) |
-| Founders' social link addresses (LinkedIn, Instagram, website) | The links row on each founder card | The three founders | open (none supplied; never guess an address) |
+| `about.founders.bios` | The "Read story" control and `/about/[slug]` pages | The three founders, through the client and owner | open (no date) |
+| `about.founders.social` | The links row on each founder card | The three founders | open (none supplied; never guess an address) |
 
 ## Other open items (from BRIEF.md section 6)
 

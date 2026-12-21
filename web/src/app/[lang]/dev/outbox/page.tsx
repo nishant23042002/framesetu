@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { isDevLike } from "@/config/env";
+import { env, isDevLike } from "@/config/env";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { AutoRefresh } from "./AutoRefresh";
 import { CopyButton } from "./CopyButton";
@@ -37,6 +37,9 @@ export default function OutboxPage() {
 }
 
 async function Messages() {
+  if (!env.NEXT_PUBLIC_SUPABASE_URL || !env.NEXT_PUBLIC_SUPABASE_ANON_KEY || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    return <p className="mt-8 text-muted">The local database is not set up yet.</p>;
+  }
   const { data, error } = await createAdminSupabase()
     .from("dev_outbox")
     .select("id, channel, recipient, code, created_at")

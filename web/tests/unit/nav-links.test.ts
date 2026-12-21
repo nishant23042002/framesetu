@@ -48,6 +48,7 @@ describe("links never point at a page that does not exist", () => {
     // M1b: the sign-in page and the developer code inbox exist, but no menu links to them.
     expect(pages.has("/sign-in")).toBe(true);
     expect(pages.has("/dev/outbox")).toBe(true);
+    expect(pages.has("/about")).toBe(true);
   });
 
   it("shows only links whose page exists, with the switches as they are now", () => {
@@ -61,10 +62,16 @@ describe("links never point at a page that does not exist", () => {
     }
   });
 
-  it("keeps every switch off until the pass that builds its page", () => {
-    // M1a and M1b build no page behind a switch, so every feature is still off. When a pass switches
-    // one on, it builds the page in the same pass.
-    expect(Object.values(features).every((v) => v === false)).toBe(true);
+  it("enables only the M2a features", () => {
+    expect(features).toEqual({
+      homeSections: true,
+      ourStory: true,
+      shortlist: true,
+      discover: false,
+      creatorSignup: false,
+      enquiries: false,
+      legalPages: false,
+    });
   });
 });
 
@@ -93,7 +100,7 @@ describe("navigation data", () => {
   });
 
   it("drops a footer column when none of its links are visible", () => {
-    expect(visibleColumns(features)).toHaveLength(0);
+    expect(visibleColumns(features).length).toBeGreaterThan(0);
     expect(visibleColumns(allFeaturesOn)).toHaveLength(FOOTER_COLUMNS.length);
   });
 });

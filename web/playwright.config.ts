@@ -8,7 +8,7 @@ import { defineConfig, devices } from "@playwright/test";
  */
 // Port 3000, the same as pnpm dev: the local Supabase sign-in hook calls http://host.docker.internal:3000
 // (supabase/config.jsonc). Close pnpm dev before running the tests.
-const PORT = 3000;
+const PORT = Number(process.env.PLAYWRIGHT_PORT || 3000);
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -30,7 +30,7 @@ export default defineConfig({
     command: `pnpm exec next start --port ${PORT}`,
     url: `http://localhost:${PORT}`,
     // Never reuse a running dev server: the tests need the production build.
-    reuseExistingServer: false,
+    reuseExistingServer: process.env.PLAYWRIGHT_REUSE === "1",
     env: { APP_ENV: "local" },
     timeout: 120_000,
   },

@@ -16,9 +16,9 @@
  * enquiries in M4b), and in development the home page's developer panel links to it.
  */
 export const features = {
-  homeSections: false,
-  ourStory: false,
-  shortlist: false,
+  homeSections: true,
+  ourStory: true,
+  shortlist: true,
   discover: false,
   creatorSignup: false,
   enquiries: false,

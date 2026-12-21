@@ -13,7 +13,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/creator", "/admin", "/dev", "/my-enquiries", "/enquiry", "/sign-in"],
+      disallow: ["/h/", "/api/", "/creator", "/admin", "/dev", "/my-enquiries", "/enquiry", "/sign-in"],
     },
   };
 }

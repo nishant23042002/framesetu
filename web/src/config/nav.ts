@@ -6,19 +6,43 @@ import { features, type FeatureKey, type Features } from "./flags";
  * `href` is a path without the locale prefix; the layout adds the prefix for non-English locales.
  * An item is visible only when its feature is on.
  */
+/** Home page sections that exist only when the database has something to show (see lib/catalog/home.ts). */
+export type DataSection = "feed" | "categories" | "styles" | "creators" | "locations";
+export type SectionPresence = Record<DataSection, boolean>;
+
 export type NavItem = {
   id: string;
   labelKey: MessageKey;
   href: string;
   feature: FeatureKey;
+  /** The home section this link scrolls to, when that section can be empty (so the link is hidden with it). */
+  section?: DataSection;
 };
 
 /** Header nav, in the order of the approved preview. "Our Story" is the sixth and longest label. */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { id: "inspiration", labelKey: "nav.inspiration", href: "/#feed", feature: "homeSections" },
-  { id: "categories", labelKey: "nav.categories", href: "/#categories", feature: "homeSections" },
-  { id: "styles", labelKey: "nav.styles", href: "/#styles", feature: "homeSections" },
-  { id: "locations", labelKey: "nav.locations", href: "/#locations", feature: "homeSections" },
+  {
+    id: "inspiration",
+    labelKey: "nav.inspiration",
+    href: "/#feed",
+    feature: "homeSections",
+    section: "feed",
+  },
+  {
+    id: "categories",
+    labelKey: "nav.categories",
+    href: "/#categories",
+    feature: "homeSections",
+    section: "categories",
+  },
+  { id: "styles", labelKey: "nav.styles", href: "/#styles", feature: "homeSections", section: "styles" },
+  {
+    id: "locations",
+    labelKey: "nav.locations",
+    href: "/#locations",
+    feature: "homeSections",
+    section: "locations",
+  },
   { id: "trust", labelKey: "nav.trust", href: "/#trust", feature: "homeSections" },
   { id: "our-story", labelKey: "nav.ourStory", href: "/about", feature: "ourStory" },
 ];
@@ -68,16 +92,31 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
 export const TAB_ITEMS: readonly (NavItem & { icon: "home" | "search" | "shortlist" | "join" })[] = [
   { id: "t-home", labelKey: "tabs.home", href: "/", feature: "homeSections", icon: "home" },
   { id: "t-search", labelKey: "tabs.search", href: "/discover", feature: "discover", icon: "search" },
-  { id: "t-shortlist", labelKey: "tabs.shortlist", href: "/#feed", feature: "shortlist", icon: "shortlist" },
+  {
+    id: "t-shortlist",
+    labelKey: "tabs.shortlist",
+    href: "/#creators",
+    feature: "shortlist",
+    section: "creators",
+    icon: "shortlist",
+  },
   { id: "t-join", labelKey: "tabs.join", href: "/join", feature: "creatorSignup", icon: "join" },
 ];
 
-export function visibleItems<T extends NavItem>(items: readonly T[], on: Features = features): T[] {
-  return items.filter((item) => on[item.feature]);
+/**
+ * The items to show. An item needs its feature switched on and, when it scrolls to a data-driven home
+ * section, that section to exist. `sections` is omitted by tests and the style guide (everything exists).
+ */
+export function visibleItems<T extends NavItem>(
+  items: readonly T[],
+  on: Features = features,
+  sections?: SectionPresence,
+): T[] {
+  return items.filter((item) => on[item.feature] && (!item.section || !sections || sections[item.section]));
 }
 
-export function visibleColumns(on: Features = features): FooterColumn[] {
-  return FOOTER_COLUMNS.map((c) => ({ ...c, items: visibleItems(c.items, on) })).filter(
+export function visibleColumns(on: Features = features, sections?: SectionPresence): FooterColumn[] {
+  return FOOTER_COLUMNS.map((c) => ({ ...c, items: visibleItems(c.items, on, sections) })).filter(
     (c) => c.items.length > 0,
   );
 }

@@ -51,8 +51,156 @@
   },
   "home": {
     "eyebrow": "Photography • Films • Beauty • Creative",
-    "headlineBefore": "Every Moment Deserves Its",
-    "headlineEmphasis": "Frame."
+    "h1Before": "Find the",
+    "h1Em": "artist",
+    "h1After": "behind the look.",
+    "lead": "Browse real work by photographers, film makers, makeup artists and salons across Raigad. Choose the style you love, then meet the creator behind it.",
+    "demoLabel": "Demo data",
+    "demoNote": "Demo data: the creators on this page are samples and the pictures are placeholder art. None of this is shown on the live site.",
+    "search": {
+      "label": "Search services, styles, places or creators",
+      "placeholder": "“Bridal makeup in Alibag”",
+      "button": "Search",
+      "popular": "Popular:",
+      "groupPopular": "Popular",
+      "groupServices": "Services",
+      "groupStyles": "Styles",
+      "groupPlaces": "Places",
+      "noMatch": "No match yet.",
+      "soon": "Search results are built in the next update. For now, browse the sections below or pick a style from the cards above.",
+      "suggestions": "Suggestions"
+    },
+    "deck": {
+      "region": "Style gallery. Swipe either way for a new style, or use the buttons.",
+      "prev": "Previous style",
+      "next": "Next style",
+      "goTo": "Go to a style",
+      "showStyle": "Show {name}",
+      "hint": "Swipe either way for a new style",
+      "status": "{name}, style {n} of {total}",
+      "styleLabel": "Style",
+      "explore": "Explore {name} work",
+      "card": "{name}, {chip}"
+    },
+    "feed": {
+      "eyebrow": "Get inspired",
+      "title": "Start with a look you love.",
+      "sub": "Tap any work to meet its creator. Save up to three creators to your shortlist.",
+      "filter": "Filter inspiration by category",
+      "all": "All",
+      "open": "Open {service} by {creator}",
+      "save": "Save {name} to shortlist",
+      "remove": "Remove {name} from shortlist",
+      "seeAll": "See all work",
+      "peek": "Work details",
+      "close": "Close",
+      "viewProfile": "View creator profile",
+      "saveButton": "Save to shortlist",
+      "removeButton": "Remove from shortlist"
+    },
+    "categories": {
+      "eyebrow": "Browse by category",
+      "title": "Four worlds, one frame.",
+      "sub": "From weddings and bridal looks to a quiet hair spa, find the right kind of creator.",
+      "of": "{n} / {total}",
+      "open": "See {name} creators"
+    },
+    "styles": {
+      "eyebrow": "Discover by style",
+      "title": "Not just who. How they see.",
+      "families": "Style families",
+      "photo": "Photography and films",
+      "beauty": "Beauty and makeup",
+      "explore": "Explore creators"
+    },
+    "creators": {
+      "eyebrow": "Featured creators",
+      "title": "Creators you can trust.",
+      "sub": "Every profile is reviewed before it goes live, and verified creators have had their identity and work checked. New creators show “New”, never an empty star rating.",
+      "verified": "Identity and work verified",
+      "listed": "Listed · admin-approved",
+      "from": "from",
+      "view": "View",
+      "new": "New",
+      "number": "N° {n}",
+      "save": "Save {name} to shortlist",
+      "remove": "Remove {name} from shortlist",
+      "roleFallback": "Creator",
+      "roles": {
+        "photography": "Photographer",
+        "films-and-videography": "Film maker",
+        "beauty-and-makeup": "Makeup artist",
+        "salon-and-beauty": "Salon"
+      },
+      "short": {
+        "photography": "Photography",
+        "films-and-videography": "Films",
+        "beauty-and-makeup": "Beauty",
+        "salon-and-beauty": "Salon"
+      }
+    },
+    "places": {
+      "eyebrow": "Popular locations",
+      "title": "Raigad first. Maharashtra next.",
+      "region": "Region",
+      "raigad": "Raigad",
+      "nearby": "Nearby",
+      "browse": "Browse creators",
+      "browseIn": "Browse creators in {name}",
+      "notListed": "Not listed?",
+      "notListedText": "Tell us your town and we will add it as creators join."
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "title": "Shortlist three. Send one enquiry.",
+      "s1": "Discover",
+      "s1Text": "Browse work by style, service and place. Tap an image to meet the creator.",
+      "s2": "Shortlist and compare",
+      "s2Text": "Save up to three creators and compare portfolio, services, price, experience and availability.",
+      "s3": "One enquiry",
+      "s3Text": "Send a single enquiry to all three. Each creator receives it separately and never sees the others’ quotes.",
+      "s4": "Quotes and connect",
+      "s4Text": "Compare their offers, then connect with the one you prefer."
+    },
+    "enquiry": {
+      "eyebrow": "Smart enquiry · the form adapts to what you need",
+      "tabs": "Enquiry type",
+      "previewNote": "Preview only. Sending enquiries is built in a later update, so this form cannot be used yet.",
+      "consent": "Share my details only with the creators I select. I will confirm my mobile number with a one-time code.",
+      "button": "Send enquiry (not available yet)",
+      "types": {
+        "wedding": "Wedding photography",
+        "bridal": "Bridal makeup",
+        "salon": "Salon appointment"
+      }
+    },
+    "trust": {
+      "eyebrow": "Trust",
+      "title": "Verified means we checked.",
+      "sub": "The criteria are public, the date of every check is recorded, and a badge can be taken away.",
+      "l1": "Level 1",
+      "t1": "Listed",
+      "d1": "Approved by an admin. Mobile and email confirmed, a real person or business, at least eight genuine portfolio pieces and a signed rights declaration.",
+      "l2": "Level 2",
+      "t2": "Verified",
+      "d2": "Identity and work verified: government photo ID, proof the portfolio is theirs, a real business presence and one past-client reference. Re-checked every 12 months.",
+      "l3": "Later",
+      "t3": "Top rated",
+      "d3": "Earned from genuine reviews, collected only after an enquiry is completed. No bought, invented or anonymous ratings.",
+      "p1": "No fake reviews. New creators show “New”.",
+      "p2": "Your number goes only to creators you choose.",
+      "p3": "Report any profile or image in one tap."
+    },
+    "join": {
+      "eyebrow": "For photographers, film makers, makeup artists and salons",
+      "titleBefore": "Your work deserves its",
+      "titleEm": "frame",
+      "cta": "Join as a Creator",
+      "how": "How verification works",
+      "b1": "Free to list while we launch in Raigad",
+      "b2": "Your own profile page with your best work, packages and service areas",
+      "b3": "Enquiries by email and WhatsApp, answered from one simple inbox"
+    }
   },
   "notFound": {
     "title": "This page could not be found.",
@@ -61,7 +209,7 @@
   },
   "dev": {
     "statusLabel": "Build status",
-    "statusText": "Data and sign-in build (M1b). The real home page arrives in M2a. This notice is not shown on the production site.",
+    "statusText": "Home page and Our Story (M2a). Search and browsing arrive in M2b. This notice is not shown on the production site.",
     "styleGuideLink": "Open the style guide",
     "signInLink": "Open the sign-in page",
     "outboxLink": "Open the developer code inbox"
@@ -107,5 +255,37 @@
       "tooManyTries": "Too many wrong tries. Ask for a new code.",
       "generic": "Something went wrong. Please try again."
     }
+  },
+  "shortlist": {
+    "count": "{n} of 3 shortlisted",
+    "tray": "Your shortlist",
+    "slotEmpty": "Empty slot",
+    "remove": "Remove {name} from shortlist",
+    "clear": "Clear shortlist",
+    "compare": "Compare",
+    "enquire": "Get quotes",
+    "added": "Saved {name} to your shortlist.",
+    "removed": "Removed {name} from your shortlist.",
+    "full": "You can shortlist up to 3 creators.",
+    "badge": "{n} saved",
+    "headerLabel": "Shortlist, {n} of 3 saved"
+  },
+  "about": {
+    "placeholderPhoto": "Placeholder photo",
+    "unconfirmed": "Unconfirmed",
+    "readStory": "Read story",
+    "portraitOf": "Portrait of {name}",
+    "placeholderFor": "Placeholder for {what}",
+    "founderNumber": "N° {n}",
+    "foundersList": "Founders",
+    "socialLinks": "Links for {name}",
+    "slotBackground": "the large background photograph",
+    "slotCandid": "the candid photograph of the founders",
+    "slotGroup": "the group photograph of all three founders",
+    "slotPortrait": "the portrait of {name}",
+    "specBackground": "16:9 · 2560 × 1440 px minimum",
+    "specCandid": "3:2 · 2400 × 1600 px minimum",
+    "specGroup": "3:2 · 2400 × 1600 px minimum",
+    "specPortrait": "4:5 · 1600 × 2000 px minimum"
   }
 }
