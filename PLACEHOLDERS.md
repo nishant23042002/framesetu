@@ -10,7 +10,7 @@ How it is kept current:
 - Photograph slots and open text items for the Our Story page (the second and third tables) get their
   code in M2a, when the page is built. They are listed now so the supplier can start early.
 
-Last updated: 2026-12-20 (M1a).
+Last updated: 2026-12-21 (M1b).
 
 ## Site-wide
 
@@ -24,8 +24,11 @@ Last updated: 2026-12-20 (M1a).
 | `site.social` | Social handles and links (now `@framesetu`, no links) | `site.ts`, footer, structured data | Client | open |
 | `site.description` | Site description (draft English; the owner may adjust) | `site.ts`, metadata | Owner | open |
 | `legal.grievance` | Grievance contact for privacy requests (India DPDP Act) | Privacy page (M5b) | Client, with a lawyer | open |
-| `provider.sms` | SMS or WhatsApp OTP provider (not chosen; needs a registered business entity; fallback is email codes) | `lib/otp` (M1b) | Owner decides; ask before any paid sign-up | open |
+| `provider.sms` | SMS or WhatsApp OTP provider. Not chosen; needs a registered business entity (telecom DLT). Built in M1b: the `SmsProvider` interface with `DevOutbox` (dev only) and `EmailCode`; the real company is a new class in `src/lib/otp/registry.ts` | `src/lib/otp/registry.ts`, `/api/hooks/send-sms`; fallback is email codes | Owner decides; ask before any paid sign-up | open |
 | `provider.email` | Email sending account and the real sending domain | `lib/mail` (M4a) | Owner (account), client (domain) | open |
+| `taxonomy.starter_lists` | Categories, 25 services, 14 styles, 15 occasions and the Maharashtra places are starter lists (`app_settings` `taxonomy.confirmed_by_client` = false) | `supabase/seed/taxonomy` | Client confirms; local Marathi and Hindi names come later | open |
+| `taxonomy.budget_bands` | Budget bands are flagged drafts (`is_draft = true`; hidden from visitors in production) | `supabase/seed/taxonomy/06_app_settings_and_budget_bands.sql`, enquiry form and filter | Client confirms real price ranges | open |
+| `demo.data` | Flagged demo accounts and 12 demo creators (3 per category). Development and staging only; `pnpm db:purge-demo` removes them before launch | `supabase/seed/demo` | Build agent made them; the owner purges before launch | open |
 
 ## Our Story page: photograph slots (built in M2a)
 

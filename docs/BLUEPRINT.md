@@ -75,7 +75,7 @@ Neon (database) + Cloudflare R2 (files) + own sign-in code gives more control an
 | `lenis` | smooth scroll on desktop only, loaded late | tiny |
 | `sharp` | makes AVIF/WebP sizes, blur previews, strips GPS data | **notable** — a native program, server-side only |
 | `libphonenumber-js` (small data set) | checks and formats phone numbers on the server | small |
-| `standard-webhooks` | checks that the SMS hook call really came from Supabase | tiny |
+| `standardwebhooks` (the npm name has no hyphen) | checks that the SMS hook call really came from Supabase | tiny |
 | Dev only: `vitest`, `@testing-library/react`, `@playwright/test`, `@axe-core/playwright`, `@lhci/cli`, `eslint`, `prettier`, `supabase` (CLI), `tsx` | tests, checks, local database | not shipped to visitors |
 
 Email templates are plain TypeScript (no template library). No UI kit, no animation library at first, no analytics library, no error-tracking service (Sentry is optional later; I will ask).
@@ -104,7 +104,7 @@ FrameSetu/
 ├─ docs/                  this blueprint, short decision notes
 ├─ prompts/ inputs/ drafts/ design/ assets/    (untouched)
 ├─ supabase/
-│  ├─ config.toml
+│  ├─ config.jsonc        (Supabase CLI 3.x reads config.jsonc; the blueprint first said config.toml)
 │  ├─ migrations/         plain SQL, numbered; includes the security rules (RLS)
 │  ├─ seed/               taxonomy (real) and demo creators (flagged, never in production)
 │  └─ tests/              database tests (pgTAP)
