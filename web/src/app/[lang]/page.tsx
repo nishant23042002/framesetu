@@ -24,14 +24,24 @@ export default async function HomePage() {
         >
           <p className="mb-2 type-label text-accent">{t("dev.statusLabel")}</p>
           <p>{t("dev.statusText")}</p>
-          <p className="mt-3">
-            <Link
-              href={localizedPath(locale, "/dev/styleguide")}
-              className="text-ink underline underline-offset-4 hover:text-accent"
-            >
-              {t("dev.styleGuideLink")}
-            </Link>
-          </p>
+          <ul className="mt-3 flex list-none flex-col gap-1 p-0">
+            {(
+              [
+                ["/dev/styleguide", t("dev.styleGuideLink")],
+                ["/sign-in", t("dev.signInLink")],
+                ["/dev/outbox", t("dev.outboxLink")],
+              ] as const
+            ).map(([path, label]) => (
+              <li key={path}>
+                <Link
+                  href={localizedPath(locale, path)}
+                  className="inline-flex min-h-[44px] items-center text-ink underline underline-offset-4 hover:text-accent"
+                >
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </aside>
       ) : null}
     </div>

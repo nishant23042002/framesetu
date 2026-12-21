@@ -10,6 +10,10 @@
  *   creatorSignup                      M3a   (/join and the creator area)
  *   enquiries                          M4a   (Get a quote, Compare, enquiry flow)
  *   legalPages                         M5b   (terms, privacy, cookies, trust, report, contact, faq)
+ *
+ * /sign-in (built in M1b) has no switch because it has no menu link: nobody needs an account to
+ * browse. Later flows send people there (Join as a Creator in M3a, sending an enquiry in M4a, My
+ * enquiries in M4b), and in development the home page's developer panel links to it.
  */
 export const features = {
   homeSections: false,

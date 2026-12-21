@@ -45,6 +45,9 @@ describe("links never point at a page that does not exist", () => {
   it("finds the pages that exist today", () => {
     expect(pages.has("/")).toBe(true);
     expect(pages.has("/dev/styleguide")).toBe(true);
+    // M1b: the sign-in page and the developer code inbox exist, but no menu links to them.
+    expect(pages.has("/sign-in")).toBe(true);
+    expect(pages.has("/dev/outbox")).toBe(true);
   });
 
   it("shows only links whose page exists, with the switches as they are now", () => {
@@ -58,8 +61,9 @@ describe("links never point at a page that does not exist", () => {
     }
   });
 
-  it("starts the foundations build with no visible links to later pages", () => {
-    // M1a: every feature is off. When a pass switches one on, it builds the page in the same pass.
+  it("keeps every switch off until the pass that builds its page", () => {
+    // M1a and M1b build no page behind a switch, so every feature is still off. When a pass switches
+    // one on, it builds the page in the same pass.
     expect(Object.values(features).every((v) => v === false)).toBe(true);
   });
 });

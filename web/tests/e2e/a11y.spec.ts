@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
-for (const path of ["/", "/dev/styleguide", "/does-not-exist"]) {
+for (const path of ["/", "/dev/styleguide", "/does-not-exist", "/sign-in", "/dev/outbox"]) {
   for (const theme of ["light", "dark"] as const) {
     test(`axe finds no violations on ${path} in ${theme} mode`, async ({ page }) => {
       await page.addInitScript((t) => localStorage.setItem("fs-theme", t), theme);

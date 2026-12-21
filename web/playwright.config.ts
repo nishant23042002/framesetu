@@ -6,7 +6,9 @@ import { defineConfig, devices } from "@playwright/test";
  * The build must be made with APP_ENV=local (set in web/.env.local) so the developer-only style
  * guide page exists. Phone tests use a Pixel 7 profile; desktop tests use a 1440 x 900 window.
  */
-const PORT = 3100;
+// Port 3000, the same as pnpm dev: the local Supabase sign-in hook calls http://host.docker.internal:3000
+// (supabase/config.jsonc). Close pnpm dev before running the tests.
+const PORT = 3000;
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -27,7 +29,8 @@ export default defineConfig({
   webServer: {
     command: `pnpm exec next start --port ${PORT}`,
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    // Never reuse a running dev server: the tests need the production build.
+    reuseExistingServer: false,
     env: { APP_ENV: "local" },
     timeout: 120_000,
   },

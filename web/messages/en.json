@@ -61,7 +61,51 @@
   },
   "dev": {
     "statusLabel": "Build status",
-    "statusText": "Foundations build (M1a). The real home page arrives in M2a. This notice is not shown on the production site.",
-    "styleGuideLink": "Open the style guide"
+    "statusText": "Data and sign-in build (M1b). The real home page arrives in M2a. This notice is not shown on the production site.",
+    "styleGuideLink": "Open the style guide",
+    "signInLink": "Open the sign-in page",
+    "outboxLink": "Open the developer code inbox"
+  },
+  "signIn": {
+    "eyebrow": "Sign in",
+    "title": "Sign in with a code",
+    "lead": "No password. We send you a 6-digit code and you type it here.",
+    "reauthNotice": "For your safety, enter a new code to continue.",
+    "phoneLabel": "Mobile number",
+    "phonePrefix": "+91",
+    "phoneHint": "We will text a 6-digit code to this number.",
+    "emailLabel": "Email address",
+    "emailHint": "We will email a 6-digit code to this address.",
+    "sendCode": "Send code",
+    "sending": "Sending…",
+    "useEmail": "Use email instead",
+    "usePhone": "Use my mobile number instead",
+    "codeLabel": "6-digit code",
+    "codeHint": "Sent to {target}. The code works for 5 minutes.",
+    "codeSent": "Code sent to {target}.",
+    "verify": "Sign in",
+    "verifying": "Checking…",
+    "resendIn": "You can ask for a new code in {seconds} seconds.",
+    "resendReady": "You can ask for a new code now.",
+    "resend": "Send a new code",
+    "changePhone": "Use a different number",
+    "changeEmail": "Use a different email",
+    "signedInTitle": "You are signed in",
+    "signedInAs": "Signed in as {who}",
+    "roles": "Roles: {roles}",
+    "continue": "Continue",
+    "signOut": "Sign out",
+    "demoNotice": "This is a demo account.",
+    "errors": {
+      "phoneEmpty": "Enter your mobile number.",
+      "phoneInvalid": "Enter a valid 10-digit Indian mobile number.",
+      "emailInvalid": "Enter a valid email address.",
+      "tooMany": "Too many codes were asked for. Please try again in an hour.",
+      "sendFailed": "We could not send the code. Please try again, or use email instead.",
+      "codeInvalid": "Enter the 6-digit code.",
+      "codeWrong": "That code is not right, or it has expired. Check it, or ask for a new code.",
+      "tooManyTries": "Too many wrong tries. Ask for a new code.",
+      "generic": "Something went wrong. Please try again."
+    }
   }
 }

@@ -1,0 +1,173 @@
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { expect, type Page } from "@playwright/test";
+
+/**
+ * Helpers for the sign-in tests. They talk to the LOCAL Supabase stack with the server key (from
+ * web/.env.local) to read the codes the app wrote to the dev outbox, make staff accounts, and reset the
+ * sign-in rate limits. They refuse to run against anything that is not on this computer.
+ */
+function loadEnv(): Record<string, string> {
+  const path = join(process.cwd(), ".env.local");
+  const env: Record<string, string> = {};
+  if (existsSync(path)) {
+    for (const line of readFileSync(path, "utf8").split(/\r?\n/)) {
+      const i = line.indexOf("=");
+      if (i > 0) env[line.slice(0, i)] = line.slice(i + 1);
+    }
+  }
+  return { ...env, ...(process.env as Record<string, string>) };
+}
+
+const env = loadEnv();
+export const SUPABASE_URL = env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const SERVICE_KEY = env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+export const ANON_KEY = env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+export const HOOK_SECRET = env.SEND_SMS_HOOK_SECRET ?? "";
+/** Mailpit, the fake inbox for the local stack's emails. */
+export const MAILPIT_URL = "http://127.0.0.1:55324";
+
+export function assertLocalStack(): void {
+  const host = SUPABASE_URL ? new URL(SUPABASE_URL).hostname : "";
+  if (!SERVICE_KEY || !["127.0.0.1", "localhost"].includes(host)) {
+    throw new Error(
+      "The sign-in tests need the local Supabase stack (run `pnpm db:start`, then `pnpm dev:setup`).",
+    );
+  }
+}
+
+async function rest(path: string, init: RequestInit = {}): Promise<Response> {
+  assertLocalStack();
+  return fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+    ...init,
+    headers: {
+      apikey: SERVICE_KEY,
+      authorization: `Bearer ${SERVICE_KEY}`,
+      "content-type": "application/json",
+      ...(init.headers as Record<string, string> | undefined),
+    },
+  });
+}
+
+/** A demo-shaped number nobody else uses: +91 0000 and six random digits. */
+export function randomDemoNumber(): string {
+  const six = String(Math.floor(Math.random() * 1_000_000)).padStart(6, "0");
+  return `+910000${six}`;
+}
+
+/** Digits the way Supabase Auth stores them ("910000123456"). */
+export const authDigits = (e164: string) => e164.replace(/^\+/, "");
+
+/** Forget the sign-in limits (codes per number, tries, codes per network address) for this local database. */
+export async function resetOtpLimits(): Promise<void> {
+  await rest("rate_limits?bucket=like.otp:*", { method: "DELETE" });
+}
+
+export async function setRateLimitCount(bucket: string, count: number): Promise<void> {
+  const windowStart = new Date(Math.floor(Date.now() / 3_600_000) * 3_600_000).toISOString();
+  await rest("rate_limits", {
+    method: "POST",
+    headers: { prefer: "resolution=merge-duplicates" },
+    body: JSON.stringify({ bucket, window_start: windowStart, count }),
+  });
+}
+
+/** The newest code written for a number or email, waiting a few seconds for it to appear. */
+export async function latestCode(recipient: string, after = 0): Promise<string> {
+  let code = "";
+  await expect
+    .poll(
+      async () => {
+        const res = await rest(
+          `dev_outbox?recipient=eq.${encodeURIComponent(recipient)}&select=code,created_at&order=created_at.desc&limit=1`,
+        );
+        const rows = (await res.json()) as Array<{ code: string; created_at: string }>;
+        const row = rows[0];
+        if (row && Date.parse(row.created_at) >= after) code = row.code;
+        return code;
+      },
+      { message: `a code for ${recipient} in the dev outbox`, timeout: 15_000 },
+    )
+    .not.toBe("");
+  return code;
+}
+
+export async function outboxCount(recipient: string): Promise<number> {
+  const res = await rest(`dev_outbox?recipient=eq.${encodeURIComponent(recipient)}&select=id`);
+  return ((await res.json()) as unknown[]).length;
+}
+
+/** A staff account with a phone that works, made through the Auth admin API, with the given roles. */
+export async function createStaffUser(phone: string, roles: string[]): Promise<string> {
+  assertLocalStack();
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/users`, {
+    method: "POST",
+    headers: {
+      apikey: SERVICE_KEY,
+      authorization: `Bearer ${SERVICE_KEY}`,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({ phone: authDigits(phone), phone_confirm: true }),
+  });
+  const body = (await res.json()) as { id?: string; msg?: string };
+  if (!res.ok || !body.id)
+    throw new Error(`Could not create the test staff user: ${res.status} ${body.msg ?? ""}`);
+  for (const role of roles) {
+    const r = await rest("user_roles", { method: "POST", body: JSON.stringify({ user_id: body.id, role }) });
+    if (!r.ok) throw new Error(`Could not give the role ${role}: ${await r.text()}`);
+  }
+  return body.id;
+}
+
+export async function profileByPhone(e164: string) {
+  const res = await rest(`profiles?phone_e164=eq.${encodeURIComponent(e164)}&select=*`);
+  return ((await res.json()) as Array<Record<string, unknown>>)[0];
+}
+
+export async function profileByEmail(email: string) {
+  const res = await rest(`profiles?email=eq.${encodeURIComponent(email)}&select=*`);
+  return ((await res.json()) as Array<Record<string, unknown>>)[0];
+}
+
+/** The newest email in Mailpit for an address, and the 6-digit code in it. */
+export async function latestEmailCode(address: string): Promise<string> {
+  let code = "";
+  await expect
+    .poll(
+      async () => {
+        const list = await fetch(`${MAILPIT_URL}/api/v1/search?query=${encodeURIComponent(`to:${address}`)}`);
+        const messages = ((await list.json()) as { messages?: Array<{ ID: string }> }).messages ?? [];
+        const first = messages[0];
+        if (!first) return "";
+        const detail = (await (await fetch(`${MAILPIT_URL}/api/v1/message/${first.ID}`)).json()) as {
+          Text?: string;
+          HTML?: string;
+        };
+        code = /\b(\d{6})\b/.exec(`${detail.Text ?? ""} ${detail.HTML ?? ""}`)?.[1] ?? "";
+        return code;
+      },
+      { message: `an email code for ${address} in Mailpit`, timeout: 20_000 },
+    )
+    .not.toBe("");
+  return code;
+}
+
+/** Fill the first step of the sign-in form and press Send code. */
+export async function askForCode(page: Page, phoneInput: string): Promise<void> {
+  await page.goto("/sign-in");
+  await page.getByLabel("Mobile number").fill(phoneInput);
+  await page.getByRole("button", { name: "Send code" }).click();
+  await expect(page.getByLabel("6-digit code")).toBeVisible();
+}
+
+/** Type the code and press Sign in, then wait for the server's answer (a form reset can wipe a fast second try). */
+export async function enterCode(page: Page, code: string): Promise<void> {
+  await page.getByLabel("6-digit code").fill(code);
+  const answered = page.waitForResponse(
+    (r) => r.request().method() === "POST" && new URL(r.url()).pathname.endsWith("/sign-in"),
+  );
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await answered;
+  // The page shows "Checking…" until the answer has been drawn; the form is reset at the same moment.
+  await expect(page.getByRole("button", { name: "Checking…" })).toHaveCount(0);
+}

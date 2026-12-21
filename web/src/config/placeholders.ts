@@ -2,6 +2,7 @@
  * Registry of every placeholder that must be replaced before launch.
  * Mirrors PLACEHOLDERS.md (repository root). `pnpm build` with APP_ENV=production prints the
  * ones still open (scripts/print-placeholders.ts). About-page photograph slots are added in M2a.
+ * M1b added provider.sms detail, taxonomy.* and demo.data.
  */
 export type PlaceholderItem = {
   id: string;
@@ -73,8 +74,8 @@ export const PLACEHOLDERS: readonly PlaceholderItem[] = [
   },
   {
     id: "provider.sms",
-    what: "SMS or WhatsApp OTP provider (not chosen; needs a registered business entity)",
-    usedIn: "lib/otp (M1b); fallback is email codes",
+    what: "SMS or WhatsApp OTP provider (not chosen; needs a registered business entity). Built in M1b: the SmsProvider interface, DevOutbox and EmailCode; no real company is connected",
+    usedIn: "src/lib/otp/registry.ts, /api/hooks/send-sms; fallback is email codes",
     supplier: "Owner decides; ask before any paid sign-up",
     placeholder: true,
   },
@@ -83,6 +84,27 @@ export const PLACEHOLDERS: readonly PlaceholderItem[] = [
     what: "Email sending account and the real sending domain",
     usedIn: "lib/mail (M4a)",
     supplier: "Owner (account), client (domain)",
+    placeholder: true,
+  },
+  {
+    id: "taxonomy.starter_lists",
+    what: "Categories, 25 services, 14 styles, 15 occasions and the Maharashtra places are starter lists (app_settings taxonomy.confirmed_by_client = false)",
+    usedIn: "supabase/seed/taxonomy",
+    supplier: "Client confirms; local Marathi and Hindi names come later",
+    placeholder: true,
+  },
+  {
+    id: "taxonomy.budget_bands",
+    what: "Budget bands are flagged drafts (is_draft = true, hidden from visitors in production)",
+    usedIn: "supabase/seed/taxonomy/06_app_settings_and_budget_bands.sql, enquiry form and filter",
+    supplier: "Client confirms real price ranges",
+    placeholder: true,
+  },
+  {
+    id: "demo.data",
+    what: "Flagged demo accounts and 12 demo creators (3 per category): development and staging only; remove with pnpm db:purge-demo before launch",
+    usedIn: "supabase/seed/demo",
+    supplier: "Build agent made them; the owner purges before launch",
     placeholder: true,
   },
 ];

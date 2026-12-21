@@ -6,27 +6,66 @@
  *
  * APP_ENV decides what is allowed:
  *   local       developer machine: style guide, dev inbox, demo data allowed
- *   staging     the client demo: style guide and demo data allowed, every page noindex
- *   production  the real site: no style guide, no demo data, indexable
+ *   staging     the client demo: style guide, dev inbox and demo data allowed, every page noindex
+ *   production  the real site: no style guide, no dev inbox, no demo data, indexable
  * When APP_ENV is missing, a production build defaults to "production" (the safe side).
+ *
+ * The Supabase variables are optional here so the app still builds without a database (for example on
+ * a machine that has only run `pnpm install`). Code that needs them calls requireSupabaseEnv(), which
+ * says clearly what is missing.
  */
 import { z } from "zod";
 
 const appEnvDefault = process.env.NODE_ENV === "production" ? "production" : "local";
 
+const emptyToUndefined = (value: string | undefined) => (value === "" ? undefined : value);
+
 const schema = z.object({
   APP_ENV: z.enum(["local", "staging", "production"]).default(appEnvDefault),
   NEXT_PUBLIC_SITE_URL: z.url().default("http://localhost:3000"),
+  NEXT_PUBLIC_SUPABASE_URL: z.url().optional(),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(20).optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(20).optional(),
+  SEND_SMS_HOOK_SECRET: z.string().min(20).optional(),
+  /** Which SmsProvider delivers sign-in codes. See src/lib/otp/registry.ts. */
+  SMS_PROVIDER: z.enum(["dev-outbox", "email-code", "none"]).optional(),
 });
 
 export type AppEnv = z.infer<typeof schema>["APP_ENV"];
 
 const parsed = schema.parse({
-  APP_ENV: process.env.APP_ENV || undefined,
-  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || undefined,
+  APP_ENV: emptyToUndefined(process.env.APP_ENV),
+  NEXT_PUBLIC_SITE_URL: emptyToUndefined(process.env.NEXT_PUBLIC_SITE_URL),
+  NEXT_PUBLIC_SUPABASE_URL: emptyToUndefined(process.env.NEXT_PUBLIC_SUPABASE_URL),
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: emptyToUndefined(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY),
+  SUPABASE_SERVICE_ROLE_KEY: emptyToUndefined(process.env.SUPABASE_SERVICE_ROLE_KEY),
+  SEND_SMS_HOOK_SECRET: emptyToUndefined(process.env.SEND_SMS_HOOK_SECRET),
+  SMS_PROVIDER: emptyToUndefined(process.env.SMS_PROVIDER),
 });
 
 export const env = parsed;
 export const isProduction = parsed.APP_ENV === "production";
-/** True where developer-only pages (style guide) and demo data are allowed. */
+/** True where developer-only pages (style guide, dev inbox) and demo data are allowed. */
 export const isDevLike = !isProduction;
+
+/** The Supabase address and public key. Throws a plain message when they are not set. */
+export function requireSupabaseEnv(): { url: string; anonKey: string } {
+  const url = env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anonKey) {
+    throw new Error(
+      "Supabase is not set up: NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY are missing. " +
+        "Run `pnpm db:start` and then `pnpm dev:setup` (see web/.env.example).",
+    );
+  }
+  return { url, anonKey };
+}
+
+/** The privileged server key. Server code only; it must never reach the browser. */
+export function requireServiceRoleKey(): string {
+  const key = env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) {
+    throw new Error("SUPABASE_SERVICE_ROLE_KEY is missing. Run `pnpm dev:setup` (see web/.env.example).");
+  }
+  return key;
+}
