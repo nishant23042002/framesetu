@@ -1,0 +1,155 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  // FRAMESETU local Supabase stack (Docker). Settings reference:
+  // https://supabase.com/docs/guides/local-development/cli/config
+  //
+  // Why this is config.jsonc and not config.toml: Supabase CLI 3.x writes and reads config.jsonc.
+  //
+  // Ports: every port is the standard one plus 1000 (55321 instead of 54321, and so on), so this
+  // stack can run next to any other local Supabase project on the same computer.
+  // "project_id" names the Docker containers and volumes (supabase_db_framesetu, ...).
+  "project_id": "framesetu",
+
+  "api": {
+    "enabled": true,
+    "port": 55321,
+    "schemas": ["public", "graphql_public"],
+    "extra_search_path": ["public", "extensions"],
+    "max_rows": 1000,
+    "tls": { "enabled": false }
+  },
+
+  "db": {
+    "port": 55322,
+    "shadow_port": 55320,
+    "health_timeout": "2m",
+    // Same major version as the hosted Supabase project (check with SHOW server_version; at setup).
+    "major_version": 17,
+    "pooler": { "enabled": false, "port": 55329 },
+    "migrations": { "enabled": true, "schema_paths": [] },
+    "seed": {
+      "enabled": true,
+      // Order matters. 00 marks this database as "local" (the default is "production", which refuses
+      // demo data). seed/taxonomy holds the real starter lists. seed/demo holds flagged demo creators:
+      // development and staging only, never run against production (see supabase/README.md).
+      "sql_paths": ["./seed/00_local_environment.sql", "./seed/taxonomy/*.sql", "./seed/demo/*.sql"]
+    }
+  },
+
+  // Services this pass does not need are switched off to keep the local stack light.
+  // Storage (photo uploads, M3b) stays on. Turn realtime or edge functions on only when a pass needs them.
+  "realtime": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "analytics": { "enabled": false },
+
+  "studio": {
+    "enabled": true,
+    "port": 55323,
+    "api_url": "http://127.0.0.1"
+  },
+
+  // Fake mail inbox (Mailpit): emails sent by the local stack, such as email sign-in codes, are caught
+  // here and never leave the computer. Open http://127.0.0.1:55324
+  "local_smtp": { "enabled": true, "port": 55324 },
+
+  "storage": {
+    "enabled": true,
+    "file_size_limit": "50MiB",
+    "s3_protocol": { "enabled": false },
+    "analytics": { "enabled": false },
+    "vector": { "enabled": false }
+  },
+
+  "auth": {
+    "enabled": true,
+    // The web app runs on http://localhost:3000 (pnpm dev). Cookies belong to the host name, so
+    // always use "localhost", not 127.0.0.1, in the browser.
+    "site_url": "http://localhost:3000",
+    "additional_redirect_urls": ["http://localhost:3000/**"],
+    "jwt_expiry": 3600,
+    "enable_refresh_token_rotation": true,
+    "refresh_token_reuse_interval": 10,
+    "enable_signup": true,
+    "enable_anonymous_sign_ins": false,
+    "enable_manual_linking": false,
+
+    // Limits (docs/BLUEPRINT-TECHNICAL.md section 2.1). The limits that matter to people (5 codes an
+    // hour per number, 5 wrong tries, 30 seconds between codes) are enforced by our own check_rate_limit()
+    // function and by Supabase's max_frequency below. These Supabase-wide ceilings are set high on the
+    // local stack so repeated test runs are not blocked; a hosted project has its own values in the
+    // dashboard (Authentication, Rate limits), to be set to sensible numbers at setup.
+    "rate_limit": {
+      "email_sent": 1000,
+      "sms_sent": 1000,
+      "token_refresh": 1000,
+      "sign_in_sign_ups": 1000,
+      "token_verifications": 1000
+    },
+
+    "email": {
+      "enabled": true,
+      "double_confirm_changes": true,
+      // Required: a new person's email counts as verified only after they enter the code.
+      "enable_confirmations": true,
+      "max_frequency": "30s",
+      // Email sign-in code (the fallback while no SMS provider exists): 6 digits, valid 5 minutes.
+      "otp_length": 6,
+      "otp_expiry": 300,
+      // The sign-in email shows the 6-digit code. The default template is a link only.
+      // (A new person gets the "confirmation" email, someone who has signed in before gets "magic_link".)
+      "template": {
+        "magic_link": {
+          "subject": "Your FRAMESETU sign-in code",
+          "content_path": "./supabase/templates/sign-in-code.html"
+        },
+        "confirmation": {
+          "subject": "Your FRAMESETU sign-in code",
+          "content_path": "./supabase/templates/sign-in-code.html"
+        }
+      }
+    },
+
+    "sms": {
+      "enabled": true,
+      // Required: a number counts as verified only after the code is entered.
+      "enable_confirmations": true,
+      "template": "Your FRAMESETU code is {{ .Code }}",
+      // One new code per number every 30 seconds. 6 digits, valid 5 minutes.
+      "max_frequency": "30s",
+      "otp_length": 6,
+      "otp_expiry": 300,
+      // The local CLI turns phone sign-in off unless one SMS company is switched on, even when a
+      // Send SMS hook (below) does the delivery. These placeholder values are never used: the hook
+      // intercepts every code, so no message goes to Twilio. No account exists. A real provider, if the
+      // owner ever chooses one, is connected in the hook's code (src/lib/otp/registry.ts), not here.
+      "twilio": {
+        "enabled": true,
+        "account_sid": "unused-the-hook-delivers-codes",
+        "message_service_sid": "unused-the-hook-delivers-codes",
+        "auth_token": "unused-the-hook-delivers-codes"
+      }
+    },
+
+    "hook": {
+      // Supabase calls this address instead of an SMS company (docs/BLUEPRINT-TECHNICAL.md 2.1).
+      // host.docker.internal is the computer itself, seen from inside Docker. Port 3000 is the web app
+      // started by pnpm dev (or by pnpm test:e2e). The secret is generated by pnpm dev:setup into
+      // supabase/.env and web/.env.local; it is never committed.
+      "send_sms": {
+        "enabled": true,
+        "uri": "http://host.docker.internal:3000/api/hooks/send-sms",
+        "secrets": "env(SEND_SMS_HOOK_SECRET)"
+      }
+    },
+
+    "mfa": {
+      "max_enrolled_factors": 10,
+      "totp": { "enroll_enabled": false, "verify_enabled": false },
+      "phone": { "enroll_enabled": false, "verify_enabled": false }
+    },
+
+    "external": {
+      "apple": { "enabled": false, "client_id": "", "secret": "" }
+    }
+  }
+}
