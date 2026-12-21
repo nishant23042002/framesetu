@@ -132,6 +132,16 @@ export function Deck({
     [count],
   );
 
+  useEffect(() => {
+    const onPreview = (event: Event) => {
+      const slug = (event as CustomEvent<string>).detail;
+      const index = cards.findIndex((card) => card.slug === slug);
+      if (index >= 0) goTo(index);
+    };
+    window.addEventListener("framesetu:style-preview", onPreview);
+    return () => window.removeEventListener("framesetu:style-preview", onPreview);
+  }, [cards, goTo]);
+
   // ---- pointer drag ----
   const onDown = (e: PointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;

@@ -103,7 +103,8 @@
       "title": "Four worlds, one frame.",
       "sub": "From weddings and bridal looks to a quiet hair spa, find the right kind of creator.",
       "of": "{n} / {total}",
-      "open": "See {name} creators"
+      "open": "See {name} creators",
+      "preview": "See {name} work in the inspiration feed"
     },
     "styles": {
       "eyebrow": "Discover by style",
@@ -111,7 +112,9 @@
       "families": "Style families",
       "photo": "Photography and films",
       "beauty": "Beauty and makeup",
-      "explore": "Explore creators"
+      "explore": "Explore creators",
+      "preview": "Preview {name} in the style deck",
+      "previewCaption": "Preview in the style deck"
     },
     "creators": {
       "eyebrow": "Featured creators",
@@ -168,6 +171,8 @@
       "previewNote": "Preview only. Sending enquiries is built in a later update, so this form cannot be used yet.",
       "consent": "Share my details only with the creators I select. I will confirm my mobile number with a one-time code.",
       "button": "Send enquiry (not available yet)",
+      "showFields": "See sample fields",
+      "hideFields": "Hide sample fields",
       "types": {
         "wedding": "Wedding photography",
         "bridal": "Bridal makeup",

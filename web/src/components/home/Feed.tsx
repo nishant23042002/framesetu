@@ -7,6 +7,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { CloseIcon, PinIcon, VerifiedIcon } from "@/components/ui/icons";
 import { toggleShortlist, useShortlist } from "@/lib/shortlist/store";
 import { SaveButton } from "./SaveButton";
+import { useExplore } from "./ExploreContext";
 
 export type FeedTileData = {
   id: string;
@@ -63,7 +64,7 @@ export function Feed({
   /** Address of a creator's profile page, or undefined while it does not exist. */
   profileHref?: (creatorId: string) => string;
 }) {
-  const [filter, setFilter] = useState<string>("all");
+  const { category: filter, setCategory: setFilter } = useExplore();
   const [peekId, setPeekId] = useState<string | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const list = useShortlist();

@@ -17,6 +17,8 @@ export function EnquiryPreview({
   note,
   consent,
   button,
+  showFields,
+  hideFields,
 }: {
   types: EnquiryType[];
   eyebrow: string;
@@ -24,8 +26,11 @@ export function EnquiryPreview({
   note: string;
   consent: string;
   button: string;
+  showFields: string;
+  hideFields: string;
 }) {
   const [active, setActive] = useState(0);
+  const [expanded, setExpanded] = useState(false);
   const base = useId();
   const type = types[active] as EnquiryType;
 
@@ -40,7 +45,17 @@ export function EnquiryPreview({
         ))}
       </div>
       <p className="enq-note">{note}</p>
-      <fieldset className="fields" disabled>
+      <button
+        type="button"
+        className="enq-expand"
+        aria-expanded={expanded}
+        aria-controls={`${base}-fields`}
+        onClick={() => setExpanded((value) => !value)}
+      >
+        {expanded ? hideFields : showFields}
+        <span aria-hidden="true">{expanded ? "−" : "+"}</span>
+      </button>
+      <fieldset id={`${base}-fields`} className={expanded ? "fields is-expanded" : "fields"} disabled>
         <legend className="sr-only">{type.label}</legend>
         {type.fields.map((f, i) => (
           <div key={f.label} className={i < 2 || f.label.length > 22 ? "f w" : "f"}>

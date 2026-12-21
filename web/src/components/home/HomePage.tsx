@@ -14,6 +14,8 @@ import { HeroSearch } from "./HeroSearch";
 import { PlacesGrid } from "./PlacesGrid";
 import { SaveButton } from "./SaveButton";
 import { StylesRow } from "./StylesRow";
+import { CategoryAction } from "./CategoryAction";
+import { ExploreProvider } from "./ExploreContext";
 
 /**
  * The home page, in the order of the approved preview: hero (style deck and search), inspiration feed,
@@ -38,7 +40,7 @@ export async function HomePage({ variant }: { variant: number }) {
   }));
 
   return (
-    <>
+    <ExploreProvider>
       {/* ---------------- hero ---------------- */}
       <section aria-labelledby="hero-h1" className="hero wrap" id="top">
         <div className="hl-top">
@@ -137,11 +139,11 @@ export async function HomePage({ variant }: { variant: number }) {
               </div>
               <p className="sub">{t("home.categories.sub")}</p>
             </div>
-            <ul className="cats" data-reveal>
+            <ul className="cats" data-reveal="stagger">
               {data.categories.map((c, i) => (
                 <li
                   key={c.id}
-                  className={discover ? "cat frame is-link" : "cat frame"}
+                  className={discover || data.sections.feed ? "cat frame is-link" : "cat frame"}
                   style={{ background: c.art }}
                 >
                   {discover ? (
@@ -150,6 +152,8 @@ export async function HomePage({ variant }: { variant: number }) {
                       href={path(`/c/${c.slug}`)}
                       aria-label={t("home.categories.open", { name: c.name })}
                     />
+                  ) : data.sections.feed ? (
+                    <CategoryAction slug={c.slug} label={t("home.categories.preview", { name: c.name })} />
                   ) : null}
                   <span className="scrim" aria-hidden="true" />
                   <p className="num" aria-hidden="true">
@@ -162,7 +166,7 @@ export async function HomePage({ variant }: { variant: number }) {
                     <h3 className="nm">{c.name}</h3>
                     <p className="sv">{c.services.join(" · ")}</p>
                   </span>
-                  {discover ? (
+                  {discover || data.sections.feed ? (
                     <span className="go" aria-hidden="true">
                       <ArrowRightIcon />
                     </span>
@@ -200,6 +204,8 @@ export async function HomePage({ variant }: { variant: number }) {
                   photo: t("home.styles.photo"),
                   beauty: t("home.styles.beauty"),
                   explore: t("home.styles.explore"),
+                  preview: t("home.styles.preview"),
+                  previewCaption: t("home.styles.previewCaption"),
                 }}
               />
             </div>
@@ -220,7 +226,7 @@ export async function HomePage({ variant }: { variant: number }) {
               </div>
               <p className="sub">{t("home.creators.sub")}</p>
             </div>
-            <ul className="cgrid" data-reveal tabIndex={0} aria-labelledby="creators-h">
+            <ul className="cgrid" data-reveal="stagger" tabIndex={0} aria-labelledby="creators-h">
               {data.creators.map((c) => (
                 <li key={c.id} className="ccard">
                   <div className="cmedia">
@@ -353,6 +359,8 @@ export async function HomePage({ variant }: { variant: number }) {
               note={t("home.enquiry.previewNote")}
               consent={t("home.enquiry.consent")}
               button={t("home.enquiry.button")}
+              showFields={t("home.enquiry.showFields")}
+              hideFields={t("home.enquiry.hideFields")}
               types={[
                 {
                   label: t("home.enquiry.types.wedding"),
@@ -418,7 +426,7 @@ export async function HomePage({ variant }: { variant: number }) {
             </div>
             <p className="sub">{t("home.trust.sub")}</p>
           </div>
-          <ul className="tgrid" data-reveal tabIndex={0} aria-labelledby="trust-h">
+          <ul className="tgrid" data-reveal="stagger" tabIndex={0} aria-labelledby="trust-h">
             {(
               [
                 ["l1", "t1", "d1"],
@@ -434,7 +442,7 @@ export async function HomePage({ variant }: { variant: number }) {
             ))}
           </ul>
           <ul className="pledge" data-reveal>
-            {(["p1", "p2", "p3"] as const).map((k) => (
+            {(["p1", "p2"] as const).map((k) => (
               <li key={k}>
                 <CheckCircleIcon aria-hidden="true" />
                 {t(`home.trust.${k}`)}
@@ -501,6 +509,6 @@ export async function HomePage({ variant }: { variant: number }) {
           </div>
         </aside>
       ) : null}
-    </>
+    </ExploreProvider>
   );
 }

@@ -1969,4 +1969,162 @@
     text-align: center;
     line-height: 1.5;
   }
+
+  /* Mobile-first polish: keep the deck card readable without letting its
+     aspect ratio turn the tablet hero into a full extra screen. */
+  @media (max-width: 900px) {
+    .hv,
+    .hl-dial {
+      width: 100%;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .hero {
+      row-gap: 6px;
+    }
+  }
+  @media (min-width: 561px) {
+    .pop button {
+      min-height: 44px;
+    }
+    .dticks {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      scroll-snap-type: x proximity;
+    }
+    .dticks::-webkit-scrollbar {
+      display: none;
+    }
+    .dtick,
+    .dtick[aria-current="true"] {
+      flex: 0 0 44px;
+      width: 44px;
+      scroll-snap-align: center;
+      cursor: pointer;
+    }
+  }
+  @media (max-width: 560px) {
+    .hv,
+    .hl-dial {
+      max-width: 355px;
+    }
+    .hero {
+      padding-bottom: 32px;
+    }
+  }
+
+  .enq-expand {
+    display: none;
+  }
+  @media (max-width: 560px) {
+    .enq-expand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      min-height: 46px;
+      margin: 0 0 10px;
+      padding: 0 14px;
+      border: 1px solid var(--field-border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .enq-expand:focus-visible {
+      outline: 3px solid var(--accent-text);
+      outline-offset: 3px;
+    }
+    .enq-expand span {
+      font-size: 22px;
+      line-height: 1;
+    }
+    .enq .fields:not(.is-expanded) {
+      display: none;
+    }
+  }
+
+  .cat.is-link,
+  .scard,
+  .tile,
+  .ccard,
+  .save,
+  .chips button {
+    transition:
+      transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 240ms ease,
+      filter 240ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .cat.is-link:hover,
+    .scard:hover,
+    .tile:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 38px rgb(10 18 36 / 0.16);
+    }
+    .save:hover {
+      transform: scale(1.1);
+    }
+  }
+  .cat.is-link:active,
+  .scard:active,
+  .tile:active {
+    transform: scale(0.985);
+  }
+  .save:active,
+  .chips button:active {
+    transform: scale(0.92);
+  }
+  .save[aria-pressed="true"] {
+    background: var(--platinum);
+    color: var(--midnight);
+  }
+  .cat.is-link:focus-within,
+  .scard:focus-within,
+  .tile:focus-within {
+    outline: 3px solid var(--accent-text);
+    outline-offset: 4px;
+  }
+  dialog.peek[open] {
+    animation: peek-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  dialog.peek[open]::backdrop {
+    animation: backdrop-in 280ms ease both;
+  }
+  @keyframes peek-in {
+    from {
+      opacity: 0;
+      transform: translateY(18px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  @keyframes backdrop-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cat.is-link,
+    .scard,
+    .tile,
+    .ccard,
+    .save,
+    .chips button,
+    dialog.peek[open],
+    dialog.peek[open]::backdrop {
+      transition: none;
+      animation: none;
+    }
+  }
 }

@@ -26,12 +26,19 @@ export function MotionInit() {
           for (const entry of entries) {
             if (entry.isIntersecting) {
               observer?.unobserve(entry.target);
-              (entry.target as HTMLElement).animate(
-                [
-                  { opacity: 0, transform: "translateY(18px)" },
-                  { opacity: 1, transform: "translateY(0)" },
-                ],
-                { duration: 400, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+              const element = entry.target as HTMLElement;
+              const targets =
+                element.dataset.reveal === "stagger"
+                  ? Array.from(element.querySelectorAll<HTMLElement>(":scope > li"))
+                  : [element];
+              targets.forEach((target, index) =>
+                target.animate(
+                  [
+                    { opacity: 0, transform: "translateY(14px)" },
+                    { opacity: 1, transform: "translateY(0)" },
+                  ],
+                  { duration: 380, delay: Math.min(index, 5) * 55, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+                ),
               );
             }
           }

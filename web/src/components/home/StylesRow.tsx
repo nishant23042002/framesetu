@@ -14,15 +14,22 @@ export type StyleCardData = {
 
 /**
  * "Discover by style": a swipe row of style cards with a switch between the two families. A card links
- * to its browse page only when that page exists (the discover switch is on); otherwise it is a plain
- * picture with the style name.
+ * to its browse page only when that page exists (the discover switch is on); otherwise it previews
+ * the matching card in the hero deck.
  */
 export function StylesRow({
   styles,
   copy,
 }: {
   styles: StyleCardData[];
-  copy: { families: string; photo: string; beauty: string; explore: string };
+  copy: {
+    families: string;
+    photo: string;
+    beauty: string;
+    explore: string;
+    preview: string;
+    previewCaption: string;
+  };
 }) {
   const hasPhoto = styles.some((s) => s.family === "photo");
   const hasBeauty = styles.some((s) => s.family === "beauty");
@@ -43,17 +50,27 @@ export function StylesRow({
       ) : null}
       <ul className="srow" tabIndex={0} aria-label={copy.families}>
         {shown.map((s) => (
-          <li key={s.slug} className={s.href ? "scard frame" : "scard"} style={{ background: s.art }}>
+          <li key={s.slug} className="scard frame" style={{ background: s.art }}>
             {s.href ? (
               <Link
                 className="absolute inset-0 z-[2]"
                 href={s.href}
                 aria-label={`${s.name}. ${copy.explore}`}
               />
-            ) : null}
+            ) : (
+              <button
+                type="button"
+                className="absolute inset-0 z-[2] cursor-pointer"
+                aria-label={copy.preview.replace("{name}", s.name)}
+                onClick={() => {
+                  window.dispatchEvent(new CustomEvent("framesetu:style-preview", { detail: s.slug }));
+                  document.getElementById("top")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+              />
+            )}
             <div className="tcap">
               <span className="nm">{s.name}</span>
-              {s.href ? copy.explore : null}
+              {s.href ? copy.explore : copy.previewCaption}
             </div>
           </li>
         ))}

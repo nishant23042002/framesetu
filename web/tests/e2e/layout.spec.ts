@@ -63,7 +63,7 @@ test.describe("shell layout", () => {
   test("every visible header and footer link returns 200", async ({ page, request }) => {
     await page.goto("/");
     const hrefs = await page
-      .locator("body > header a, body > footer a")
+      .locator("body > header a, body > footer a, body > nav a")
       .evaluateAll((els) => [...new Set(els.map((e) => (e as HTMLAnchorElement).pathname))]);
     for (const path of hrefs) {
       const res = await request.get(path);

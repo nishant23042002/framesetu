@@ -159,8 +159,8 @@ export function HeroSearch({
                       id={`${listId}-${i}`}
                       role="option"
                       aria-selected={i === active}
-                      // mousedown, not click, so the input keeps focus long enough to take the choice
-                      onMouseDown={(e) => {
+                      // Pointer down runs before input blur on both touch screens and mice.
+                      onPointerDown={(e) => {
                         e.preventDefault();
                         choose(label);
                       }}

@@ -60,3 +60,36 @@ test("two visible locations keep portrait-sized cards at every breakpoint", asyn
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
+
+test("dragging the deck either way brings up a different style", async ({ page }) => {
+  await page.goto("/");
+  const status = page.getByRole("status").filter({ hasText: /style \d+ of 14/ });
+  const deck = page.getByRole("region", { name: /Style gallery/ });
+  await expect(status).toBeVisible();
+  const box = (await deck.boundingBox())!;
+  const y = box.y + Math.min(box.height / 2, 300);
+  for (const [from, to] of [
+    [box.x + box.width * 0.7, box.x + box.width * 0.15],
+    [box.x + box.width * 0.3, box.x + box.width * 0.85],
+  ]) {
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const before = await status.textContent();
+    await page.mouse.move(from!, y);
+    await page.mouse.down();
+    await page.mouse.move((from! + to!) / 2, y, { steps: 4 });
+    await page.mouse.move(to!, y, { steps: 4 });
+    await page.mouse.up();
+    await expect(status).not.toHaveText(before || "");
+  }
+});
+
+test("the first card is random from request to request", async ({ request }) => {
+  const seen = new Set<string>();
+  for (let i = 0; i < 40; i++) {
+    const html = await (await request.get("/")).text();
+    const first = html.match(/role="status" aria-live="polite">([^<]*style \d+ of 14)</);
+    expect(first, "deck status line in the page").not.toBeNull();
+    seen.add(first![1]!);
+  }
+  expect(seen.size).toBeGreaterThanOrEqual(6);
+});

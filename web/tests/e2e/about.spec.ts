@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { TEXT_ZONES } from "../../src/lib/about/scrim";
 
 test("Our Story keeps the client's headings and founder slots", async ({ page }) => {
   await page.goto("/about");
@@ -44,5 +45,50 @@ test("home variant addresses redirect to the canonical home page", async ({ requ
     const res = await request.get(path, { maxRedirects: 0 });
     expect(res.status()).toBe(307);
     expect(new URL(res.headers().location!, "http://localhost").pathname).toBe("/");
+  }
+});
+
+for (const path of ["/", "/about"]) {
+  test(`${path} has one h1 and no skipped heading levels`, async ({ page }) => {
+    await page.goto(path);
+    const levels = await page
+      .locator("h1, h2, h3, h4, h5, h6")
+      .evaluateAll((els) => els.map((e) => Number(e.tagName.slice(1))));
+    expect(levels.filter((l) => l === 1)).toHaveLength(1);
+    expect(levels[0]).toBe(1);
+    for (let i = 1; i < levels.length; i++) expect(levels[i]! - levels[i - 1]!).toBeLessThanOrEqual(1);
+  });
+}
+
+test("opening-band text stays inside the zones the scrim was tested for", async ({ page }) => {
+  for (const width of [375, 430, 900, 901, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/about");
+    const zones = width >= 901 ? TEXT_ZONES.wide : TEXT_ZONES.narrow;
+    // y is measured up from the bottom of the band, as in TEXT_ZONES
+    const found = await page.evaluate(() => {
+      const band = document.querySelector(".about-band")!.getBoundingClientRect();
+      return [...document.querySelectorAll("[data-band]")].map((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const r = range.getBoundingClientRect(); // the text itself, not its block
+        return {
+          kind: el.getAttribute("data-band") as "light" | "mist",
+          x0: (r.left - band.left) / band.width,
+          x1: (r.right - band.left) / band.width,
+          y0: 1 - (r.bottom - band.top) / band.height,
+          y1: 1 - (r.top - band.top) / band.height,
+        };
+      });
+    });
+    expect(found.length).toBeGreaterThan(0);
+    for (const t of found) {
+      const zone = zones[t.kind];
+      const label = `${width}px ${t.kind}`;
+      expect(t.x0, label).toBeGreaterThanOrEqual(zone.x[0] - 0.005);
+      expect(t.x1, label).toBeLessThanOrEqual(zone.x[1] + 0.005);
+      expect(t.y0, label).toBeGreaterThanOrEqual(zone.y[0] - 0.005);
+      expect(t.y1, label).toBeLessThanOrEqual(zone.y[1] + 0.005);
+    }
   }
 });
