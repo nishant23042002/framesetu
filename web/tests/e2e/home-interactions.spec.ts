@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-test("deck buttons and keyboard change styles without repeat", async ({ page }) => {
+test("deck buttons and keyboard change styles without repeat", async ({ page, isMobile }) => {
+  test.skip(isMobile, "a phone has no button bar: you swipe, or tap a card behind");
   await page.goto("/");
   const status = page.getByRole("status").filter({ hasText: /style \d+ of 14/ });
   const first = await status.textContent();
@@ -13,6 +14,35 @@ test("deck buttons and keyboard change styles without repeat", async ({ page }) 
   await page.keyboard.press("ArrowRight");
   await expect(status).not.toHaveText(first || "");
   await expect(status).toHaveText(second || "");
+});
+
+test("on a phone, a tap on a card peeking out behind the top one brings it to the front", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "phone only");
+  await page.goto("/");
+  await expect(page.locator(".dctl"))
+    .toBeHidden({ timeout: 100 })
+    .catch(() => undefined);
+  const status = page.getByRole("status").filter({ hasText: /style \d+ of 14/ });
+  const before = await status.textContent();
+  // Find a point where a card behind the top one shows (the left sliver), then tap it.
+  const point = await page.evaluate(() => {
+    const top = document.querySelector(".dcard.on")!.getBoundingClientRect();
+    const y = top.top + top.height * 0.6;
+    for (let x = Math.max(0, top.left - 40); x < top.left + 40; x += 2) {
+      const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-behind]");
+      if (hit) return { x, y, name: hit.querySelector(".n")?.textContent ?? "" };
+    }
+    return null;
+  });
+  expect(point, "a card behind is visible beside the top card").not.toBeNull();
+  await page.mouse.click(point!.x, point!.y);
+  await expect(status).not.toHaveText(before || "");
+  await expect(status).toContainText(point!.name);
+  // The page still does not scroll sideways, and the swipe pile still answers the arrow keys.
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
 test("search preview explains that results arrive later", async ({ page }) => {

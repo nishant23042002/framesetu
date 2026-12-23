@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
 import { SearchIcon } from "@/components/ui/icons";
 
 export type SearchCopy = {
@@ -39,8 +39,23 @@ export function HeroSearch({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [note, setNote] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const [cycle, setCycle] = useState<{ cur: number; prev: number }>({ cur: 0, prev: -1 });
   const listId = useId();
   const inputId = useId();
+
+  // The popular searches take turns inside the empty search box (they used to be a row of chips under it).
+  // It pauses while the box has focus, while the tab is hidden, and with reduced motion (the first one stays).
+  const rotating = popular.length > 1 && query === "" && !focused;
+  useEffect(() => {
+    if (!rotating) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      setCycle((c) => ({ cur: (c.cur + 1) % popular.length, prev: c.cur }));
+    }, 3200);
+    return () => window.clearInterval(id);
+  }, [rotating, popular.length]);
 
   const groups: Group[] = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -104,27 +119,48 @@ export function HeroSearch({
         </label>
         <div className="sbox">
           <SearchIcon />
-          <input
-            id={inputId}
-            type="text"
-            role="combobox"
-            aria-expanded={showList}
-            aria-controls={listId}
-            aria-autocomplete="list"
-            aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-            autoComplete="off"
-            placeholder={copy.placeholder}
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setOpen(true);
-              setActive(-1);
-              setNote(false);
-            }}
-            onFocus={() => setOpen(true)}
-            onBlur={() => setOpen(false)}
-            onKeyDown={onKey}
-          />
+          <div className="sfield">
+            <input
+              id={inputId}
+              type="text"
+              role="combobox"
+              aria-expanded={showList}
+              aria-controls={listId}
+              aria-autocomplete="list"
+              aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
+              autoComplete="off"
+              placeholder={copy.placeholder}
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setOpen(true);
+                setActive(-1);
+                setNote(false);
+              }}
+              onFocus={() => {
+                setOpen(true);
+                setFocused(true);
+              }}
+              onBlur={() => {
+                setOpen(false);
+                setFocused(false);
+              }}
+              onKeyDown={onKey}
+            />
+            {query === "" && popular.length > 0 ? (
+              <span className="sph" aria-hidden="true">
+                <span className="sph-k">{copy.popularLabel}</span>
+                {cycle.prev >= 0 && cycle.prev !== cycle.cur ? (
+                  <span className="sph-t sph-out" key={`o${cycle.prev}-${cycle.cur}`}>
+                    {popular[cycle.prev]}
+                  </span>
+                ) : null}
+                <span className={cycle.prev >= 0 ? "sph-t sph-in" : "sph-t"} key={`i${cycle.cur}`}>
+                  {popular[cycle.cur]}
+                </span>
+              </span>
+            ) : null}
+          </div>
           <button
             type="submit"
             className="btn-search inline-flex min-h-[44px] items-center justify-center rounded-full border border-btn bg-btn text-[15px] font-medium text-btn-fg"
@@ -181,25 +217,6 @@ export function HeroSearch({
         <p className="search-note" role="status">
           {copy.soon}
         </p>
-      ) : null}
-
-      {popular.length > 0 ? (
-        <div className="pop">
-          <span>{copy.popularLabel}</span>
-          {popular.map((label) => (
-            <button
-              key={label}
-              type="button"
-              className="min-h-[44px] rounded-full border border-line px-4 text-[13px] text-ink transition-[border-color] duration-200 hover:border-bracket sm:min-h-[36px]"
-              onClick={() => {
-                setQuery(label);
-                setNote(false);
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
       ) : null}
     </div>
   );

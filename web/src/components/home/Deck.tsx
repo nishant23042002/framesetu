@@ -29,7 +29,6 @@ export type DeckCopy = {
   prev: string;
   next: string;
   goTo: string;
-  hint: string;
   styleLabel: string;
   /** "Show {name}", "{name}, style {n} of {total}" and "Explore {name} work" with the placeholders left in. */
   showStyle: string;
@@ -87,6 +86,7 @@ export function Deck({
   const reduced = useSyncExternalStore(subscribeReducedMotion, reducedNow, () => false);
 
   const deckRef = useRef<HTMLDivElement>(null);
+  const ticksRef = useRef<HTMLDivElement>(null);
   const gesture = useRef({
     active: false,
     startX: 0,
@@ -97,6 +97,8 @@ export function Deck({
     width: 330,
     raf: 0,
     dx: 0,
+    /** The style under the pointer when it went down on a card behind the top one (a tap brings it forward). */
+    tapIndex: -1,
   });
 
   const advance = useCallback(
@@ -152,11 +154,28 @@ export function Deck({
     g.vx = 0;
     g.moved = 0;
     g.dx = 0;
+    const behind = (e.target as HTMLElement).closest<HTMLElement>("[data-behind]");
+    g.tapIndex = behind ? Number(behind.dataset.index) : -1;
     g.width = (deckRef.current?.getBoundingClientRect().width ?? 380) * 0.82;
     setSnap(false);
     setDrag({ on: true, dx: 0, width: g.width });
   };
+  // A very small tilt that follows the mouse over the pile (a mouse only, never while dragging).
+  const tilt = (e: PointerEvent<HTMLDivElement>) => {
+    const el = deckRef.current;
+    if (!el || e.pointerType !== "mouse" || gesture.current.active || reduced) return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    el.style.setProperty("--tx", `${(px * 7).toFixed(2)}deg`);
+    el.style.setProperty("--ty", `${(-py * 5).toFixed(2)}deg`);
+  };
+  const untilt = () => {
+    deckRef.current?.style.setProperty("--tx", "0deg");
+    deckRef.current?.style.setProperty("--ty", "0deg");
+  };
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
+    tilt(e);
     const g = gesture.current;
     if (!g.active) return;
     const now = performance.now();
@@ -182,6 +201,15 @@ export function Deck({
       g.raf = 0;
     }
     const dx = e.type === "pointerup" ? e.clientX - g.startX : g.moved;
+    // A tap (barely any movement) on a card peeking out behind the top one brings that card to the front.
+    if (e.type === "pointerup" && g.tapIndex >= 0 && Math.abs(dx) < 6 && Math.abs(g.vx) < 0.3) {
+      const target = g.tapIndex;
+      g.tapIndex = -1;
+      setSnap(false);
+      setDrag((d) => ({ ...d, on: false, dx: 0 }));
+      goTo(target);
+      return;
+    }
     const result = decideRelease(dx, g.vx, g.width);
     if (result.commit) advance(result.direction);
     else {
@@ -206,6 +234,15 @@ export function Deck({
     };
   }, []);
 
+  const topNow = state.queue[state.pos] as number;
+  useEffect(() => {
+    const row = ticksRef.current;
+    const tick = row?.children[topNow] as HTMLElement | undefined;
+    if (!row || !tick) return;
+    const left = tick.offsetLeft - row.clientWidth / 2 + tick.offsetWidth / 2;
+    row.scrollTo({ left, behavior: reduced ? "auto" : "smooth" });
+  }, [topNow, reduced]);
+
   if (count === 0) return null;
 
   const { queue, pos, ex } = state;
@@ -226,6 +263,18 @@ export function Deck({
   return (
     <>
       <div className="hv">
+        {/* A soft glow of the top card's own colours behind the pile; it changes with the card. */}
+        <span className="hv-aura" key={top.slug} style={{ background: top.art }} aria-hidden="true" />
+        {/* Fine lens rings behind the pile, with one small gold dot circling slowly. */}
+        <svg className="hv-rings" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
+          <circle cx="200" cy="200" r="112" />
+          <circle cx="200" cy="200" r="152" />
+          <circle cx="200" cy="200" r="192" />
+          <circle cx="200" cy="200" r="172" className="dash" />
+          <g className="orbit">
+            <circle cx="352" cy="200" r="3.2" className="dot" />
+          </g>
+        </svg>
         <div
           ref={deckRef}
           className="deck"
@@ -237,9 +286,13 @@ export function Deck({
           onPointerMove={onMove}
           onPointerUp={onUp}
           onPointerCancel={onUp}
-          onPointerLeave={onUp}
+          onPointerLeave={(e) => {
+            onUp(e);
+            untilt();
+          }}
           onKeyDown={onKey}
         >
+          <span className="deck-ground" aria-hidden="true" />
           {stack.map(({ index, rel }) => {
             const card = cards[index] as DeckCardData;
             const isTop = rel === 0;
@@ -284,6 +337,8 @@ export function Deck({
                 key={index}
                 className={isTop ? "dcard on" : "dcard"}
                 aria-hidden={!isTop}
+                data-behind={rel === 1 || rel === 2 ? "" : undefined}
+                data-index={index}
                 style={{
                   background: card.art,
                   transform: `translate3d(${x},${r2(y)}px,0) scale(${r2(scale)}) rotate(${r2(rot)}deg)`,
@@ -293,6 +348,15 @@ export function Deck({
                 }}
               >
                 <span className="dv" style={{ opacity: r2(1 - Math.min(1, a) * 0.65) }} />
+                {isTop ? (
+                  <span
+                    className="dsheen"
+                    style={{
+                      transform: `translateX(${r2(drag.on ? (drag.dx / drag.width) * 90 : 0)}%)`,
+                      transition: drag.on ? "none" : "transform .6s cubic-bezier(.22,1,.36,1)",
+                    }}
+                  />
+                ) : null}
                 <span className="dshade" style={{ opacity: r2(dim) }} />
                 <div className="dtop" style={{ opacity: capOpacity }}>
                   <span className="dchip">
@@ -345,7 +409,11 @@ export function Deck({
           <button type="button" className="dbtn" aria-label={copy.prev} disabled={pos <= 0} onClick={back}>
             <ArrowLeftIcon />
           </button>
-          <div className="dticks" role="group" aria-label={copy.goTo}>
+          <p className="dnum" aria-hidden="true">
+            <b>{pad(topIndex + 1)}</b>
+            <span> / {pad(count)}</span>
+          </p>
+          <div className="dticks" role="group" aria-label={copy.goTo} ref={ticksRef}>
             {cards.map((c, k) => (
               <button
                 key={c.slug}
@@ -362,7 +430,6 @@ export function Deck({
             <ArrowRightIcon />
           </button>
         </div>
-        <p className="dhint">{copy.hint}</p>
       </div>
     </>
   );

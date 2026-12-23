@@ -1,0 +1,1090 @@
+/*
+ * The home hero. A quiet, warm backdrop (soft light, fine grain, fine lens rings), the style deck as the
+ * stage, and below or beside it a headline and a glass search pill with a gold ring.
+ *
+ * The cards are portrait rectangles (3:4) at every size, so a photo uploaded later is shown in a real photo
+ * shape. The deck's height is worked out from its width (container units), so the card never turns square.
+ * The deck behaves exactly as before: drag or flick either way, buttons, ticks, arrow keys.
+ *
+ * Layouts: phone and tablet (up to 900px): the deck leads, then its controls, then centred words and the
+ * search. From 901px: two columns, words and search left, deck right, the deck capped by the screen height
+ * so a short laptop shows the whole card. Only transform and opacity move (the search ring turns a gradient).
+ */
+
+/* ---------- the stage and its backdrop ---------- */
+.hero-stage {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+.hero-aura {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 38% at 50% 0%, color-mix(in srgb, var(--gh-1) 46%, transparent), transparent 72%),
+    radial-gradient(46% 40% at 4% 96%, color-mix(in srgb, var(--platinum) 30%, transparent), transparent 72%),
+    linear-gradient(180deg, transparent 72%, var(--surface));
+}
+@media (min-width: 901px) {
+  .hero-aura {
+    background:
+      radial-gradient(52% 70% at 80% 20%, color-mix(in srgb, var(--gh-1) 50%, transparent), transparent 72%),
+      radial-gradient(
+        40% 52% at 2% 100%,
+        color-mix(in srgb, var(--platinum) 30%, transparent),
+        transparent 72%
+      ),
+      linear-gradient(180deg, transparent 78%, var(--surface));
+  }
+}
+[data-theme="dark"] .hero-aura {
+  background:
+    radial-gradient(70% 38% at 50% 0%, color-mix(in srgb, var(--gh-2) 15%, transparent), transparent 72%),
+    radial-gradient(46% 40% at 4% 96%, color-mix(in srgb, #3b5bff 14%, transparent), transparent 72%),
+    linear-gradient(180deg, transparent 72%, var(--surface));
+}
+@media (min-width: 901px) {
+  [data-theme="dark"] .hero-aura {
+    background:
+      radial-gradient(52% 70% at 80% 20%, color-mix(in srgb, var(--gh-2) 16%, transparent), transparent 72%),
+      radial-gradient(40% 52% at 2% 100%, color-mix(in srgb, #3b5bff 14%, transparent), transparent 72%),
+      linear-gradient(180deg, transparent 78%, var(--surface));
+  }
+}
+/* One slow, soft light drifting over the wash. */
+.hero-aura i {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.hero-aura i:nth-child(1) {
+  width: min(70vw, 620px);
+  left: 50%;
+  top: -14%;
+  margin-left: calc(min(70vw, 620px) / -2);
+  background: radial-gradient(closest-side, color-mix(in srgb, #fff 55%, transparent), transparent);
+  animation: hero-drift 20s ease-in-out infinite alternate;
+}
+@media (min-width: 901px) {
+  .hero-aura i:nth-child(1) {
+    left: auto;
+    right: 6%;
+    top: 4%;
+    margin-left: 0;
+  }
+}
+[data-theme="dark"] .hero-aura i:nth-child(1) {
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--gh-1) 10%, transparent), transparent);
+}
+/* Fine grain over everything, so the soft light reads as paper and not as a flat screen. */
+.hero-aura::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .8 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] .hero-aura::after {
+  opacity: 0.09;
+  mix-blend-mode: screen;
+}
+@keyframes hero-drift {
+  to {
+    transform: translate3d(-6%, 8%, 0) scale(1.08);
+  }
+}
+
+/* ---------- layout ---------- */
+.hero {
+  --deck-w: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* Phones and tablets: the deck leads, then its controls, then the words and the search. */
+  grid-template-areas: "hv" "hd" "plate";
+  padding-top: 14px;
+  padding-bottom: 44px;
+}
+@media (min-width: 561px) {
+  .hero {
+    padding-top: 24px;
+    padding-bottom: 60px;
+  }
+}
+@media (min-width: 901px) {
+  .hero {
+    /* As wide as the screen allows: the portrait card plus the controls must fit under the header. */
+    --deck-w: min(100%, max(360px, calc((100svh - 300px) / 1.12)));
+    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+    grid-template-areas: "top hv" "srch hv" ". hd";
+    column-gap: clamp(40px, 5vw, 80px);
+    padding-top: 40px;
+    padding-bottom: 72px;
+  }
+}
+
+/* The words and the search. Below 901px they sit together, centred, under the deck; from 901px the wrapper
+   disappears (display: contents) and its two parts take their own places beside the deck. */
+.hl-plate {
+  grid-area: plate;
+  position: relative;
+  z-index: 40;
+  margin-top: 24px;
+  text-align: center;
+}
+@media (min-width: 901px) {
+  .hl-plate {
+    display: contents;
+    text-align: left;
+  }
+}
+.hl-top {
+  grid-area: top;
+  max-width: 640px;
+  margin-inline: auto;
+}
+.hl-srch {
+  grid-area: srch;
+  position: relative;
+  z-index: 40;
+  max-width: 600px;
+  margin-inline: auto;
+}
+@media (min-width: 901px) {
+  .hl-top {
+    align-self: end;
+    margin-inline: 0;
+  }
+  .hl-srch {
+    align-self: start;
+    margin-inline: 0;
+    max-width: 640px;
+  }
+}
+
+.hv {
+  grid-area: hv;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 380px;
+  margin: 0 auto;
+}
+.hl-dial {
+  grid-area: hd;
+  width: 100%;
+  max-width: 380px;
+  margin-inline: auto;
+}
+@media (min-width: 561px) {
+  .hv,
+  .hl-dial {
+    max-width: 440px;
+  }
+}
+@media (min-width: 901px) {
+  .hv,
+  .hl-dial {
+    width: var(--deck-w);
+    max-width: none;
+    margin-inline: auto;
+  }
+  .hv {
+    padding: 12px 8px 0;
+  }
+}
+
+/* ---------- words ---------- */
+.hero-crafts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 901px) {
+  .hero-crafts {
+    justify-content: flex-start;
+  }
+}
+.hero-crafts li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px 8px 11px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--card) 62%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 11%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.5);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.hero-crafts svg {
+  width: 15px;
+  height: 15px;
+  color: #c2691f;
+}
+[data-theme="dark"] .hero-crafts svg {
+  color: var(--gh-2);
+}
+[data-theme="dark"] .hero-crafts li {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+.hero-h1 {
+  margin: 22px auto 18px;
+  max-width: 11em;
+  font-size: clamp(2.6rem, 8vw, 4.2rem);
+  line-height: 0.96;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+@media (min-width: 901px) {
+  .hero-h1 {
+    margin: 24px 0 20px;
+    font-size: clamp(3.4rem, 5.4vw, 5.6rem);
+  }
+}
+.hero-h1 em {
+  position: relative;
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  font-size: 1.1em;
+  padding-right: 0.06em;
+  background: linear-gradient(100deg, #b45f17, #c23d5b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-theme="dark"] .hero-h1 em {
+  background: var(--golden-hour);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+/* A brush stroke under the accent word, drawn in once. */
+.hero-h1 em::after {
+  content: "";
+  position: absolute;
+  left: 2%;
+  right: 4%;
+  bottom: -0.02em;
+  height: 0.075em;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d9822b, #c23d5b);
+  transform-origin: left;
+  animation: stroke-in 900ms cubic-bezier(0.65, 0, 0.35, 1) 700ms backwards;
+}
+[data-theme="dark"] .hero-h1 em::after {
+  background: var(--golden-hour);
+}
+@keyframes stroke-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+.hero .lead {
+  max-width: 30em;
+  margin: 0 auto 28px;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+@media (min-width: 901px) {
+  .hero .lead {
+    margin: 0 0 30px;
+    font-size: 18px;
+  }
+}
+
+/* ---------- search: a glass pill with a gold ring ---------- */
+.hero .sbox {
+  position: relative;
+  gap: 10px;
+  padding: 7px 7px 7px 24px;
+  background: color-mix(in srgb, var(--card) 86%, transparent);
+  border: 0;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent),
+    0 22px 44px -24px rgb(10 18 36 / 0.4);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+/* The ring: a gold highlight that slowly travels round the pill, and settles bright when you focus it. */
+@property --ring {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.hero .sbox::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--ring),
+    transparent 0 58%,
+    var(--gh-1) 72%,
+    var(--gh-2) 82%,
+    var(--gh-3) 92%,
+    transparent
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0.7;
+  animation: ring-turn 7s linear infinite;
+  transition: opacity 300ms ease;
+}
+.hero .sbox:focus-within::before {
+  opacity: 1;
+  animation-duration: 3.2s;
+}
+@keyframes ring-turn {
+  to {
+    --ring: 360deg;
+  }
+}
+.hero .sbox:focus-within {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent),
+    0 0 0 8px color-mix(in srgb, var(--gh-2) 18%, transparent),
+    0 22px 44px -24px rgb(10 18 36 / 0.4);
+}
+.hero .sbox input {
+  height: 48px;
+  font-size: 16px;
+}
+.hero .sbox .btn-search {
+  min-height: 48px;
+  border: 0;
+  background: var(--golden-hour);
+  color: #0a1226;
+  box-shadow: 0 10px 20px -10px rgb(194 61 91 / 0.7);
+  transition: transform 160ms ease;
+}
+.hero .sbox .btn-search:active {
+  transform: scale(0.94);
+}
+@media (min-width: 561px) {
+  .hero .sbox {
+    padding: 8px 8px 8px 26px;
+  }
+  .hero .sbox input {
+    height: 52px;
+    font-size: 17px;
+  }
+  .hero .sbox .btn-search {
+    min-height: 52px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero .sbox .btn-search:hover {
+    transform: scale(1.04);
+  }
+}
+
+/* The popular searches, taking turns inside the empty box. The real placeholder stays for assistive
+   technology but is invisible; the moving text is drawn over it. */
+.sfield {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.sfield input {
+  width: 100%;
+}
+.sfield input::placeholder {
+  color: transparent;
+}
+.sph {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  font-size: 16px;
+  color: var(--muted);
+  pointer-events: none;
+  white-space: nowrap;
+  text-align: left;
+}
+@media (min-width: 561px) {
+  .sph {
+    font-size: 17px;
+  }
+}
+.sph-k {
+  flex: none;
+  display: none;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  opacity: 0.8;
+}
+@media (min-width: 561px) {
+  .sph-k {
+    display: inline;
+  }
+}
+.sph-t {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink);
+  opacity: 0.62;
+}
+.sph-t::before {
+  content: "“";
+}
+.sph-t::after {
+  content: "”";
+}
+.sph-out {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  margin-top: -0.7em;
+  animation: sph-out 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.sph-in {
+  animation: sph-in 560ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes sph-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes sph-out {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+/* ---------- the deck ---------- */
+.hv-aura {
+  position: absolute;
+  inset: 0 -10% 6%;
+  z-index: -1;
+  border-radius: 50%;
+  opacity: 0.36;
+  -webkit-mask-image: radial-gradient(closest-side, #000 25%, transparent);
+  mask-image: radial-gradient(closest-side, #000 25%, transparent);
+  pointer-events: none;
+  animation: hv-aura-in 700ms ease-out backwards;
+}
+@keyframes hv-aura-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Fine lens rings, centred on the pile; one gold dot circles the middle ring. */
+.hv-rings {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: -2;
+  width: 168%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  color: var(--ink);
+  pointer-events: none;
+}
+.hv-rings circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.09;
+  stroke-width: 1;
+}
+.hv-rings .dash {
+  stroke-dasharray: 1.5 9;
+  stroke-linecap: round;
+  stroke-opacity: 0.2;
+}
+.hv-rings .dot {
+  fill: var(--gh-2);
+  stroke: none;
+  filter: drop-shadow(0 0 6px var(--gh-2));
+}
+.hv-rings .orbit {
+  transform-origin: 200px 200px;
+  animation: orbit 48s linear infinite;
+}
+@keyframes orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.deck {
+  --cw: 80; /* the card's width, as a percentage of the deck's */
+  --fan: 42px; /* room under the card for the two cards fanned beneath it */
+  position: relative;
+  /* The card is a 3:4 portrait; the deck is that tall plus the room for the fan. */
+  height: calc(var(--cw) * 1cqw * 4 / 3 + var(--fan));
+  isolation: isolate;
+  /* Not clipped here: a card flung aside should travel out to the edge of the screen, not vanish at the page's
+     side padding. The hero stage (full width) does the clipping, so the page still never scrolls sideways. */
+  overflow: visible;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  outline-offset: 6px;
+  border-radius: 32px;
+  transform: perspective(1200px) rotateX(var(--ty, 0deg)) rotateY(var(--tx, 0deg));
+  transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (min-width: 561px) {
+  .deck {
+    --cw: 76;
+  }
+}
+@media (min-width: 901px) {
+  .deck {
+    --cw: 84;
+  }
+}
+.deck:active {
+  cursor: grabbing;
+}
+/* A soft pool of shadow on the ground under the pile. */
+.deck-ground {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 4px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(10 18 36 / 0.3), transparent);
+  filter: blur(6px);
+  pointer-events: none;
+  z-index: -1;
+}
+.dcard {
+  position: absolute;
+  top: 0;
+  bottom: var(--fan);
+  left: calc((100% - var(--cw) * 1%) / 2);
+  width: calc(var(--cw) * 1%);
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow:
+    0 14px 24px -16px rgb(10 18 36 / 0.5),
+    0 3px 8px -3px rgb(10 18 36 / 0.2);
+  will-change: transform, opacity;
+  transform-origin: 50% 100%;
+  backface-visibility: hidden;
+  color: #fff;
+  background-color: #1b2748;
+}
+@media (min-width: 901px) {
+  .dcard {
+    border-radius: 32px;
+  }
+}
+/* A card behind the top one can be tapped to bring it forward; its caption must not catch the tap. */
+.dcard[data-behind] {
+  cursor: pointer;
+}
+.dcard[data-behind] .dcap,
+.dcard[data-behind] .dtop {
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .dcard[data-behind]:hover {
+    filter: brightness(1.08) saturate(1.08);
+  }
+}
+.dcard.on {
+  box-shadow:
+    0 34px 50px -28px rgb(10 18 36 / 0.62),
+    0 10px 22px -10px rgb(10 18 36 / 0.28);
+}
+/* A fine hairline and a bright top edge, like the rim of a print. */
+.dcard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.2),
+    inset 0 1px 0 rgb(255 255 255 / 0.5);
+  pointer-events: none;
+}
+.dcard .dv {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, rgb(12 8 18 / 0.88) 0, rgb(12 8 18 / 0.46) 34%, transparent 60%),
+    linear-gradient(180deg, rgb(12 8 18 / 0.42), transparent 24%),
+    radial-gradient(120% 70% at 12% 0%, rgb(255 255 255 / 0.3), transparent 60%);
+}
+/* Film grain, so a flat gradient reads as a photograph. */
+.dcard .dv::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.16;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* A band of light that slides across the top card as it is dragged. */
+.dsheen {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(105deg, transparent 36%, rgb(255 255 255 / 0.26) 50%, transparent 64%);
+  pointer-events: none;
+}
+.dshade {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  background: #0a1226;
+  pointer-events: none;
+}
+.dtop {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  top: 16px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+@media (min-width: 561px) {
+  .dtop {
+    left: 22px;
+    right: 22px;
+    top: 22px;
+  }
+}
+.dchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px 7px 12px;
+  border-radius: 999px;
+  background: rgb(10 18 36 / 0.34);
+  border: 1px solid rgb(255 255 255 / 0.24);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+}
+.dchip i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gh-1);
+  box-shadow: 0 0 8px var(--gh-2);
+}
+.dcount {
+  font-size: 12.5px;
+  letter-spacing: 0.16em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.5);
+}
+.dcount b {
+  font-weight: 600;
+}
+.dcount span {
+  opacity: 0.8;
+}
+.dcap {
+  position: absolute;
+  left: 18px;
+  right: 14px;
+  bottom: 16px;
+  z-index: 4;
+}
+@media (min-width: 561px) {
+  .dcap {
+    left: 24px;
+    right: 20px;
+    bottom: 22px;
+  }
+}
+.dcap .k {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  opacity: 0.92;
+}
+.dcap .k::before {
+  content: "";
+  width: 22px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--golden-hour);
+}
+.dcap .n {
+  margin: 8px 0 16px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-size: 34px;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+@media (min-width: 561px) {
+  .dcap .n {
+    font-size: 40px;
+  }
+}
+@media (min-width: 901px) {
+  .dcap .n {
+    font-size: 44px;
+  }
+}
+.dm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.dpills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.dpill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  white-space: nowrap;
+  font-size: 12.5px;
+}
+.dpill svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dgo {
+  flex: none;
+  margin-left: auto;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--golden-hour);
+  color: #0a1226;
+  box-shadow: 0 8px 18px -8px rgb(0 0 0 / 0.5);
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.dgo svg {
+  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .dgo:hover {
+    transform: scale(1.08);
+  }
+  .dgo:hover svg {
+    transform: translateX(2px);
+  }
+}
+.dgo:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* ---------- controls ---------- */
+.dctl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 11%, transparent),
+    0 16px 32px -20px rgb(10 18 36 / 0.4);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.dbtn {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 0;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color 200ms ease,
+    transform 160ms ease;
+}
+.dbtn:active {
+  transform: scale(0.92);
+}
+.dbtn:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .dbtn:hover {
+    background: color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+}
+.dnext {
+  flex: none;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  font-size: 15px;
+  transition: transform 160ms ease;
+}
+.dnext:active {
+  transform: scale(0.96);
+}
+.dnum {
+  flex: 1;
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.dnum b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.dticks {
+  display: none;
+}
+@media (min-width: 561px) {
+  .dnum {
+    display: none;
+  }
+  .dticks {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  }
+  .dticks::-webkit-scrollbar {
+    display: none;
+  }
+}
+.dtick {
+  position: relative;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  scroll-snap-align: center;
+}
+.dtick::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 12px;
+  margin: -6px 0 0 -1px;
+  border-radius: 2px;
+  background: var(--ink);
+  opacity: 0.28;
+  transition:
+    height 300ms cubic-bezier(0.34, 1.4, 0.5, 1),
+    margin 300ms cubic-bezier(0.34, 1.4, 0.5, 1),
+    opacity 300ms ease,
+    background-color 300ms ease;
+}
+.dtick[aria-current="true"]::after {
+  height: 22px;
+  margin-top: -11px;
+  width: 3px;
+  margin-left: -1.5px;
+  background: linear-gradient(180deg, var(--gh-2), var(--gh-3));
+  opacity: 1;
+}
+.dtick:focus-visible {
+  outline: 2px solid var(--gh-2);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+/* ---------- phones: the four crafts become one quiet line of small capitals, each with its logo icon, and the paragraph steps aside ---------- */
+@media (max-width: 560px) {
+  .hero-crafts {
+    gap: 6px 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .hero-crafts li,
+  [data-theme="dark"] .hero-crafts li {
+    gap: 5px;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .hero-crafts svg {
+    width: 14px;
+    height: 14px;
+  }
+  /* The paragraph stays for screen readers. */
+  .hero .lead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .hero-h1 {
+    margin: 14px auto 20px;
+    font-size: clamp(2.2rem, 9.6vw, 2.7rem);
+    max-width: none;
+  }
+  /* No button bar on a phone: you swipe the pile, or tap a card peeking out behind the top one. The buttons
+     stay in the page for screen readers and keyboards, and the bar comes back while one of them has focus. */
+  .dctl:not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    box-shadow: none;
+  }
+  .deck {
+    --cw: 82;
+  }
+  .hl-plate {
+    margin-top: 20px;
+  }
+}
+/* ---------- arrival ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .hl-plate,
+  .hv,
+  .hl-dial {
+    animation: hero-rise 800ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .hv {
+    animation-delay: 60ms;
+  }
+  .hl-dial {
+    animation-delay: 140ms;
+  }
+  .hl-plate {
+    animation-delay: 220ms;
+  }
+  /* From 901px the wrapper is gone, so its parts arrive one by one instead. */
+  @media (min-width: 901px) {
+    .hero-crafts,
+    .hero .lead,
+    .hl-srch {
+      animation: hero-rise 800ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+    .hero .lead {
+      animation-delay: 90ms;
+    }
+    .hl-srch {
+      animation-delay: 170ms;
+    }
+    .hv {
+      animation-delay: 240ms;
+    }
+    .hl-dial {
+      animation-delay: 320ms;
+    }
+  }
+}
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-aura i,
+  .hv-aura,
+  .hv-rings .orbit,
+  .hero .sbox::before,
+  .hero-h1 em::after,
+  .sph-in,
+  .sph-out {
+    animation: none !important;
+  }
+  .sph-out {
+    display: none;
+  }
+  .dsheen,
+  .deck {
+    transition: none !important;
+  }
+}

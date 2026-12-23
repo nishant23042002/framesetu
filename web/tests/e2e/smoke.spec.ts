@@ -13,7 +13,7 @@ test.describe("foundations smoke", () => {
     await expect(page).toHaveTitle(/FRAMESETU/);
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Find the artist behind the look.");
-    await expect(page.getByText("Photography • Films • Beauty • Creative", { exact: true })).toBeVisible();
+    await expect(page.locator(".hero-crafts li")).toHaveText(["Photography", "Films", "Beauty", "Creative"]);
     await expect(page.getByRole("link", { name: "FRAMESETU home" }).first()).toBeVisible();
     expect(problems).toEqual([]);
   });

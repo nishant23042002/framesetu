@@ -105,7 +105,6 @@
       "next": "Next style",
       "goTo": "Go to a style",
       "showStyle": "Show {name}",
-      "hint": "Swipe either way for a new style",
       "status": "{name}, style {n} of {total}",
       "styleLabel": "Style",
       "explore": "Explore {name} work",

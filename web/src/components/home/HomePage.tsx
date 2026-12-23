@@ -1,6 +1,16 @@
 import Link from "next/link";
 import { ButtonLink, buttonClass } from "@/components/ui/Button";
-import { ArrowRightIcon, CheckCircleIcon, CheckIcon, PinIcon, VerifiedIcon } from "@/components/ui/icons";
+import {
+  ArrowRightIcon,
+  BrushIcon,
+  CameraIcon,
+  CheckCircleIcon,
+  CheckIcon,
+  FilmIcon,
+  PinIcon,
+  ScissorsIcon,
+  VerifiedIcon,
+} from "@/components/ui/icons";
 import { isDevLike } from "@/config/env";
 import { features } from "@/config/flags";
 import { localizedPath } from "@/i18n/config";
@@ -39,52 +49,80 @@ export async function HomePage({ variant }: { variant: number }) {
     href: discover ? path(`/discover?style=${s.slug}`) : undefined,
   }));
 
+  // "Photography • Films • Beauty • Creative": the four crafts, drawn as small chips with their own icons.
+  const crafts = t("home.eyebrow")
+    .split("•")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  // The same four icons as the animated logo: camera, film, brush, scissors.
+  const craftIcons = [CameraIcon, FilmIcon, BrushIcon, ScissorsIcon];
+
   return (
     <ExploreProvider>
       {/* ---------------- hero ---------------- */}
-      <section aria-labelledby="hero-h1" className="hero wrap" id="top">
-        <div className="hl-top">
-          <p className="type-eyebrow">{t("home.eyebrow")}</p>
-          <h1 id="hero-h1" className="hero-h1 type-display">
-            {t("home.h1Before")} <em>{t("home.h1Em")}</em> {t("home.h1After")}
-          </h1>
-          <p className="lead">{t("home.lead")}</p>
+      <div className="hero-stage">
+        <div className="hero-aura" aria-hidden="true">
+          <i />
         </div>
-        <div className="hl-srch">
-          <HeroSearch
-            suggestions={data.suggestions}
-            popular={data.popular}
+        <section aria-labelledby="hero-h1" className="hero wrap" id="top">
+          <div className="hl-plate">
+            <div className="hl-top">
+              {crafts.length === craftIcons.length ? (
+                <ul className="hero-crafts">
+                  {crafts.map((label, i) => {
+                    const Icon = craftIcons[i] as (typeof craftIcons)[number];
+                    return (
+                      <li key={label}>
+                        <Icon aria-hidden="true" />
+                        {label}
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="type-eyebrow">{t("home.eyebrow")}</p>
+              )}
+              <h1 id="hero-h1" className="hero-h1 type-display">
+                {t("home.h1Before")} <em>{t("home.h1Em")}</em> {t("home.h1After")}
+              </h1>
+              <p className="lead">{t("home.lead")}</p>
+            </div>
+            <div className="hl-srch">
+              <HeroSearch
+                suggestions={data.suggestions}
+                popular={data.popular}
+                copy={{
+                  label: t("home.search.label"),
+                  placeholder: t("home.search.placeholder"),
+                  button: t("home.search.button"),
+                  popularLabel: t("home.search.popular"),
+                  groupPopular: t("home.search.groupPopular"),
+                  groupServices: t("home.search.groupServices"),
+                  groupStyles: t("home.search.groupStyles"),
+                  groupPlaces: t("home.search.groupPlaces"),
+                  noMatch: t("home.search.noMatch"),
+                  soon: t("home.search.soon"),
+                }}
+              />
+            </div>
+          </div>
+          <Deck
+            cards={deckCards}
+            variant={variant}
+            region={data.region}
             copy={{
-              label: t("home.search.label"),
-              placeholder: t("home.search.placeholder"),
-              button: t("home.search.button"),
-              popularLabel: t("home.search.popular"),
-              groupPopular: t("home.search.groupPopular"),
-              groupServices: t("home.search.groupServices"),
-              groupStyles: t("home.search.groupStyles"),
-              groupPlaces: t("home.search.groupPlaces"),
-              noMatch: t("home.search.noMatch"),
-              soon: t("home.search.soon"),
+              region: t("home.deck.region"),
+              prev: t("home.deck.prev"),
+              next: t("home.deck.next"),
+              goTo: t("home.deck.goTo"),
+              styleLabel: t("home.deck.styleLabel"),
+              showStyle: t("home.deck.showStyle"),
+              status: t("home.deck.status"),
+              explore: t("home.deck.explore"),
             }}
           />
-        </div>
-        <Deck
-          cards={deckCards}
-          variant={variant}
-          region={data.region}
-          copy={{
-            region: t("home.deck.region"),
-            prev: t("home.deck.prev"),
-            next: t("home.deck.next"),
-            goTo: t("home.deck.goTo"),
-            hint: t("home.deck.hint"),
-            styleLabel: t("home.deck.styleLabel"),
-            showStyle: t("home.deck.showStyle"),
-            status: t("home.deck.status"),
-            explore: t("home.deck.explore"),
-          }}
-        />
-      </section>
+        </section>
+      </div>
 
       {/* ---------------- inspiration feed ---------------- */}
       {data.sections.feed ? (
