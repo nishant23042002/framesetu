@@ -6,7 +6,7 @@ sections 1 (data model) and 2 (who can see what).
 
 | Path | What |
 |---|---|
-| `config.jsonc` | Local stack settings (Supabase CLI 3.x reads `config.jsonc`, not `config.toml`). Ports are the usual ones plus 1000 (API 55321, database 55322, Studio 55323, fake mail inbox 55324) |
+| `config.jsonc` | Local stack settings (Supabase CLI 3.x reads `config.jsonc`, not `config.toml`). Ports are the usual ones plus 1000 (API 56321, database 56322, Studio 56323, fake mail inbox 56324) |
 | `migrations/` | Numbered SQL files, applied in order. Never edit one that is already applied: add a new one |
 | `seed/00_local_environment.sql` | Marks the local database as "local" (a fresh database is "production" and refuses demo data) |
 | `seed/taxonomy/` | The real starter lists: 4 categories, 25 services, 14 styles, 15 occasions, Maharashtra places, synonyms, draft budget bands. Safe in every environment |

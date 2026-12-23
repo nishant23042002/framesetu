@@ -25,7 +25,7 @@ const SERVICE_KEY = env.SUPABASE_SERVICE_ROLE_KEY ?? "";
 export const ANON_KEY = env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 export const HOOK_SECRET = env.SEND_SMS_HOOK_SECRET ?? "";
 /** Mailpit, the fake inbox for the local stack's emails. */
-export const MAILPIT_URL = "http://127.0.0.1:55324";
+export const MAILPIT_URL = "http://127.0.0.1:56324";
 
 export function assertLocalStack(): void {
   const host = SUPABASE_URL ? new URL(SUPABASE_URL).hostname : "";

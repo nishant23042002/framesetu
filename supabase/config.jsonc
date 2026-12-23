@@ -5,14 +5,14 @@
   //
   // Why this is config.jsonc and not config.toml: Supabase CLI 3.x writes and reads config.jsonc.
   //
-  // Ports: every port is the standard one plus 1000 (55321 instead of 54321, and so on), so this
+  // Ports: every port is the standard one plus 1000 (56321 instead of 54321, and so on), so this
   // stack can run next to any other local Supabase project on the same computer.
   // "project_id" names the Docker containers and volumes (supabase_db_framesetu, ...).
   "project_id": "framesetu",
 
   "api": {
     "enabled": true,
-    "port": 55321,
+    "port": 56321,
     "schemas": ["public", "graphql_public"],
     "extra_search_path": ["public", "extensions"],
     "max_rows": 1000,
@@ -20,12 +20,12 @@
   },
 
   "db": {
-    "port": 55322,
+    "port": 56322,
     "shadow_port": 55320,
     "health_timeout": "2m",
     // Same major version as the hosted Supabase project (check with SHOW server_version; at setup).
     "major_version": 17,
-    "pooler": { "enabled": false, "port": 55329 },
+    "pooler": { "enabled": false, "port": 56329 },
     "migrations": { "enabled": true, "schema_paths": [] },
     "seed": {
       "enabled": true,
@@ -44,13 +44,13 @@
 
   "studio": {
     "enabled": true,
-    "port": 55323,
+    "port": 56323,
     "api_url": "http://127.0.0.1"
   },
 
   // Fake mail inbox (Mailpit): emails sent by the local stack, such as email sign-in codes, are caught
-  // here and never leave the computer. Open http://127.0.0.1:55324
-  "local_smtp": { "enabled": true, "port": 55324 },
+  // here and never leave the computer. Open http://127.0.0.1:56324
+  "local_smtp": { "enabled": true, "port": 56324 },
 
   "storage": {
     "enabled": true,
