@@ -57,6 +57,30 @@ test("search preview explains that results arrive later", async ({ page }) => {
   ).toBeVisible();
 });
 
+test("the inspiration feed filters by craft, and its viewer steps through the works", async ({ page }) => {
+  await page.goto("/");
+  const feed = page.locator("#feed");
+  const group = feed.getByRole("group", { name: "Filter inspiration by category" });
+  const films = group.getByRole("button", { name: "Films" });
+  await films.click();
+  await expect(films).toHaveAttribute("aria-pressed", "true");
+  const tiles = feed.locator(".tile");
+  await expect(tiles).toHaveCount(3);
+  await tiles.first().locator(".tile-hit").click();
+  const viewer = page.getByRole("dialog", { name: "Work details" });
+  await expect(viewer).toBeVisible();
+  // The page behind the viewer does not scroll.
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe("hidden");
+  await expect(viewer.locator(".pk-count")).toHaveText("1 of 3");
+  await page.keyboard.press("ArrowRight");
+  await expect(viewer.locator(".pk-count")).toHaveText("2 of 3");
+  await viewer.getByRole("button", { name: "Previous work" }).click();
+  await expect(viewer.locator(".pk-count")).toHaveText("1 of 3");
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe("hidden");
+});
+
 test("shortlist holds at most three creators in this browser", async ({ page }) => {
   await page.goto("/");
   const feed = page.locator("#feed");

@@ -1,0 +1,910 @@
+/*
+ * The inspiration feed. A soft, warm section backdrop, a filter bar with a sliding thumb, a masonry of works
+ * (each keeps its own shape, so a real photograph is never cropped to fit a grid), and a work viewer.
+ *
+ * Every work is a portrait rectangle (see portraitRatio in Feed.tsx), each a different height.
+ * Phone: one column of large cards that sit left and right in turn, the caption BELOW the picture so a
+ * photograph is never covered by text, the first four works, then "Show more work". From 561px the caption
+ * sits over the foot of the picture, every work shows, two columns; from 901px three columns. Only transform and opacity move (the filter thumb also changes width, on a small element).
+ */
+
+/* ---------- the section ---------- */
+.feed-sec {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+  background: var(--surface-2);
+}
+.feed-sec::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 40% at 92% 0%, color-mix(in srgb, var(--gh-1) 42%, transparent), transparent 72%),
+    radial-gradient(50% 36% at 0% 100%, color-mix(in srgb, var(--platinum) 30%, transparent), transparent 72%);
+}
+[data-theme="dark"] .feed-sec::before {
+  background:
+    radial-gradient(60% 40% at 92% 0%, color-mix(in srgb, var(--gh-2) 12%, transparent), transparent 72%),
+    radial-gradient(50% 36% at 0% 100%, color-mix(in srgb, #3b5bff 12%, transparent), transparent 72%);
+}
+.feed-sec .type-h2 em {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  font-size: 1.08em;
+  padding-right: 0.05em;
+  background: linear-gradient(100deg, #b45f17, #c23d5b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-theme="dark"] .feed-sec .type-h2 em {
+  background: var(--golden-hour);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* ---------- filter bar ---------- */
+.fbar-wrap {
+  margin-bottom: 26px;
+}
+@media (min-width: 561px) {
+  .fbar-wrap {
+    margin-bottom: 34px;
+  }
+}
+.fbar {
+  --ix: 0px;
+  --iw: 0px;
+  position: relative;
+  display: flex;
+  width: max-content;
+  max-width: 100%;
+  gap: 2px;
+  padding: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 11%, transparent),
+    0 16px 32px -22px rgb(10 18 36 / 0.4);
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.fbar::-webkit-scrollbar {
+  display: none;
+}
+.fthumb {
+  position: absolute;
+  left: 0;
+  top: 5px;
+  bottom: 5px;
+  width: var(--iw);
+  border-radius: 999px;
+  background: var(--btn-bg);
+  box-shadow: 0 8px 18px -10px rgb(10 18 36 / 0.6);
+  transform: translateX(var(--ix));
+  opacity: 0;
+  transition:
+    transform 520ms cubic-bezier(0.34, 1.2, 0.5, 1),
+    width 520ms cubic-bezier(0.34, 1.2, 0.5, 1),
+    opacity 200ms ease;
+}
+.fbar[data-ready] .fthumb {
+  opacity: 1;
+}
+.fbar button {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  scroll-snap-align: center;
+  cursor: pointer;
+  transition: color 260ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.fbar button[aria-pressed="true"] {
+  color: var(--btn-fg);
+}
+/* Until the thumb has been measured, the pressed button draws its own background. */
+.fbar:not([data-ready]) button[aria-pressed="true"] {
+  background: var(--btn-bg);
+}
+.fbar button:active {
+  transform: scale(0.96);
+}
+.fbar button:focus-visible {
+  outline: 2px solid var(--gh-2);
+  outline-offset: -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .fbar button[aria-pressed="false"]:hover {
+    color: var(--ink);
+  }
+}
+.fc {
+  min-width: 20px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- the works ---------- */
+/* Below 901px the works are one swipeable rail (a row you scroll sideways, the next card peeking in), so the
+   section stays short whatever the number of works. From 901px they are a masonry of 3, then 4, columns that
+   shows the first rows and then "Show more work". */
+.mas {
+  /* A new filter changes how tall the works are; the page must not jump to follow them. */
+  overflow-anchor: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  /* Room above and beside the cards inside the scrolling row, so a focus ring or a shadow is never cut off;
+     the negative top margin gives the room back so nothing else moves. */
+  margin: -12px -20px 0;
+  padding: 12px 20px 22px;
+  scroll-padding-inline: 20px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.mas::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 561px) {
+  .mas {
+    gap: 20px;
+    margin-inline: -24px;
+    padding-inline: 24px;
+    scroll-padding-inline: 24px;
+  }
+}
+@media (min-width: 901px) {
+  .mas {
+    display: block;
+    column-count: 3;
+    column-gap: 22px;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+}
+@media (min-width: 1200px) {
+  .mas {
+    column-count: 4;
+    column-gap: 24px;
+  }
+}
+/* The first rows only, until "Show more work". */
+@media (min-width: 901px) and (max-width: 1199px) {
+  .mas:not([data-open]) .tile:nth-child(n + 7) {
+    display: none;
+  }
+}
+@media (min-width: 1200px) {
+  .mas:not([data-open]) .tile:nth-child(n + 9) {
+    display: none;
+  }
+}
+/* A thin progress line under the rail: how far along the works you are. */
+.rail-bar {
+  position: relative;
+  height: 3px;
+  margin: 0 2px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  overflow: hidden;
+}
+.rail-bar span {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--pw, 1) * 100%);
+  border-radius: 3px;
+  background: var(--golden-hour);
+  transform: translateX(calc(var(--tx, 0) * 1%));
+  will-change: transform;
+}
+@media (min-width: 901px) {
+  .rail-bar {
+    display: none;
+  }
+}
+.tile {
+  position: relative;
+  display: block;
+  break-inside: avoid;
+  flex: 0 0 min(70vw, 290px);
+  scroll-snap-align: start;
+  margin: 0;
+  isolation: isolate;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 420ms ease;
+}
+/* The picture's box: the shape of the work, a portrait rectangle. */
+.tile-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  background-color: #1b2748;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.5) inset,
+    0 12px 22px -18px rgb(10 18 36 / 0.42);
+}
+.tile-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.18),
+    inset 0 1px 0 rgb(255 255 255 / 0.4);
+  pointer-events: none;
+}
+@media (min-width: 561px) {
+  .tile {
+    flex-basis: 320px;
+  }
+}
+@media (min-width: 901px) {
+  /* From 901px the tile is the card: picture and caption together, the caption over the foot of the picture. */
+  .tile {
+    flex: none;
+    margin-bottom: 22px;
+    border-radius: 24px;
+    overflow: hidden;
+    background-color: #1b2748;
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.5) inset,
+      0 10px 22px -18px rgb(10 18 36 / 0.42);
+  }
+  .tile-frame {
+    border-radius: 0;
+    box-shadow: none;
+    background: none;
+  }
+  .tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.18),
+      inset 0 1px 0 rgb(255 255 255 / 0.4);
+    pointer-events: none;
+  }
+  .tile-frame::after {
+    display: none;
+  }
+}
+@media (min-width: 1200px) {
+  .tile {
+    margin-bottom: 24px;
+  }
+}
+/* The picture sits on its own layer so it can drift and grow on hover without moving the frame. */
+.tile-art {
+  position: absolute;
+  inset: 0;
+  transition: transform 1000ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* A soft light that follows the mouse (a mouse only, from 561px). */
+.tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 30%),
+    rgb(255 255 255 / 0.26),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 360ms ease;
+  pointer-events: none;
+}
+/* Hover is a desktop thing: on the rail (below 901px) the caption is on the page, so the card has no box to lift. */
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) {
+  .tile:hover {
+    transform: translateY(-6px);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.5) inset,
+      0 20px 36px -24px rgb(10 18 36 / 0.55);
+  }
+  .tile:hover .tile-art {
+    transform: scale(1.06);
+  }
+  .tile:hover::before {
+    opacity: 1;
+  }
+  .tile:hover .tgo {
+    background: var(--golden-hour);
+    color: #0a1226;
+    transform: translate(2px, -2px) rotate(0deg);
+  }
+}
+.tile-frame:active .tile-art {
+  transform: scale(1.03);
+}
+@media (min-width: 901px) {
+  .tile:active {
+    transform: scale(0.985);
+  }
+}
+@media (max-width: 560px) {
+  .tile::before {
+    display: none;
+  }
+}
+.tile:has(.tile-hit:focus-visible) {
+  outline: 3px solid var(--gh-2);
+  outline-offset: 4px;
+}
+.tile-hit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  z-index: 5;
+  cursor: pointer;
+}
+.tile-hit:focus-visible {
+  outline: none;
+}
+.tile .demo-tag {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 6;
+  border-radius: 999px;
+  padding: 4px 9px;
+}
+@media (max-width: 560px) {
+  .tile .demo-tag {
+    left: 8px;
+    top: 8px;
+    padding: 3px 8px;
+    font-size: 9px;
+  }
+}
+/* Save: a glass dot that fills with gold once saved. */
+.tile .save {
+  right: 8px;
+  top: 8px;
+  z-index: 7;
+  width: 42px;
+  height: 42px;
+  background: rgb(255 255 255 / 0.22);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+@media (min-width: 561px) {
+  .tile .save {
+    right: 12px;
+    top: 12px;
+  }
+}
+.tile .save[aria-pressed="true"] {
+  background: var(--golden-hour);
+  color: #0a1226;
+  box-shadow: 0 8px 16px -8px rgb(0 0 0 / 0.5);
+}
+/* The caption. On a phone it sits BELOW the picture, on the page, so no text ever lies over a photograph.
+   From 561px it is laid over the foot of the picture on a dark fade. */
+.fcap {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 6px 0;
+  color: var(--ink);
+  pointer-events: none;
+}
+.fcap-t {
+  flex: 1;
+  min-width: 0;
+}
+.tcat {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.fcap b {
+  display: block;
+  margin: 4px 0 8px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.tby {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.av {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--golden-hour);
+  color: #0a1226;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.tname {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ttown {
+  opacity: 0.8;
+}
+.tgo {
+  flex: none;
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  transition:
+    transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 240ms ease,
+    color 240ms ease;
+}
+.tgo svg {
+  width: 18px;
+  height: 18px;
+}
+@media (min-width: 901px) {
+  .tgo {
+    display: grid;
+  }
+  .fcap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    align-items: flex-end;
+    padding: 84px 18px 18px;
+    background: linear-gradient(0deg, rgb(12 8 18 / 0.82), rgb(12 8 18 / 0.4) 55%, transparent);
+    color: #fff;
+  }
+  .tcat {
+    font-size: 10.5px;
+    color: inherit;
+    opacity: 0.8;
+  }
+  .fcap b {
+    margin: 5px 0 9px;
+  }
+  .tby {
+    color: inherit;
+  }
+  .tgo {
+    width: 38px;
+    height: 38px;
+    background: rgb(255 255 255 / 0.2);
+    color: inherit;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+  }
+}
+.feed-more {
+  display: none;
+}
+@media (min-width: 901px) {
+  .feed-more {
+    display: flex;
+    justify-content: center;
+    margin-top: 12px;
+  }
+}
+
+/* A new filter: the works arrive one after another. */
+@media (prefers-reduced-motion: no-preference) {
+  .mas[data-swapped] .tile {
+    animation: tile-in 640ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 55ms);
+  }
+}
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.97);
+  }
+}
+
+/* ---------- work viewer ---------- */
+/* The page behind the viewer stays put; the gutter keeps the page from shifting when the scrollbar goes. */
+html.scroll-locked {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+dialog.peek {
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink);
+  width: min(1000px, calc(100vw - 48px));
+  max-width: none;
+  max-height: min(88dvh, 760px);
+  overflow: hidden;
+  border-radius: 30px;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent),
+    0 50px 100px -30px rgb(5 10 24 / 0.7);
+}
+dialog.peek[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  animation: peek-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+dialog.peek::backdrop {
+  background: rgb(6 10 24 / 0.62);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+dialog.peek[open]::backdrop {
+  animation: backdrop-in 320ms ease both;
+}
+@keyframes peek-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.97);
+  }
+}
+@keyframes peek-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+.peek .x {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    transform 200ms ease;
+}
+.peek .x:active {
+  transform: scale(0.92);
+}
+@media (hover: hover) and (pointer: fine) {
+  .peek .x:hover {
+    background: color-mix(in srgb, var(--ink) 16%, transparent);
+  }
+}
+.pk-grip {
+  display: none;
+}
+.peek-art {
+  position: relative;
+  min-height: min(560px, 68dvh);
+  overflow: hidden;
+  background-color: #1b2748;
+  touch-action: pan-y;
+}
+.peek-pic {
+  position: absolute;
+  inset: 0;
+  animation: pk-pic 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+@keyframes pk-pic {
+  from {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+.peek-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(12 8 18 / 0.35), transparent 35%);
+  pointer-events: none;
+}
+.peek-art .demo-tag {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  z-index: 3;
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+.pk-count {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  z-index: 3;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgb(10 18 36 / 0.4);
+  border: 1px solid rgb(255 255 255 / 0.24);
+  color: #fff;
+  font-size: 12.5px;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+.pk-nav {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-top: -24px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.22);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.32);
+  color: #fff;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition:
+    transform 200ms ease,
+    background-color 200ms ease;
+}
+.pk-prev {
+  left: 14px;
+}
+.pk-next {
+  right: 14px;
+}
+.pk-nav:active {
+  transform: scale(0.9);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pk-nav:hover {
+    background: rgb(255 255 255 / 0.36);
+  }
+}
+.peek-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 36px 34px;
+  overflow-y: auto;
+}
+.peek-body > * {
+  animation: pk-rise 520ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.peek-body > :nth-child(2) {
+  animation-delay: 50ms;
+}
+.peek-body > :nth-child(3) {
+  animation-delay: 90ms;
+}
+.peek-body > :nth-child(4) {
+  animation-delay: 130ms;
+}
+.peek-body > :nth-child(5) {
+  animation-delay: 170ms;
+}
+.peek-body > :nth-child(6) {
+  animation-delay: 210ms;
+}
+@keyframes pk-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.peek-body h3 {
+  margin: 10px 0 8px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2rem, 3.4vw, 2.7rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.pk-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+.peek-body .vb {
+  margin: 14px 0 0;
+}
+.peek-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.pk-strip {
+  display: flex;
+  gap: 10px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pk-strip button {
+  display: block;
+  width: 56px;
+  height: 72px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent),
+    0 10px 18px -12px rgb(10 18 36 / 0.6);
+  transition:
+    transform 240ms cubic-bezier(0.34, 1.4, 0.5, 1),
+    box-shadow 240ms ease;
+}
+.pk-strip button:active {
+  transform: scale(0.94);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pk-strip button:hover {
+    transform: translateY(-4px);
+  }
+}
+.pk-strip button:focus-visible {
+  outline: 2px solid var(--gh-2);
+  outline-offset: 3px;
+}
+
+/* On a phone the viewer is a sheet that slides up from the bottom. */
+@media (max-width: 700px) {
+  dialog.peek {
+    margin: auto 0 0;
+    width: 100%;
+    max-height: 92dvh;
+    overflow-y: auto;
+    border-radius: 28px 28px 0 0;
+  }
+  dialog.peek[open] {
+    display: block;
+    animation: peek-up 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .pk-grip {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 8px;
+    z-index: 8;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+    border-radius: 4px;
+    background: rgb(255 255 255 / 0.7);
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+  }
+  .peek .x {
+    right: 12px;
+    top: 16px;
+    background: rgb(255 255 255 / 0.22);
+    color: #fff;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .peek-art {
+    min-height: 0;
+    aspect-ratio: var(--ar, 4 / 5);
+    max-height: 52dvh;
+    width: 100%;
+  }
+  .pk-count {
+    left: 14px;
+    top: 18px;
+  }
+  .pk-nav {
+    width: 42px;
+    height: 42px;
+    margin-top: -21px;
+  }
+  .pk-prev {
+    left: 10px;
+  }
+  .pk-next {
+    right: 10px;
+  }
+  .peek-body {
+    padding: 22px 22px calc(24px + env(safe-area-inset-bottom));
+    overflow: visible;
+  }
+  .peek-body h3 {
+    font-size: 2rem;
+  }
+  .pk-strip {
+    margin-top: 22px;
+  }
+  .pk-strip button {
+    width: 48px;
+    height: 62px;
+    border-radius: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .tile-art,
+  .tile::before,
+  .tgo,
+  .fthumb,
+  .fbar button,
+  .pk-strip button,
+  .pk-nav {
+    transition: none !important;
+  }
+  dialog.peek[open],
+  dialog.peek[open]::backdrop,
+  .peek-pic,
+  .peek-body > * {
+    animation: none !important;
+  }
+}

@@ -126,13 +126,13 @@ export async function HomePage({ variant }: { variant: number }) {
 
       {/* ---------------- inspiration feed ---------------- */}
       {data.sections.feed ? (
-        <section id="feed" aria-labelledby="feed-h" className="sec sec-alt">
+        <section id="feed" aria-labelledby="feed-h" className="sec sec-alt feed-sec">
           <div className="wrap">
             <div className="sec-h" data-reveal>
               <div>
                 <p className="type-eyebrow">{t("home.feed.eyebrow")}</p>
                 <h2 id="feed-h" className="type-h2">
-                  {t("home.feed.title")}
+                  {t("home.feed.titleBefore")} <em>{t("home.feed.titleEm")}</em> {t("home.feed.titleAfter")}
                 </h2>
               </div>
               <p className="sub">{t("home.feed.sub")}</p>
@@ -157,6 +157,11 @@ export async function HomePage({ variant }: { variant: number }) {
                   saveButton: t("home.feed.saveButton"),
                   removeButton: t("home.feed.removeButton"),
                   demo: t("home.demoLabel"),
+                  more: t("home.feed.more"),
+                  prev: t("home.feed.prev"),
+                  next: t("home.feed.next"),
+                  count: t("home.feed.count"),
+                  jump: t("home.feed.jump"),
                 }}
               />
             </div>

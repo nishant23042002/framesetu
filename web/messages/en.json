@@ -110,7 +110,9 @@
     },
     "feed": {
       "eyebrow": "Get inspired",
-      "title": "Start with a look you love.",
+      "titleBefore": "Start with a",
+      "titleEm": "look",
+      "titleAfter": "you love.",
       "sub": "Tap any work to meet its creator. Save up to three creators to your shortlist.",
       "filter": "Filter inspiration by category",
       "all": "All",
@@ -122,7 +124,12 @@
       "close": "Close",
       "viewProfile": "View creator profile",
       "saveButton": "Save to shortlist",
-      "removeButton": "Remove from shortlist"
+      "removeButton": "Remove from shortlist",
+      "more": "Show more work",
+      "prev": "Previous work",
+      "next": "Next work",
+      "count": "{n} of {total}",
+      "jump": "Show {service} by {creator}"
     },
     "categories": {
       "eyebrow": "Browse by category",
