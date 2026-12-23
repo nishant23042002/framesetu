@@ -48,7 +48,7 @@ export function generateStaticParams() {
 export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   const { t, locale } = await getTranslator();
   // Which home sections have something to show: links to the others are left out of the menus.
-  const { sections } = await getHomeData();
+  const { sections, suggestions, popular } = await getHomeData();
 
   return (
     <html lang={locale} data-theme="light" className={fontVariables} suppressHydrationWarning>
@@ -57,7 +57,14 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       </head>
       <body className="flex min-h-dvh flex-col">
         <SkipLink label={t("a11y.skipToContent")} />
-        <Header locale={locale} t={t} on={features} sections={sections} />
+        <Header
+          locale={locale}
+          t={t}
+          on={features}
+          sections={sections}
+          suggestions={suggestions}
+          popular={popular}
+        />
         <main id="main" className="flex-1">
           {children}
         </main>

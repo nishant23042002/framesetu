@@ -1,8 +1,8 @@
 /*
- * FRAMESETU design tokens: Midnight Platinum, two modes.
- * Values come from the approved preview (design/homepage-preview/Main.dc.html) and
- * docs/BLUEPRINT-TECHNICAL.md section 6. tests/unit/contrast.test.ts reads this file
- * and fails if any text pair drops below 4.5:1 or any edge below 3:1.
+ * FRAMESETU design tokens, two modes. A starting point for the fresh redesign (2026-12), not a final
+ * palette: the owner has asked for everything to be reconsidered, section by section.
+ * tests/unit/contrast.test.ts reads this file and fails if any text pair drops below 4.5:1 or any
+ * edge below 3:1.
  *
  * Mode is set by the data-theme attribute on <html> (see components/layout/theme-script).
  * Never use --bracket for small text: it is decorative (steel on cloud is 3.2:1).
@@ -52,4 +52,15 @@
   --on-midnight: #f1f4fa;
   --mist: #b9c5de;
   --platinum: #9fabc2;
+}
+
+/*
+ * Golden hour: the lively accent. Decoration only (progress line, button glow, logo shine, focus
+ * rings on dark): never a text colour, so it has no contrast pairs to hold.
+ */
+:root {
+  --gh-1: #f7dca6;
+  --gh-2: #f2a65e;
+  --gh-3: #e8708a;
+  --golden-hour: linear-gradient(100deg, var(--gh-1) 0%, var(--gh-2) 52%, var(--gh-3) 100%);
 }

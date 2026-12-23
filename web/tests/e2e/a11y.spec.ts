@@ -10,8 +10,8 @@ for (const path of ["/", "/about", "/dev/styleguide", "/does-not-exist", "/sign-
       await page.addInitScript((t) => localStorage.setItem("fs-theme", t), theme);
       await page.goto(path);
       await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-      // Inspect settled page content, not a frame in the one-time reveal motion.
-      await page.waitForTimeout(450);
+      // Inspect settled page content, not a frame in the one-time reveal motions.
+      await page.waitForTimeout(1600); // the header settles in over about 1.2 s
       const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
       const summary = results.violations.map(
         (v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`,
@@ -26,7 +26,7 @@ test("the open phone menu passes axe too", async ({ page, isMobile }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/");
   await page.locator("body > header").getByRole("button", { name: "Menu" }).click();
-  await page.waitForTimeout(450);
+  await page.waitForTimeout(1900); // the circle grows and the links rise in one after another; measure them settled
   const results = await new AxeBuilder({ page }).withTags(TAGS).analyze();
   expect(
     results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`),

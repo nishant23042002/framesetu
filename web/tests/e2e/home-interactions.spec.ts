@@ -21,7 +21,7 @@ test("search preview explains that results arrive later", async ({ page }) => {
     .getByRole("combobox", { name: "Search services, styles, places or creators" })
     .fill("Bridal Makeup");
   await expect(page.getByRole("listbox")).toBeVisible();
-  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("search").getByRole("button", { name: "Search" }).click(); // the hero form, not the header button
   await expect(
     page.getByText("Search results are built in the next update.", { exact: false }),
   ).toBeVisible();

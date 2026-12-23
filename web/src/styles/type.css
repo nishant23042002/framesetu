@@ -1,74 +1,73 @@
 /*
- * Type scale (Type B: Cormorant Garamond for headlines, Montserrat for text).
- * Sizes are the preview's CSS with its Type B multipliers applied (serif x 1.1, main headline x 0.86).
- * The headline face is used only at 26px and above (its hairlines are too thin below that).
- * Phone: up to 560px. Wider: from 561px, scaling with the viewport and capped.
+ * Type scale for the fresh redesign: Bricolage Grotesque for headlines, Geist for text, Instrument Serif
+ * italic for the one accent word. Nothing is final; sizes were tuned by eye and are meant to be reworked
+ * section by section. Phone: up to 560px. Wider: from 561px, scaling with the viewport and capped.
  */
 
 @utility type-display {
   font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: -0.035em;
   line-height: 0.98;
-  font-size: 37.84px;
+  font-size: 33px;
   @media (width >= 561px) {
-    font-size: clamp(39.56px, 5.332vw, 75.68px);
+    font-size: clamp(36px, 4.7vw, 66px);
   }
 }
 
 @utility type-h2 {
   font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   line-height: 1.02;
-  font-size: 37.4px;
+  font-size: 31px;
   @media (width >= 561px) {
-    font-size: clamp(37.4px, 4.84vw, 66px);
+    font-size: clamp(31px, 4.1vw, 56px);
   }
 }
 
-/* Vision points and similar: 37.4px on phones, 44px wider. */
+/* Vision points and similar: 31px on phones, 38px wider. */
 @utility type-h3-lg {
   font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   line-height: 1.05;
-  font-size: 37.4px;
+  font-size: 31px;
   @media (width >= 561px) {
-    font-size: 44px;
+    font-size: 38px;
   }
 }
 
-/* Beliefs and similar: 41.8px on phones, 48.4px wider. */
+/* Beliefs and similar: 34px on phones, 41px wider. */
 @utility type-h3-xl {
   font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   line-height: 1.04;
-  font-size: 41.8px;
+  font-size: 34px;
   @media (width >= 561px) {
-    font-size: 48.4px;
+    font-size: 41px;
   }
 }
 
 /* Card titles (creator and founder names, tiles). */
 @utility type-h3-card {
   font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.08;
-  font-size: 28.6px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-size: 24px;
 }
 
-/* Large serif paragraph (Our Story first paragraph). */
+/* Large intro paragraph (Our Story first paragraph). */
 @utility type-lead {
   font-family: var(--font-display);
   font-weight: 500;
-  letter-spacing: -0.01em;
-  line-height: 1.18;
-  font-size: 26.4px;
+  letter-spacing: -0.02em;
+  line-height: 1.22;
+  font-size: 22px;
   @media (width >= 561px) {
-    font-size: clamp(26.4px, 2.75vw, 39.6px);
+    font-size: clamp(22px, 2.35vw, 33px);
   }
 }
 
@@ -115,6 +114,10 @@
 
 /* Italic emphasis inside a headline (one word, as on the homepage). */
 @utility type-em {
+  font-family: var(--font-accent);
   font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  font-size: 1.08em;
   color: var(--accent-text);
 }

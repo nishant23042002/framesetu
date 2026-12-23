@@ -154,9 +154,13 @@ export default async function StyleGuidePage() {
         }
       >
         <p className="mb-4 max-w-2xl text-muted">
-          Wordmark 190px (148px on phones). The six links tighten their gaps below 1290px and fold into the
-          menu button below 1210px. Resize the window to check. Below, the sample spans the full screen like
-          the real header.
+          A flat bar docked to the top with the logo in the middle (60px high on phones, 76px wider, so
+          nothing below it moves). The logo types itself in, then clicks like a camera every few seconds (and
+          when hovered). From 1100px the links sit on the left: Discover (the four home sections, in a glass
+          panel that drops from the bar), Trust and Our Story; search, theme, shortlist and Join sit on the
+          right. Below that the left holds the menu button and a full-screen menu carries the links. Clear
+          over the page at the top, frosted glass once you scroll, with a golden reading line along its edge.
+          Resize the window to check. Below, the sample spans the full screen like the real header.
         </p>
       </Section>
 
@@ -240,8 +244,8 @@ export default async function StyleGuidePage() {
           <div className="max-w-2xl">
             <p className="mb-2 type-label text-muted">type-body-lg (16px phone, 17px wider) and type-small</p>
             <p className="type-body-lg">
-              Body text in Montserrat. Lines stay between 60 and 70 characters on wide screens, and form text
-              is always 16px so phones do not zoom in.
+              Body text in Geist. Lines stay between 60 and 70 characters on wide screens, and form text is
+              always 16px so phones do not zoom in.
             </p>
             <p className="mt-3 type-small text-muted">Small text, 14px, for captions and helper lines.</p>
           </div>
