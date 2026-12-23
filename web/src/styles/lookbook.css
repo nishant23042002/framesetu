@@ -1,0 +1,783 @@
+/*
+ * Discover by style: a film strip. Every style of one family stands side by side as a tall panel; the chosen
+ * one opens wide (name, number, button) and the others close to narrow strips with their names up the side.
+ * Row layout from 600px; below 600px the strip stands on end (names as rows, the chosen row a tall card).
+ * Only flex-grow / height, transform and opacity move. The cards are portrait rectangles when open.
+ */
+
+.styles-sec {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+.styles-sec::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(56% 36% at 94% 0%, color-mix(in srgb, var(--gh-1) 40%, transparent), transparent 72%),
+    radial-gradient(46% 32% at 0% 100%, color-mix(in srgb, var(--platinum) 28%, transparent), transparent 72%);
+}
+[data-theme="dark"] .styles-sec::before {
+  background:
+    radial-gradient(56% 36% at 94% 0%, color-mix(in srgb, var(--gh-2) 12%, transparent), transparent 72%),
+    radial-gradient(46% 32% at 0% 100%, color-mix(in srgb, #3b5bff 12%, transparent), transparent 72%);
+}
+.styles-sec .type-h2 em {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  font-size: 1.08em;
+  padding-right: 0.05em;
+  background: linear-gradient(100deg, #b45f17, #c23d5b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-theme="dark"] .styles-sec .type-h2 em {
+  background: var(--golden-hour);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* ---------- the family switch ---------- */
+/* The bar: the family switch and, beside it, the layout toggle. */
+.sx-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-bottom: 22px;
+}
+.sx-fam {
+  flex: 1 1 230px;
+  max-width: 420px;
+  grid-template-columns: 1fr 1fr;
+}
+.sx-lay {
+  flex: none;
+  margin-left: auto;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+.sx-fam,
+.sx-lay {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  padding: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 11%, transparent),
+    var(--shadow-card);
+}
+.sx-thumb {
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  bottom: 5px;
+  width: calc(50% - 5px);
+  border-radius: 999px;
+  background: var(--btn-bg);
+  transform: translateX(calc(var(--on, 0) * 100%));
+  transition: transform 520ms cubic-bezier(0.34, 1.2, 0.5, 1);
+}
+.sx-fam button,
+.sx-lay button {
+  position: relative;
+  z-index: 1;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 260ms ease;
+}
+.sx-fam button[aria-pressed="true"],
+.sx-lay button[aria-pressed="true"] {
+  color: var(--btn-fg);
+}
+.sx-fam button:focus-visible,
+.sx-lay button:focus-visible {
+  outline: 2px solid var(--gh-2);
+  outline-offset: -2px;
+}
+
+/* ---------- the strip ---------- */
+.fs {
+  --h: clamp(430px, 62vw, 520px);
+}
+@media (min-width: 900px) {
+  .fs {
+    --h: clamp(480px, 41vw, 580px);
+  }
+}
+.fs-strip {
+  display: flex;
+  gap: 10px;
+  height: var(--h);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-anchor: none;
+}
+@media (min-width: 900px) {
+  .fs-strip {
+    gap: 14px;
+  }
+}
+.fs-p {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 24px;
+  background-color: #1b2748;
+  color: #fff;
+  box-shadow: var(--shadow-card);
+  isolation: isolate;
+  transition:
+    flex-grow 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 500ms ease;
+}
+.fs-p.on {
+  flex-grow: 4.4;
+  box-shadow: var(--shadow-lift);
+}
+@media (min-width: 900px) {
+  .fs-p {
+    border-radius: 28px;
+  }
+}
+/* The picture sits a little larger than its panel and settles as the panel opens. */
+.fs-art {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.14);
+  transition:
+    transform 1200ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 500ms ease;
+}
+.fs-p.on .fs-art {
+  transform: scale(1);
+}
+.fs-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgb(8 6 14 / 0.62), transparent 58%);
+  transition: opacity 500ms ease;
+}
+.fs-p::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.18),
+    inset 0 1px 0 rgb(255 255 255 / 0.4);
+  pointer-events: none;
+}
+.fs-no {
+  position: absolute;
+  left: 10px;
+  top: 12px;
+  z-index: 2;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgb(10 18 36 / 0.38);
+  border: 1px solid rgb(255 255 255 / 0.26);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 300ms ease,
+    color 300ms ease,
+    border-color 300ms ease,
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fs-vn {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  z-index: 2;
+  writing-mode: vertical-rl;
+  transform: translateX(-50%) rotate(180deg);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-shadow: 0 1px 10px rgb(0 0 0 / 0.4);
+  transition: opacity 320ms ease;
+}
+.fs-p.on .fs-vn {
+  opacity: 0;
+}
+.fs-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.fs-p.on .fs-hit {
+  pointer-events: none;
+}
+.fs-hit:focus-visible {
+  outline: 3px solid var(--gh-2);
+  outline-offset: -5px;
+}
+.fs-info {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  padding: 24px;
+  opacity: 0;
+  transform: translateY(18px);
+  pointer-events: none;
+  transition:
+    opacity 360ms ease,
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fs-p.on .fs-info {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: 240ms;
+}
+.fs-k {
+  margin: 0;
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.88;
+}
+.fs-name {
+  margin: 8px 0 16px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.9rem, 3.4vw, 2.8rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.fs-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 50px;
+  padding: 0 7px 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.95);
+  color: #0a1226;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 180ms ease;
+}
+.fs-cta svg {
+  flex: none;
+  box-sizing: content-box;
+  width: 18px;
+  height: 18px;
+  padding: 9px;
+  border-radius: 50%;
+  background: var(--golden-hour);
+  color: #0a1226;
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.fs-cta:active {
+  transform: scale(0.97);
+}
+.fs-cta:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+/* Pointing at a closed panel gives a preview: the picture swells a little and brightens, and its number turns gold. */
+@media (hover: hover) and (pointer: fine) {
+  .fs-p:not(.on):hover .fs-art {
+    transform: scale(1.22);
+    filter: brightness(1.1) saturate(1.12);
+  }
+  .fs-p:not(.on):hover .fs-scrim {
+    opacity: 0.7;
+  }
+  .fs-p:not(.on):hover .fs-no {
+    background: var(--golden-hour);
+    border-color: transparent;
+    color: #0a1226;
+    transform: translateY(-2px);
+  }
+  .fs-cta:hover svg {
+    transform: translateX(3px);
+  }
+}
+
+/* Between 600 and 900px the opened panel is only about 250px wide: smaller padding, and the button may wrap. */
+@media (min-width: 600px) and (max-width: 899px) {
+  .fs-no {
+    left: 8px;
+    top: 10px;
+    padding: 4px 7px;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .fs-p.on .fs-no {
+    left: 10px;
+    padding: 5px 10px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+  .fs-info {
+    padding: 18px;
+  }
+  .fs-name {
+    font-size: 2rem;
+  }
+  .fs-cta {
+    max-width: 100%;
+    min-height: 48px;
+    padding: 0 6px 0 16px;
+    font-size: 14px;
+    line-height: 1.2;
+    white-space: normal;
+    text-align: left;
+  }
+}
+
+/* ---------- below 600px: the strip stands on end ---------- */
+@media (max-width: 599px) {
+  .fs-strip {
+    flex-direction: column;
+    height: auto;
+    gap: 8px;
+  }
+  .fs-p {
+    flex: none;
+    height: 60px;
+    border-radius: 22px;
+    transition:
+      height 640ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 500ms ease;
+  }
+  .fs-p.on {
+    height: min(480px, 128vw);
+  }
+  .fs-no {
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  .fs-p.on .fs-no {
+    top: 14px;
+    transform: none;
+  }
+  .fs-vn {
+    left: 66px;
+    top: 50%;
+    bottom: auto;
+    writing-mode: horizontal-tb;
+    transform: translateY(-50%);
+    font-size: 19px;
+  }
+  .fs-info {
+    padding: 20px;
+  }
+  .fs-name {
+    font-size: 2.2rem;
+  }
+  .fs-cta {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs-p,
+  .fs-art,
+  .fs-scrim,
+  .fs-no,
+  .fs-vn,
+  .fs-info,
+  .fs-cta,
+  .fs-cta svg,
+  .sx-thumb {
+    transition: none !important;
+  }
+}
+
+/* ---------- the family switch and layout toggle, small details ---------- */
+.sx-short {
+  white-space: nowrap;
+}
+.sx-long {
+  display: none;
+}
+@media (min-width: 640px) {
+  .sx-long {
+    display: inline;
+  }
+  .sx-short {
+    display: none;
+  }
+}
+.sx-fam button {
+  padding: 0 8px;
+  font-size: 13px;
+}
+@media (min-width: 640px) {
+  .sx-fam button {
+    padding: 0 12px;
+    font-size: 14px;
+  }
+}
+.sx-lay button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 46px;
+  padding: 0 12px;
+}
+.sx-lay svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.sx-lay-t {
+  display: none;
+  white-space: nowrap;
+}
+@media (min-width: 760px) {
+  .sx-lay button {
+    padding: 0 16px;
+  }
+  .sx-lay-t {
+    display: inline;
+  }
+}
+
+/* ---------- "All at once": a contact sheet ---------- */
+.fx-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 600px) {
+  .fx-grid {
+    gap: 28px 16px;
+  }
+  .fx-c4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .fx-c3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .fx-grid {
+    gap: 22px;
+  }
+}
+.fx-t {
+  display: flex;
+  animation: fx-in 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+@keyframes fx-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+}
+.fx-hit {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.fx-hit:focus-visible {
+  outline: 3px solid var(--gh-2);
+  outline-offset: 5px;
+  border-radius: 26px;
+}
+.fx-art {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: 22px;
+  background-color: #1b2748;
+  box-shadow: var(--shadow-card);
+  isolation: isolate;
+  transition:
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 460ms ease;
+}
+.fx-pic {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.02);
+  transition:
+    transform 900ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 460ms ease;
+}
+/* A soft light that follows the pointer across the picture. */
+.fx-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 30%),
+    rgb(255 255 255 / 0.34),
+    transparent 58%
+  );
+  opacity: 0;
+  transition: opacity 380ms ease;
+  pointer-events: none;
+}
+.fx-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.2),
+    inset 0 1px 0 rgb(255 255 255 / 0.4);
+  pointer-events: none;
+}
+.fx-no {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  z-index: 4;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgb(10 18 36 / 0.4);
+  border: 1px solid rgb(255 255 255 / 0.26);
+  color: #fff;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  font-variant-numeric: tabular-nums;
+}
+.fx-go {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--golden-hour);
+  color: #0a1226;
+  opacity: 0;
+  transform: translate(6px, -6px) scale(0.8);
+  transition:
+    opacity 260ms ease,
+    transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.fx-go svg {
+  width: 18px;
+  height: 18px;
+}
+/* On a touch screen there is no pointing, so the arrow is always there to say "tap me". */
+@media (hover: none) {
+  .fx-go {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fx-cap {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 12px 2px 0;
+}
+.fx-name {
+  display: block;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.05rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.fx-words {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.fx-tone {
+  display: grid;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 11px;
+}
+.fx-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.fx-lab {
+  color: var(--muted);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.fx-track {
+  display: block;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+.fx-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--golden-hour);
+  transform: scaleX(var(--v, 0));
+  transform-origin: left;
+  animation: fx-fill 1000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 55ms + 240ms);
+}
+@keyframes fx-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fx-t:hover .fx-art,
+  .fx-hit:focus-visible .fx-art {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lift);
+  }
+  .fx-t:hover .fx-pic,
+  .fx-hit:focus-visible .fx-pic {
+    transform: scale(1.1);
+    filter: saturate(1.12) brightness(1.04);
+  }
+  .fx-t:hover .fx-art::after,
+  .fx-hit:focus-visible .fx-art::after {
+    opacity: 1;
+  }
+  .fx-t:hover .fx-go,
+  .fx-hit:focus-visible .fx-go {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fx-hit:active .fx-art {
+  transform: scale(0.985);
+  transition-duration: 120ms;
+}
+
+/* From 900px the words sit on the picture, so the sheet stays short: two rows of four. */
+@media (min-width: 900px) {
+  .fx-art {
+    border-radius: 28px;
+  }
+  .fx-pic::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgb(8 6 14 / 0.78) 0%, rgb(8 6 14 / 0.38) 36%, transparent 62%);
+  }
+  .fx-cap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    padding: 0 18px 18px;
+    color: #fff;
+    pointer-events: none;
+  }
+  .fx-name {
+    color: #fff;
+    font-size: 1.45rem;
+    text-shadow: 0 1px 12px rgb(0 0 0 / 0.35);
+  }
+  .fx-words {
+    color: rgb(255 255 255 / 0.84);
+    font-size: 12.5px;
+  }
+  .fx-tone {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding-top: 13px;
+  }
+  .fx-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+  .fx-lab {
+    color: rgb(255 255 255 / 0.78);
+    letter-spacing: 0.06em;
+  }
+  .fx-track {
+    background: rgb(255 255 255 / 0.28);
+  }
+  .fx-fill {
+    background: #fff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-t,
+  .fx-fill {
+    animation: none;
+  }
+  .fx-art,
+  .fx-pic,
+  .fx-go,
+  .fx-art::after {
+    transition: none !important;
+  }
+}

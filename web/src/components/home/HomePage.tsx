@@ -26,6 +26,8 @@ import { HeroSearch } from "./HeroSearch";
 import { PlacesGrid } from "./PlacesGrid";
 import { SaveButton } from "./SaveButton";
 import { StylesRow } from "./StylesRow";
+import { STYLE_TONES } from "@/config/style-tones";
+import type { MessageKey } from "@/i18n/translator";
 import { CategoryAction } from "./CategoryAction";
 import { ExploreProvider } from "./ExploreContext";
 
@@ -217,7 +219,7 @@ export async function HomePage({ variant }: { variant: number }) {
                   <li
                     key={c.id}
                     className={i % 2 === 1 ? "chap chap-r" : "chap"}
-                    style={{ "--i": i, "--art": c.art } as CSSProperties}
+                    style={{ "--i": i } as CSSProperties}
                   >
                     <div className="chap-card">
                       <div className="chap-art" style={{ background: c.art }}>
@@ -260,13 +262,13 @@ export async function HomePage({ variant }: { variant: number }) {
 
       {/* ---------------- discover by style ---------------- */}
       {data.sections.styles ? (
-        <section id="styles" aria-labelledby="styles-h" className="sec sec-alt">
+        <section id="styles" aria-labelledby="styles-h" className="sec sec-alt styles-sec">
           <div className="wrap">
             <div className="sec-h" data-reveal>
               <div>
                 <p className="type-eyebrow">{t("home.styles.eyebrow")}</p>
                 <h2 id="styles-h" className="type-h2">
-                  {t("home.styles.title")}
+                  {t("home.styles.titleBefore")} <em>{t("home.styles.titleEm")}</em>
                 </h2>
               </div>
             </div>
@@ -278,6 +280,8 @@ export async function HomePage({ variant }: { variant: number }) {
                   family: s.family,
                   art: s.art,
                   href: discover ? path(`/discover?style=${s.slug}`) : undefined,
+                  words: s.slug in STYLE_TONES ? t(`home.styles.traits.${s.slug}` as MessageKey) : undefined,
+                  tone: STYLE_TONES[s.slug],
                 }))}
                 copy={{
                   families: t("home.styles.families"),
@@ -286,6 +290,14 @@ export async function HomePage({ variant }: { variant: number }) {
                   explore: t("home.styles.explore"),
                   preview: t("home.styles.preview"),
                   previewCaption: t("home.styles.previewCaption"),
+                  photoShort: t("home.styles.photoShort"),
+                  beautyShort: t("home.styles.beautyShort"),
+                  layout: t("home.styles.layout"),
+                  layoutStrip: t("home.styles.layoutStrip"),
+                  layoutAll: t("home.styles.layoutAll"),
+                  light: t("home.styles.light"),
+                  contrast: t("home.styles.contrast"),
+                  warmth: t("home.styles.warmth"),
                 }}
               />
             </div>

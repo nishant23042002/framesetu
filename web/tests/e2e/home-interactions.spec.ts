@@ -81,6 +81,61 @@ test("the inspiration feed filters by craft, and its viewer steps through the wo
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe("hidden");
 });
 
+test("discover by style: choosing a panel opens it, and the family switch swaps the strip", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const sec = page.locator("#styles");
+  await sec.scrollIntoViewIfNeeded();
+  const panels = sec.locator(".fs-p");
+  await expect(panels).toHaveCount(8);
+  await expect(panels.first()).toHaveClass(/\bon\b/);
+  await panels.nth(2).locator(".fs-hit").click();
+  await expect(panels.nth(2)).toHaveClass(/\bon\b/);
+  await expect(panels.first()).not.toHaveClass(/\bon\b/);
+  await expect(sec.locator(".fs-p.on .fs-name")).toHaveText("Candid");
+  await sec.getByRole("button", { name: "Beauty and makeup" }).click();
+  await expect(panels).toHaveCount(6);
+  await expect(panels.first()).toHaveClass(/\bon\b/);
+  await expect(sec.locator(".fs-p.on .fs-name")).not.toHaveText("Candid");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("discover by style: the layout toggle shows every style at once, and the choice is remembered", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const sec = page.locator("#styles");
+  await sec.scrollIntoViewIfNeeded();
+  await expect(sec.locator(".fs-strip")).toBeVisible();
+  await expect(sec.locator(".fx-grid")).toHaveCount(0);
+  await sec.getByRole("button", { name: "All at once" }).click();
+  await expect(sec.locator(".fs-strip")).toHaveCount(0);
+  const tiles = sec.locator(".fx-t");
+  await expect(tiles).toHaveCount(8);
+  // Nothing to open: every name and its feel-words are on screen at once.
+  await expect(sec.locator(".fx-name")).toHaveText([
+    "Cinematic",
+    "Traditional",
+    "Candid",
+    "Editorial",
+    "Minimal",
+    "Luxury",
+    "Creative",
+    "Natural",
+  ]);
+  await expect(sec.locator(".fx-words").first()).toHaveText("Moody · Wide · Graded");
+  await expect(sec.locator(".fx-fill")).toHaveCount(24);
+  await sec.getByRole("button", { name: "Beauty and makeup" }).click();
+  await expect(tiles).toHaveCount(6);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  await page.reload();
+  await sec.scrollIntoViewIfNeeded();
+  await expect(sec.locator(".fx-grid")).toBeVisible();
+  await sec.getByRole("button", { name: "Film strip" }).click();
+  await expect(sec.locator(".fs-strip")).toBeVisible();
+});
+
 test("shortlist holds at most three creators in this browser", async ({ page }) => {
   await page.goto("/");
   const feed = page.locator("#feed");
