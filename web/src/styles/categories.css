@@ -92,9 +92,9 @@
   overflow: hidden;
   border-radius: 30px;
   background-color: var(--card);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent),
-    var(--shadow-panel);
+  /* One thin line all the way round, and a shadow that falls only below, so no edge looks heavier. */
+  border: 1px solid color-mix(in srgb, var(--ink) 11%, transparent);
+  box-shadow: 0 12px 24px -20px rgb(10 18 36 / 0.26);
 }
 /* The picture: a tall rectangle. */
 .chap-art {
@@ -125,24 +125,26 @@
 }
 .chap-chip {
   position: absolute;
-  left: 14px;
-  top: 14px;
+  left: var(--label-inset);
+  top: var(--label-inset);
   z-index: 2;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 14px 7px 10px;
+  gap: 6px;
+  padding: var(--label-pad);
+  padding-left: 7px;
   border-radius: 999px;
-  background: rgb(10 18 36 / 0.4);
-  border: 1px solid rgb(255 255 255 / 0.26);
+  background: var(--label-bg);
+  border: var(--label-line);
   color: #fff;
-  font-size: 11.5px;
-  letter-spacing: 0.14em;
+  font-size: var(--label-fs);
+  letter-spacing: var(--label-ls);
+  line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
 .chap-chip svg {
-  width: 16px;
-  height: 16px;
+  width: 13px;
+  height: 13px;
   color: var(--gh-1);
 }
 

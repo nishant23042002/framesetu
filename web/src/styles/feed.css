@@ -384,19 +384,9 @@
 }
 .tile .demo-tag {
   position: absolute;
-  left: 10px;
-  top: 10px;
+  left: var(--label-inset);
+  top: var(--label-inset);
   z-index: 6;
-  border-radius: 999px;
-  padding: 4px 9px;
-}
-@media (max-width: 560px) {
-  .tile .demo-tag {
-    left: 8px;
-    top: 8px;
-    padding: 3px 8px;
-    font-size: 9px;
-  }
 }
 /* Save: a glass dot that fills with gold once saved. */
 .tile .save {
@@ -672,8 +662,6 @@ dialog.peek[open]::backdrop {
   left: 18px;
   bottom: 18px;
   z-index: 3;
-  border-radius: 999px;
-  padding: 4px 10px;
 }
 .pk-count {
   position: absolute;

@@ -188,15 +188,17 @@
 }
 .fs-no {
   position: absolute;
-  left: 10px;
-  top: 12px;
+  left: var(--label-inset);
+  top: var(--label-inset);
   z-index: 2;
-  padding: 5px 10px;
+  padding: var(--label-pad);
   border-radius: 999px;
-  background: rgb(10 18 36 / 0.38);
-  border: 1px solid rgb(255 255 255 / 0.26);
-  font-size: 11px;
-  letter-spacing: 0.1em;
+  background: var(--label-bg);
+  border: var(--label-line);
+  color: #fff;
+  font-size: var(--label-fs);
+  letter-spacing: var(--label-ls);
+  line-height: 1.4;
   font-variant-numeric: tabular-nums;
   transition:
     background-color 300ms ease,
@@ -337,19 +339,6 @@
 
 /* Between 600 and 900px the opened panel is only about 250px wide: smaller padding, and the button may wrap. */
 @media (min-width: 600px) and (max-width: 899px) {
-  .fs-no {
-    left: 8px;
-    top: 10px;
-    padding: 4px 7px;
-    font-size: 10px;
-    letter-spacing: 0.04em;
-  }
-  .fs-p.on .fs-no {
-    left: 10px;
-    padding: 5px 10px;
-    font-size: 11px;
-    letter-spacing: 0.1em;
-  }
   .fs-info {
     padding: 18px;
   }
@@ -386,16 +375,15 @@
     height: min(480px, 128vw);
   }
   .fs-no {
-    left: 12px;
     top: 50%;
     transform: translateY(-50%);
   }
   .fs-p.on .fs-no {
-    top: 14px;
+    top: var(--label-inset);
     transform: none;
   }
   .fs-vn {
-    left: 66px;
+    left: 58px;
     top: 50%;
     bottom: auto;
     writing-mode: horizontal-tb;
@@ -587,16 +575,17 @@
 }
 .fx-no {
   position: absolute;
-  left: 10px;
-  top: 10px;
+  left: var(--label-inset);
+  top: var(--label-inset);
   z-index: 4;
-  padding: 4px 9px;
+  padding: var(--label-pad);
   border-radius: 999px;
-  background: rgb(10 18 36 / 0.4);
-  border: 1px solid rgb(255 255 255 / 0.26);
+  background: var(--label-bg);
+  border: var(--label-line);
   color: #fff;
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
+  font-size: var(--label-fs);
+  letter-spacing: var(--label-ls);
+  line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
 .fx-go {

@@ -73,3 +73,14 @@
   --shadow-lift: 0 16px 30px -22px rgb(10 18 36 / 0.46);
   --shadow-panel: 0 -4px 14px -12px rgb(10 18 36 / 0.18), 0 12px 24px -20px rgb(10 18 36 / 0.26);
 }
+
+/* One small label for every card on the site (number, role, "Demo data", counts): the same size, type,
+   dark glass and edge line everywhere, sitting the same distance from the corner. */
+:root {
+  --label-pad: 4px 9px;
+  --label-fs: 10px;
+  --label-ls: 0.12em;
+  --label-bg: rgb(10 18 36 / 0.6);
+  --label-line: 1px solid rgb(255 255 255 / 0.22);
+  --label-inset: 10px;
+}
