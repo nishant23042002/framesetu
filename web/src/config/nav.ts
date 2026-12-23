@@ -103,6 +103,53 @@ export const TAB_ITEMS: readonly (NavItem & { icon: "home" | "search" | "shortli
   { id: "t-join", labelKey: "tabs.join", href: "/join", feature: "creatorSignup", icon: "join" },
 ];
 
+export type DockIcon = "home" | "styles" | "search" | "shortlist" | "join";
+
+/**
+ * The phone's bottom dock. It is one step ahead of the site: a tab whose page is not built yet (its feature
+ * is off) is still drawn, and stays static. Tapping a static tab scrolls to `target`, the matching section
+ * of the page you are on, when that section is there, and does nothing when it is not. It never goes to a
+ * page that does not exist. When the feature is switched on, the same tab becomes a normal link to `href`.
+ * `target` is an element id on the home page.
+ */
+export const DOCK_ITEMS: readonly (NavItem & { icon: DockIcon; target: string })[] = [
+  { id: "d-home", labelKey: "tabs.home", href: "/", feature: "homeSections", icon: "home", target: "top" },
+  {
+    id: "d-styles",
+    labelKey: "nav.styles",
+    href: "/#styles",
+    feature: "homeSections",
+    section: "styles",
+    icon: "styles",
+    target: "styles",
+  },
+  {
+    id: "d-search",
+    labelKey: "tabs.search",
+    href: "/discover",
+    feature: "discover",
+    icon: "search",
+    target: "top",
+  },
+  {
+    id: "d-shortlist",
+    labelKey: "tabs.shortlist",
+    href: "/#creators",
+    feature: "shortlist",
+    section: "creators",
+    icon: "shortlist",
+    target: "creators",
+  },
+  {
+    id: "d-join",
+    labelKey: "tabs.join",
+    href: "/join",
+    feature: "creatorSignup",
+    icon: "join",
+    target: "join",
+  },
+];
+
 /**
  * The items to show. An item needs its feature switched on and, when it scrolls to a data-driven home
  * section, that section to exist. `sections` is omitted by tests and the style guide (everything exists).

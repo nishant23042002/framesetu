@@ -1,27 +1,23 @@
-import Link from "next/link";
 import type { Translate } from "@/i18n/translator";
 import { localizedPath, type Locale } from "@/i18n/config";
-import { TAB_ITEMS, visibleItems, type SectionPresence } from "@/config/nav";
+import { DOCK_ITEMS, type SectionPresence } from "@/config/nav";
 import type { Features } from "@/config/flags";
-import { cn } from "@/components/ui/cn";
-import { ShortlistBadge } from "./ShortlistBits";
-import { BookmarkIcon, HomeIcon, SearchIcon, UserPlusIcon } from "@/components/ui/icons";
-
-const ICONS = {
-  home: HomeIcon,
-  search: SearchIcon,
-  shortlist: BookmarkIcon,
-  join: UserPlusIcon,
-} as const;
+import { TabDock } from "./TabDock";
 
 /** Number of tabs that will show; the layout uses it to decide whether to reserve space. */
-export function tabCount(on: Features, sections?: SectionPresence): number {
-  return visibleItems(TAB_ITEMS, on, sections).length;
+export function tabCount(_on: Features, sections?: SectionPresence): number {
+  return dockItems(sections).length;
+}
+
+/** A tab whose data section is missing is left out; a tab whose page is not built yet stays (as static). */
+function dockItems(sections?: SectionPresence) {
+  return DOCK_ITEMS.filter((item) => !item.section || !sections || sections[item.section]);
 }
 
 /**
- * Phone-only bottom bar of task tabs (Home, Search, Shortlist, Join). It is drawn only when at
- * least two tabs exist, and it never includes "Our Story". Safe-area aware.
+ * Phone-only bottom dock of task tabs (Home, Search, Shortlist, Join). It is drawn only when at
+ * least two tabs exist, and it never includes "Our Story". Safe-area aware. The look and the
+ * sliding viewfinder are in TabDock and styles/dock.css.
  */
 export function TabBar({
   locale,
@@ -39,34 +35,22 @@ export function TabBar({
   inline?: boolean;
   labelSuffix?: string;
 }) {
-  const items = visibleItems(TAB_ITEMS, on, sections);
+  const items = dockItems(sections);
   if (items.length < 2) return null;
 
   return (
-    <nav
-      aria-label={`${t("a11y.tabNavigation")}${labelSuffix}`}
-      className={cn(
-        "grid border-t border-line bg-surface px-2 pt-1.5 pb-[max(12px,env(safe-area-inset-bottom))]",
-        !inline && "fixed inset-x-0 bottom-0 z-[55] sm:hidden",
-      )}
-      style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
-    >
-      {items.map((item) => {
-        const Icon = ICONS[item.icon];
-        return (
-          <Link
-            key={item.id}
-            href={localizedPath(locale, item.href)}
-            className="relative flex min-h-12 flex-col items-center justify-center gap-0.5 text-[11.5px] text-muted"
-          >
-            <Icon />
-            {t(item.labelKey)}
-            {item.icon === "shortlist" ? (
-              <ShortlistBadge template={t("shortlist.badge", { n: "{n}" })} />
-            ) : null}
-          </Link>
-        );
-      })}
-    </nav>
+    <TabDock
+      inline={inline}
+      label={`${t("a11y.tabNavigation")}${labelSuffix}`}
+      badgeTemplate={t("shortlist.badge", { n: "{n}" })}
+      items={items.map((item) => ({
+        id: item.id,
+        // A page that is not built yet is a static tab: it points at its section on the home page instead.
+        href: localizedPath(locale, on[item.feature] ? item.href : `/#${item.target}`),
+        label: t(item.labelKey),
+        icon: item.icon,
+        target: on[item.feature] ? undefined : item.target,
+      }))}
+    />
   );
 }

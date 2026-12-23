@@ -1,0 +1,299 @@
+/* The footer: a big closing line, quiet link grid, contact chips and an oversized ghost name. */
+.ft {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  margin-top: 0;
+  padding: 64px 0 0;
+  background:
+    radial-gradient(60% 50% at 85% 0%, color-mix(in srgb, var(--gh-2) 16%, transparent), transparent 70%),
+    radial-gradient(50% 40% at 0% 100%, color-mix(in srgb, var(--gh-3) 10%, transparent), transparent 70%),
+    var(--surface-2);
+}
+.ft::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gh-2), var(--gh-3), transparent);
+  opacity: 0.8;
+}
+.ft-reserve {
+  padding-bottom: 0;
+}
+@media (max-width: 639px) {
+  .ft-reserve .ft-ghost {
+    padding-bottom: 104px;
+  }
+}
+@media (min-width: 640px) {
+  .ft {
+    padding-top: 96px;
+  }
+}
+
+.ft-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+@media (min-width: 900px) {
+  .ft-hero {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 48px;
+  }
+}
+.ft-big {
+  margin: 0;
+  max-width: 14ch;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.5rem, 9vw, 5.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.ft-big em {
+  position: relative;
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  background: var(--golden-hour);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-right: 0.08em;
+}
+.ft-big em::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0.08em;
+  bottom: 0.02em;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--golden-hour);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1) 200ms;
+}
+.ft:hover .ft-big em::after,
+.ft:focus-within .ft-big em::after {
+  transform: scaleX(1);
+}
+.ft-hero-side {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Join pill with a nested arrow, the arrow kicks on hover. */
+.ft-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 8px 8px 22px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 15px;
+  font-weight: 600;
+  transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.ft-cta-ico {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--golden-hour);
+  color: #0a1226;
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.ft-cta:active {
+  transform: scale(0.97);
+}
+.ft-top {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    transform 260ms cubic-bezier(0.23, 1, 0.32, 1),
+    background-color 200ms ease,
+    color 200ms ease;
+}
+.ft-top svg {
+  transform: rotate(-45deg);
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.ft-top:active {
+  transform: scale(0.94);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ft-cta:hover .ft-cta-ico {
+    transform: translate(2px, -2px) scale(1.06);
+  }
+  .ft-top:hover {
+    background: var(--ink);
+    color: var(--surface);
+  }
+  .ft-top:hover svg {
+    transform: rotate(-45deg) translate(2px, -2px);
+  }
+}
+.ft-cta:focus-visible,
+.ft-top:focus-visible,
+.ft-link:focus-visible,
+.ft-contact a:focus-visible {
+  outline: 2px solid var(--gh-2);
+  outline-offset: 3px;
+}
+
+/* Grid */
+.ft-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 36px 16px;
+  margin-top: 56px;
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+.ft-brand {
+  grid-column: 1 / -1;
+}
+@media (min-width: 900px) {
+  .ft-grid {
+    grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
+    margin-top: 72px;
+  }
+  .ft-brand {
+    grid-column: auto;
+  }
+}
+.ft-grid-solo {
+  grid-template-columns: 1fr;
+}
+.ft-mark {
+  display: block;
+  width: 200px;
+  color: var(--ink);
+}
+.ft-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ft-contact li > * {
+  display: inline-block;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--muted);
+  transition:
+    color 200ms ease,
+    border-color 200ms ease,
+    transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.ft-contact a:hover {
+  color: var(--ink);
+  border-color: var(--gh-2);
+}
+.ft-col h3 {
+  margin: 0 0 14px;
+}
+.ft-col ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ft-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 0;
+  font-size: 15px;
+  color: var(--ink);
+}
+.ft-link span {
+  position: relative;
+  transition: transform 300ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.ft-link span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: var(--golden-hour);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 320ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+.ft-link svg {
+  opacity: 0;
+  transform: translate(-6px, 6px);
+  color: var(--gh-2);
+  transition:
+    opacity 220ms ease,
+    transform 320ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ft-link:hover span {
+    transform: translateX(4px);
+  }
+  .ft-link:hover span::after {
+    transform: scaleX(1);
+  }
+  .ft-link:hover svg {
+    opacity: 1;
+    transform: translate(2px, 0);
+  }
+}
+
+.ft-legal {
+  margin: 40px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* The ghost name: huge, outlined, fading into the bottom edge. */
+.ft-ghost {
+  margin: 8px 0 0;
+  padding: 0 0 18px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3.6rem, 17.5vw, 15rem);
+  line-height: 0.8;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  user-select: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 14%, transparent) 0%, transparent 72%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ft *,
+  .ft *::before,
+  .ft *::after {
+    transition: none !important;
+  }
+}
