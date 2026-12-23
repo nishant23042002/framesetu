@@ -32,11 +32,16 @@ describe("site config", () => {
     expect(site.legalEntity.startsWith("FRAMESETU")).toBe(true);
   });
 
+  it("uses the client's real contact details", () => {
+    expect(site.email).toBe("admin@velocityventuresgroup.in");
+    expect(site.phone).toBe("+91 77439 31331");
+    expect(site.phoneHref).toBe("tel:+917743931331");
+    expect(PLACEHOLDERS.find((p) => p.id === "site.email")?.placeholder).toBe(false);
+    expect(PLACEHOLDERS.find((p) => p.id === "site.phone")?.placeholder).toBe(false);
+  });
+
   it("uses the reserved example domain until the client supplies one", () => {
     const stillPlaceholder = PLACEHOLDERS.find((p) => p.id === "site.domain")?.placeholder;
-    if (stillPlaceholder) {
-      expect(site.domain).toBe("framesetu.example");
-      expect(site.email.endsWith("@framesetu.example")).toBe(true);
-    }
+    if (stillPlaceholder) expect(site.domain).toBe("framesetu.example");
   });
 });

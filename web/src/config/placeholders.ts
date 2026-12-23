@@ -25,17 +25,17 @@ export const PLACEHOLDERS: readonly PlaceholderItem[] = [
   },
   {
     id: "site.email",
-    what: "Contact email (now hello@framesetu.example)",
+    what: "Contact email (real: admin@velocityventuresgroup.in, supplied 2026-12-23)",
     usedIn: "src/config/site.ts, footer, Contact page, emails",
     supplier: "Client",
-    placeholder: true,
+    placeholder: false,
   },
   {
     id: "site.phone",
-    what: "Contact phone (now +91 00000 00000)",
+    what: "Contact phone (real: +91 77439 31331, supplied 2026-12-23)",
     usedIn: "src/config/site.ts, footer, Contact page",
     supplier: "Client",
-    placeholder: true,
+    placeholder: false,
   },
   {
     id: "site.whatsapp",

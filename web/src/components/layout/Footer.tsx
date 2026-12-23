@@ -70,7 +70,7 @@ export function Footer({
                 <a href={`mailto:${site.email}`}>{site.email}</a>
               </li>
               <li>
-                <span>{site.phone}</span>
+                <a href={site.phoneHref}>{site.phone}</a>
               </li>
               <li>
                 <span>{t("footer.socialToCome")}</span>

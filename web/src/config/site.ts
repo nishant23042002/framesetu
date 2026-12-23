@@ -12,12 +12,15 @@ export const site = {
   descriptor: ["Photography", "Films", "Beauty", "Creative"],
   /** Short description for search results and sharing. DRAFT copy (owner, 2026-12-20), flagged in PLACEHOLDERS.md. */
   description:
-    "Every Moment Deserves Its Frame. Discover photographers, film makers, makeup artists and salons in Raigad, Maharashtra, through their work.",
+    "Every Moment Deserves Its Frame. Discover and book photographers, film makers, makeup artists and salons in Raigad, Maharashtra, through their work.",
 
   // --- placeholders (see placeholders.ts) ---
   domain: "framesetu.example",
-  email: "hello@framesetu.example",
-  phone: "+91 00000 00000",
+  // Real contact details, supplied by the client on 2026-12-23.
+  email: "admin@velocityventuresgroup.in",
+  phone: "+91 77439 31331",
+  /** The same number as a link: tel:+917743931331. */
+  phoneHref: "tel:+917743931331",
   whatsapp: "+91 00000 00000",
   legalEntity: "FRAMESETU (placeholder)",
   socialHandle: "@framesetu",
