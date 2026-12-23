@@ -73,7 +73,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           t={t}
           on={features}
           sections={sections}
-          reserveTabBar={tabCount(features, sections) >= 2}
+          reserveTabBar={tabCount(sections) >= 2}
         />
         <TabBar locale={locale} t={t} on={features} sections={sections} />
         {features.shortlist ? (

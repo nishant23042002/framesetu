@@ -5,7 +5,7 @@ import type { Features } from "@/config/flags";
 import { TabDock } from "./TabDock";
 
 /** Number of tabs that will show; the layout uses it to decide whether to reserve space. */
-export function tabCount(_on: Features, sections?: SectionPresence): number {
+export function tabCount(sections?: SectionPresence): number {
   return dockItems(sections).length;
 }
 

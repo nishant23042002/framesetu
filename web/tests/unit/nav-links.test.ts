@@ -5,7 +5,7 @@ import { features, allFeaturesOn } from "@/config/flags";
 import {
   FOOTER_COLUMNS,
   NAV_ITEMS,
-  TAB_ITEMS,
+  DOCK_ITEMS,
   visibleColumns,
   visibleItems,
   type NavItem,
@@ -37,7 +37,7 @@ function pathOf(href: string): string {
   return cut === -1 ? href : href.slice(0, cut) || "/";
 }
 
-const allItems: NavItem[] = [...NAV_ITEMS, ...FOOTER_COLUMNS.flatMap((c) => c.items), ...TAB_ITEMS];
+const allItems: NavItem[] = [...NAV_ITEMS, ...FOOTER_COLUMNS.flatMap((c) => c.items), ...DOCK_ITEMS];
 
 describe("links never point at a page that does not exist", () => {
   const pages = builtPaths();
@@ -55,7 +55,7 @@ describe("links never point at a page that does not exist", () => {
     const shown = [
       ...visibleItems(NAV_ITEMS, features),
       ...visibleColumns(features).flatMap((c) => c.items),
-      ...visibleItems(TAB_ITEMS, features),
+      ...visibleItems(DOCK_ITEMS, features),
     ];
     for (const item of shown) {
       expect(pages.has(pathOf(item.href)), `${item.id} -> ${item.href} has no page`).toBe(true);
@@ -95,8 +95,7 @@ describe("navigation data", () => {
   });
 
   it("keeps Our Story out of the phone tab bar", () => {
-    expect(TAB_ITEMS.some((i) => i.id.includes("story"))).toBe(false);
-    expect(TAB_ITEMS).toHaveLength(4);
+    expect(DOCK_ITEMS.some((i) => i.id.includes("story"))).toBe(false);
   });
 
   it("drops a footer column when none of its links are visible", () => {

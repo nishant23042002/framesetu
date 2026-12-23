@@ -110,7 +110,7 @@ describe("the living logo", () => {
   });
 
   it("brings the letters back and ends the strip after the same number of milliseconds it was planned for", () => {
-    const at = (name: string, ms: number) => `${((ms / 16000) * 100).toFixed(4).replace(/\.?0+$/, "")}%`;
+    const at = (_name: string, ms: number) => `${((ms / 16000) * 100).toFixed(4).replace(/\.?0+$/, "")}%`;
     const letters = css.match(/@keyframes wm-crafts-letters \{([\s\S]*?)\n\}\n/)![1]!;
     expect(letters).toContain(at("letters", 300)); // black out at the first shutter
     expect(letters).toContain(at("letters", 5450)); // back at the second

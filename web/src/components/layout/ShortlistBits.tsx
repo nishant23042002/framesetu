@@ -24,17 +24,3 @@ export function ShortlistCounter({ href, label }: { href: string; label: string 
     </Link>
   );
 }
-
-/** Small number over the phone tab bar's shortlist icon; nothing is drawn while the list is empty. */
-export function ShortlistBadge({ template }: { template: string }) {
-  const n = useShortlist().length;
-  if (n === 0) return null;
-  return (
-    <>
-      <b className="tab-badge" aria-hidden="true">
-        {n}
-      </b>
-      <span className="sr-only">{template.replace("{n}", String(n))}</span>
-    </>
-  );
-}

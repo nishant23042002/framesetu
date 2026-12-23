@@ -88,21 +88,6 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   },
 ];
 
-/** Phone bottom tab bar: four task tabs. "Our Story" is deliberately not here. */
-export const TAB_ITEMS: readonly (NavItem & { icon: "home" | "search" | "shortlist" | "join" })[] = [
-  { id: "t-home", labelKey: "tabs.home", href: "/", feature: "homeSections", icon: "home" },
-  { id: "t-search", labelKey: "tabs.search", href: "/discover", feature: "discover", icon: "search" },
-  {
-    id: "t-shortlist",
-    labelKey: "tabs.shortlist",
-    href: "/#creators",
-    feature: "shortlist",
-    section: "creators",
-    icon: "shortlist",
-  },
-  { id: "t-join", labelKey: "tabs.join", href: "/join", feature: "creatorSignup", icon: "join" },
-];
-
 export type DockIcon = "home" | "styles" | "search" | "shortlist" | "join";
 
 /**
