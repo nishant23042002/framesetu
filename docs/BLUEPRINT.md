@@ -1,6 +1,8 @@
 # FRAMESETU build blueprint (Step 2) — part 1: the plan in plain English
 
-Status: **waiting for the owner's approval. No code has been written.**
+> **Updated 2026-12-24: the enquiry design in this document is replaced.** FRAMESETU is an enquiry-based marketplace: an enquiry goes to one creator, who contacts the customer directly; the admin tracks every enquiry to a confirmed, customer-verified booking. Wherever this document describes the older model (shortlist up to three and send one enquiry to all, creator accept/decline/quote, 72-hour expiry, "My enquiries" after OTP, contact details unlocking on accept, passes M4a, M4b and the enquiry parts of M5a), **`docs/ARCHITECTURE-ENQUIRY-TRACKING.md` is the design that applies.** The decisions behind it are in `docs/ENQUIRY-TRACKING-DECISIONS.md`. The rest of this document (stack, design, home, browse, creator sign-up, portfolio, launch) is unchanged.
+
+Status: **approved and being built (M1a to M2a done). The enquiry parts are re-planned as passes E1 to E8 and are not built yet.**
 Date: 2026-12-20. Written by the build agent from `prompts/07-master-prompt-v7-platform.md` (section 11, rules of engagement), `BRIEF.md`, the logo kit and the design preview.
 Part 2, [`BLUEPRINT-TECHNICAL.md`](BLUEPRINT-TECHNICAL.md), holds the data model, design tokens, wireframes for every flow, and the motion and performance plan. This part has everything you need to approve.
 
@@ -8,7 +10,7 @@ Part 2, [`BLUEPRINT-TECHNICAL.md`](BLUEPRINT-TECHNICAL.md), holds the data model
 
 ## 0. In one page
 
-**What we are building.** A creator discovery platform: visitors browse real work by style, shortlist up to three creators, compare them and send one enquiry. Creators sign up themselves; nothing is public until an admin approves it. Launch region: Raigad and nearby, Maharashtra.
+**What we are building.** A creator discovery platform: visitors browse real work by style, save up to three creators to compare, and send an enquiry to the creator they choose, who then contacts them directly. The platform records, assigns and tracks every enquiry, lets the customer verify real bookings, and gives the admin monthly business reports. Creators sign up themselves; nothing is public until an admin approves it. Launch region: Raigad and nearby, Maharashtra.
 
 **How.** One website built with Next.js and TypeScript, hosted on Vercel with servers in Mumbai. One Supabase project (Mumbai) holds the database, sign-in and photos. Everything in the approved homepage preview and the Our Story page (Layout A) is rebuilt properly from that design, in both Light Editorial and Dark Studio.
 
@@ -26,7 +28,7 @@ Part 2, [`BLUEPRINT-TECHNICAL.md`](BLUEPRINT-TECHNICAL.md), holds the data model
 |---|---|---|---|
 | 1 | **Stack** | **A.** Next.js 16 + TypeScript + Tailwind 4 on Vercel; Supabase (Mumbai) for database, sign-in, photo storage | **B.** Vercel + Neon database + Cloudflare R2 storage + our own sign-in code. More control, more parts to build and secure. |
 | 2 | **Web addresses** | English has no prefix (`/about`); Marathi and Hindi later as `/mr/about`, `/hi/about`. Cleaner links today, no change later. | Always prefix (`/en/about`). |
-| 3 | **Milestones** | Ten passes (M1a, M1b, M2a, M2b, M3a, M3b, M4a, M4b, M5a, M5b) | The five in the prompt |
+| 3 | **Milestones** | Ten passes (M1a, M1b, M2a, M2b, M3a, M3b, M4a, M4b, M5a, M5b). **Changed 2026-12-24:** M4a, M4b and the enquiry parts of M5a are replaced by passes E1 to E8 (section 9) | The five in the prompt |
 | 4 | **Hero: first card on each page load** (section 5) | Random on every load, as you asked. I will test a trick that keeps it fast (a small spike at the start of M2a). If it fails, fall back to option 2 | Same first card for everyone for one hour; every swipe after that is still random |
 | 5 | **Theme on first visit** | Always start in Light Editorial; remember the visitor's choice | Follow the phone's light/dark setting on the first visit |
 | 6 | **Our Story improvements** (section 4.3) | (a) Opening band height follows the screen height. (b) Keep the approved stacked founder cards on phones | (a) keep the fixed height. (b) compact founder cards on phones |
@@ -46,11 +48,11 @@ Part 2, [`BLUEPRINT-TECHNICAL.md`](BLUEPRINT-TECHNICAL.md), holds the data model
 | Web app | Next.js 16 (App Router), React 19, TypeScript strict | Pages are built on the server, so search engines and phones get full HTML. One codebase for public site, creator area and admin. |
 | Styling | Tailwind CSS 4 with CSS variables for the two themes | The tokens in part 2 become variables; switching theme changes variables, not components. |
 | Database | Postgres on Supabase, Mumbai region, with row-level security | Matches the prompt. Rules about who can see which row live in the database, not only in app code. |
-| Sign-in | Supabase Auth: phone OTP and email. SMS goes out through Supabase's "Send SMS hook" to a provider **you** choose later | Any Indian SMS provider can be plugged in without changing the app. Until then: a local dev inbox, and email codes as the fallback the prompt allows. |
+| Sign-in | Supabase Auth: phone OTP and email, for **creators and admins only** (customers have no account since 2026-12-24). SMS goes out through Supabase's "Send SMS hook" to a provider **you** choose later | Any Indian SMS provider can be plugged in without changing the app. Until then: a local dev inbox, and email codes as the fallback the prompt allows. |
 | Photos | Supabase Storage. Uploads go straight from the phone to a private folder; my code makes the sizes and strips location data; only approved photos reach the public folder | Unapproved photos can never be reached by guessing a link. No per-image fee from an image service. |
 | Videos | Links only (YouTube, Vimeo, Instagram), shown with a click-to-play cover, no tracking until played | Your decision today. Upload and video processing are a later, paid step. |
 | Search | Postgres full-text and fuzzy matching behind our own `SearchProvider` interface | Enough for hundreds of creators; replaceable later. |
-| Background jobs | A small `jobs` table plus Vercel Cron calling a protected route every few minutes | Reminders at 12 and 24 hours, 72-hour expiry, photo processing retries. No extra vendor. (As far as I know, cron every few minutes needs Vercel Pro and the free plan runs only daily; I did not check this today, so I will confirm it at setup.) |
+| Background jobs | A small `jobs` table plus Vercel Cron calling a protected route every few minutes | Creator reminders, customer follow-ups at 2, 7 and 15 days, verification reminders, admin alerts, the message outbox, retention, photo processing retries (updated 2026-12-24; see `ARCHITECTURE-ENQUIRY-TRACKING.md` section 7.7). No extra vendor. (As far as I know, cron every few minutes needs Vercel Pro and the free plan runs only daily; I did not check this today, so I will confirm it at setup.) |
 | Email | Resend (free: 3,000 emails a month, 100 a day) behind a `Mailer` interface; local dev uses a fake inbox | Needs the real domain to send properly (placeholder until the client gives it). |
 | Bot protection | Cloudflare Turnstile (free tier, to confirm at sign-up), plus a hidden honeypot field and rate limits kept in the database | Prompt section 7. Turnstile loads one script from Cloudflare; the cookie and privacy pages will say so. |
 | Fonts | Cormorant Garamond and Montserrat, self-hosted through `next/font` | Type B, as you chose. Devanagari fonts when Marathi and Hindi go live. |
@@ -144,14 +146,14 @@ English has no prefix (decision 2). Every page below can be reached from a link 
 | `/styles/[style]` | A style and its creators | yes, same rule | M2b |
 | `/locations/[area]` | A town or area | yes, same rule | M2b |
 | `/creators/[area]/[slug]` | Creator profile (the slug decides the page; a wrong area redirects to the right one) | yes, if approved and not demo | M2b |
-| `/compare?c=a,b,c` | Compare up to 3 creators; the address can be shared | no | M4a |
-| `/enquiry/new` | Enquiry form (opens as a sheet inside the page; the address also works on its own) | no | M4a |
-| `/enquiry/[reference]` | One enquiry's progress | no | M4b |
-| `/my-enquiries` | A customer's enquiries after phone OTP (added; not in the prompt's map) | no | M4b |
-| `/sign-in` | OTP sign-in for customers, creators and admins | no | M1b |
+| `/compare?c=a,b,c` | Compare up to 3 creators (a browsing aid; the address can be shared) | no | E2 |
+| `/enquiry/new` | Enquiry form for the chosen creator (opens as a sheet inside the page; the address also works on its own). No account; the mobile code check is a switch, off at launch | no | E2 |
+| `/enquiry/[publicId]` | The customer's private status page (opened through a secret link; plain-word progress only) | no | E2 |
+| `/confirm/[token]`, `/followup/[token]` | The customer answers a booking confirmation, a follow-up or the after-event check from a private link | no | E5 |
+| `/sign-in` | OTP sign-in for creators and admins (customers have no account) | no | M1b |
 | `/join` | "Join as a Creator" page and sign-up | yes | M3a |
-| `/creator/...` | Dashboard, onboarding, profile, services, packages, albums, availability, inbox, settings | no | M3a to M4b |
-| `/admin/...` | Approvals, verification, moderation, reports, enquiries, taxonomy, locations, users, analytics, settings, audit log | no | M3b to M5a |
+| `/creator/...` | Dashboard, onboarding, profile, services, packages, albums, availability, enquiries (queues, detail, status, notes, quotations, booking details), my numbers, settings | no | M3a to M3b, E3 |
+| `/admin/...` | Queue and alerts, all enquiries, assignment, disputes, approvals, verification, moderation, creator performance, reports and exports, taxonomy, locations, users, settings, audit log, deletion requests | no | M3b, E4, E6, M5a |
 | `/terms` `/privacy` `/cookies` `/trust` `/report` `/contact` `/faq` | Legal and trust pages (drafts, flagged for a lawyer) | yes (except `/report`) | M5b |
 | `/sitemap.xml` `/robots.txt` | Search engine files | — | M2b |
 
@@ -312,11 +314,11 @@ Only how things work, never how they look. Findings are from `BRIEF.md` section 
 Adopted:
 1. Filters live in the address bar, so a search can be shared.
 2. Profiles show work as albums (shoot name, place, occasion) with a "Report" control on every image.
-3. A "from" price and a clear "request a quote" action.
+3. A "from" price and a clear "Enquire" action.
 4. Services with duration, deliverables, travel fee and price (where the creator provides them).
 5. Weekly availability plus blocked dates.
 6. Each feed tile leads to exactly one creator.
-7. A verified badge only after a check; reviews only after a completed enquiry.
+7. A verified badge only after a check; reviews (later) only after a completed, customer-verified booking.
 8. Customer, creator and admin areas kept out of search engines.
 9. Honest empty states, never "0.0 (0)" or an empty gallery.
 
@@ -326,13 +328,13 @@ Also built, from your own exception: the grid of place tiles and the swipeable c
 
 ## 7. Things I found while reading (gaps and how I will handle them)
 
-1. **Customers have no email in the enquiry fields**, so nobody can tell them a quote arrived (no SMS except OTP). I will add an *optional* email field, "to get quote alerts", and the tracking link is also shown on the confirmation screen. Without an email, customers see offers in "My enquiries".
-2. **WhatsApp "tap-to-open"**: a `wa.me` link only opens a chat that a person taps. So at launch it appears as a "Message on WhatsApp" button *after* the creator accepts, for people who agreed to WhatsApp contact. The platform cannot send WhatsApp messages itself until the Phase 2 Business API.
+1. ~~Customers have no email in the enquiry fields~~ **Superseded 2026-12-24.** Customers have no account; email is optional, and confirmations and follow-ups use the website page, email and admin-assisted WhatsApp at launch (`docs/ARCHITECTURE-ENQUIRY-TRACKING.md` section 7).
+2. ~~WhatsApp "tap-to-open"~~ **Superseded 2026-12-24.** WhatsApp Business API and SMS paperwork starts now (`docs/MESSAGING-PAPERWORK-CHECKLIST.md`); until then an admin sends the prepared WhatsApp message from their own phone ("manual WhatsApp").
 3. **The preview's form fields use the faint hairline border** (1.4:1 against the page). Fine for decoration, but a form field's edge needs 3:1. The build uses a stronger field border (4.1:1 on light, 5.6:1 on dark). All text colours checked: the lowest is 5.0:1.
-4. **Fallback sign-in by email**: the customer's mobile number is then unverified. Creators will see "number not verified".
+4. **Fallback sign-in by email** (creators and admins): the number is then unverified. Customers no longer sign in, so this only concerns creators.
 5. **The budget filter** can only match creators who published a starting price; the filter will say so. Budget bands are editable and start as flagged drafts for the client to confirm.
 6. **Taxonomy**: 25 services after clean-up (8 photography, 6 films, 7 beauty and makeup, 4 salon and beauty). Hairstyling and Hair Styling become one service. Professional Makeup Artists and Beauty Parlours are creator types, not services. Home Beauty Services is a delivery mode. HD and Airbrush stay as services and as styles. The client confirms this list.
-7. **One person can be both** a customer and a creator (one account per mobile number). A creator cannot send an enquiry to their own profile.
+7. **One person can be both** a customer and a creator (a creator can still enquire as a customer, since customers have no account). A creator cannot send an enquiry to their own profile; the intake checks the phone number against creators' own numbers.
 8. **Names in the code**: the preview names its variables `--gold` and `--goldtext`. The build calls them `--accent` and `--accent-text`.
 9. **The logo descriptor** with "Beauty" is used on the full lockup, as the prompt says. The version without Beauty stays in the kit if you change your mind.
 
@@ -358,7 +360,7 @@ Also built, from your own exception: the grid of place tiles and the swipeable c
 
 ---
 
-## 9. Milestone plan: ten passes
+## 9. Milestone plan: M1a to M3b, then E1 to E8, then launch
 
 Sizes are relative (S, M, L). I give no calendar dates because there is no fixed date.
 
@@ -370,12 +372,20 @@ Sizes are relative (S, M, L). I give no calendar dates because there is no fixed
 | **M2b** | Search and browse | L | Smart search and typeahead; filters and sorting in the address; category, service, style and place pages; the visual feed; public creator profiles with SEO; sitemap and robots; the photo pipeline; **first staging link for the client** | Search "bridal makeup Alibag"; open a profile from a photo; share a filtered link |
 | **M3a** | Creator sign-up | L | `/join`; OTP sign-up and email check; onboarding wizard; profile, services, packages, service areas and availability editors; rights declaration; submit for approval | Sign up as a creator on your phone and finish the wizard |
 | **M3b** | Portfolio and moderation | L | Albums; photo upload and processing; before/after pairs; video links; the moderation queue; approvals refresh the public pages | Upload from your phone; approve it as admin; see it appear publicly |
-| **M4a** | Shortlist, compare, send | L | Shortlist and compare; enquiry forms defined as data; OTP before sending; consent text and records; one or up to three creators; daily cap and duplicate check; emails to creators | Shortlist three, compare, send one enquiry |
-| **M4b** | Inbox and tracking | L | Creator inbox (accept, decline, quote, status); contact details unlock on accept; 12 and 24 hour reminders, 72 hour expiry, "closed" notices; "My enquiries" with offers side by side; WhatsApp buttons | Send, accept, quote and compare as the three roles |
-| **M5a** | Admin and trust | L | Full admin panel on phone and laptop: approvals, verification workflow, taxonomy and places, reports, enquiries, users, simple analytics, settings, audit log view | Approve and verify a demo creator from your phone |
+| ~~M4a~~ | ~~Shortlist, compare, send~~ | | **Replaced 2026-12-24** by E1 (database), E2 (customer intake) and E5 (messaging). The browser shortlist and the compare page stay as browsing aids (E2) | |
+| ~~M4b~~ | ~~Inbox and tracking~~ | | **Replaced** by E3 (creator workspace) and E5 (verification and follow-ups) | |
+| **M5a** | Admin and trust | L | Approvals, verification workflow, moderation, taxonomy and places, users, settings, audit log view. **The enquiry operations screens (queue, assignment, alerts, performance, reports) moved to E4 and E6**; both share one admin shell | Approve and verify a demo creator from your phone |
+| **E1** | Enquiry core (database only) | L | Tables, guarded functions, status rules, append-only history, access views, settings, reason codes, extended permission and rule tests. No screens | Run the database tests; read the new schema |
+| **E2** | Customer intake | M | Enquire entry; adaptive form; server-side intake with spam protection, rate limits, duplicate rule, consent; the code switch (built, off); confirmation and private status page; compare page | Send an enquiry as a visitor on your phone |
+| **E3** | Creator workspace | L | Queues, detail, contact reveal with logging, status panel with required details, notes, quotations, booking details, reminders by email, my numbers | Work an enquiry through every status as a demo creator |
+| **E4** | Admin operations | L | Queue with claim, all enquiries, timeline, assign and reassign, held enquiries, alerts and alert emails, creator performance | Assign, reassign and resolve alerts as admin |
+| **E5** | Messaging and verification | L | Outbox, scheduler, email, manual WhatsApp, templates, booking confirmation, disputes, manual verification, follow-ups at 2, 7 and 15 days, after-event check, opt-in | Confirm, deny and ignore a confirmation; see the follow-ups |
+| **E6** | Reports, export and retention | M | Report views and dashboard with filters, CSV and Excel exports, anonymisation job, deletion requests | Read a monthly report; export it |
+| **E7** | Hardening and launch gate | M | Security review and attack tests, load check, backups and a restore test, notices with the lawyer, accessibility and speed. Merges with M5b | Run the checklist |
+| **E8** | WhatsApp and SMS adapters | S to M each | One adapter per channel when its paperwork is approved; the code check can then be switched on if wanted | A real message arrives |
 | **M5b** | Launch | M | Legal and trust pages (flagged drafts for the lawyer), FAQ, contact, cookie notice; SEO, accessibility and speed pass; backups; demo purge; production checklist and go-live gate | Run the checklist; real-phone speed test |
 
-**Links that lead to a later pass are switched on by flags.** The "Join as a Creator" band, header button and footer link are built in M2a but stay hidden until M3a builds `/join`. The profile's "Get a quote" and the tray's "Compare" and "Get quotes" buttons stay hidden until M4a. So the client's first staging link (after M2b) shows profiles and browsing, but not those buttons. A test fails the build if any visible link points to a missing page.
+**Links that lead to a later pass are switched on by flags.** The "Join as a Creator" band, header button and footer link are built in M2a but stay hidden until M3a builds `/join`. The profile's "Enquire" button and the tray's "Compare" and "Enquire" buttons stay hidden until E2 (the feature switch is `enquiries`). So the client's first staging link (after M2b) shows profiles and browsing, but not those buttons. A test fails the build if any visible link points to a missing page.
 
 Each pass ends with: what changed, the exact commands and steps to try it, a phone and desktop checklist, screenshots at the main sizes, and known issues. M1a and M1b need no accounts. The first account is needed at the end of M2b.
 

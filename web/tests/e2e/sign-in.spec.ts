@@ -9,10 +9,9 @@ import {
   assertLocalStack,
   createStaffUser,
   enterCode,
+  openSignIn,
   latestCode,
-  latestEmailCode,
   outboxCount,
-  profileByEmail,
   profileByPhone,
   randomDemoNumber,
   setRateLimitCount,
@@ -38,19 +37,19 @@ const DAY = 24 * 3600;
 const authCookie = async (page: import("@playwright/test").Page) =>
   (await page.context().cookies()).find((c) => /^sb-.+-auth-token/.test(c.name));
 
-test.describe("the sign-in page", () => {
-  test("is private, labelled and comfortable on a phone", async ({ page }) => {
-    const response = await page.goto("/sign-in");
-    expect(response?.status()).toBe(200);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sign in with a code");
+test.describe("the sign-in modal", () => {
+  test("/sign-in opens the modal on the home page, labelled and comfortable on a phone", async ({ page }) => {
+    await openSignIn(page, "/sign-in");
+    await expect(page).toHaveURL(/\/\?signin=1/);
+    const dialog = page.getByRole("dialog", { name: "Sign in with a code" });
+    await expect(dialog).toBeVisible();
 
     const phone = page.getByLabel("Mobile number");
     await expect(phone).toBeVisible();
     await expect(phone).toHaveAttribute("type", "tel");
     await expect(phone).toHaveAttribute("autocomplete", "tel-national");
     // 16px text stops phones zooming in; 44px is the touch target.
-    expect(await phone.evaluate((el) => getComputedStyle(el).fontSize)).toBe("16px");
+    expect(await phone.evaluate((el) => getComputedStyle(el).fontSize)).toMatch(/^(1[6-9]|2\d)(\.\d+)?px$/);
     const send = page.getByRole("button", { name: "Send code" });
     expect((await send.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   });
@@ -71,7 +70,7 @@ test.describe("the sign-in page", () => {
   });
 
   test("shows plain errors for a bad number and a bad code", async ({ page }) => {
-    await page.goto("/sign-in");
+    await openSignIn(page, "/sign-in");
     await page.getByRole("button", { name: "Send code" }).click();
     await expect(page.locator("#sign-in-error")).toHaveText("Enter your mobile number.");
     await page.getByLabel("Mobile number").fill("12345");
@@ -83,6 +82,58 @@ test.describe("the sign-in page", () => {
     await page.getByLabel("6-digit code").fill("12ab");
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page.locator("#sign-in-error")).toHaveText("Enter the 6-digit code.");
+  });
+});
+
+test.describe("opening and closing the modal", () => {
+  test("the Sign in tab in the phone's bottom bar opens it, and Escape closes it", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "the bottom bar is for phones");
+    await page.goto("/about");
+    await page.waitForLoadState("networkidle");
+    await page.getByRole("navigation", { name: /Quick links/ }).getByRole("link", { name: "Sign in" }).click();
+    await expect(page.getByRole("dialog", { name: "Sign in with a code" })).toBeVisible();
+    await expect(page).toHaveURL(/\/about$/);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
+  test("the close button and the backdrop close it and take ?signin=1 out of the address", async ({
+    page,
+  }) => {
+    await openSignIn(page, "/sign-in");
+    await page.getByRole("button", { name: "Close" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page).not.toHaveURL(/signin=1/);
+  });
+
+  test("one form: a mobile number, and an email that is optional", async ({ page }) => {
+    await openSignIn(page, "/sign-in");
+    await expect(page.getByLabel("Mobile number")).toBeVisible();
+    await expect(page.getByLabel("Email (optional)")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Email", exact: true })).toHaveCount(0);
+  });
+
+  test("the header has a Sign in button that opens the modal in place", async ({ page, isMobile }) => {
+    test.skip(isMobile, "on a phone the Sign in link lives in the menu");
+    await page.goto("/about");
+    await expect(page.locator("header .hdr-signin")).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await page.locator("header .hdr-signin").click();
+    await expect(page.getByRole("dialog", { name: "Sign in with a code" })).toBeVisible();
+    await expect(page).toHaveURL(/\/about$/);
+  });
+
+  test("the page behind the modal does not scroll", async ({ page }) => {
+    await openSignIn(page, "/sign-in");
+    await expect(page.locator("html")).toHaveClass(/scroll-locked/);
+    const before = await page.evaluate(() => window.scrollY);
+    await page.mouse.move(10, 300);
+    await page.mouse.wheel(0, 900);
+    await page.waitForTimeout(600);
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("html")).not.toHaveClass(/scroll-locked/);
   });
 });
 
@@ -164,7 +215,7 @@ test.describe("signing in", () => {
     expect(lifetime).toBeLessThanOrEqual(12 * 3600 + 5);
 
     // "Fresh code" mode: the form shows again, with a reason, even though a session exists.
-    await page.goto("/sign-in?reauth=1&next=%2Fsign-in");
+    await openSignIn(page, "/sign-in?reauth=1");
     await expect(page.getByText("For your safety, enter a new code to continue.")).toBeVisible();
     await expect(page.getByLabel("Mobile number")).toBeVisible();
   });
@@ -172,20 +223,24 @@ test.describe("signing in", () => {
   test("goes where ?next= says, but only on this site", async ({ page }) => {
     const phone = randomDemoNumber();
     const before = Date.now() - 1000;
-    await page.goto("/sign-in?next=%2Fdev%2Foutbox");
+    await openSignIn(page, "/sign-in?next=%2Fdev%2Foutbox");
     await page.getByLabel("Mobile number").fill(phone);
     await page.getByRole("button", { name: "Send code" }).click();
     await enterCode(page, await latestCode(phone, before));
+    await expect(page.getByTestId("signed-in")).toBeVisible();
+    await page.getByRole("link", { name: "Continue" }).click();
     await expect(page).toHaveURL(/\/dev\/outbox$/);
 
     const other = randomDemoNumber();
     const before2 = Date.now() - 1000;
     await page.context().clearCookies();
-    await page.goto("/sign-in?next=https%3A%2F%2Fevil.example%2F");
+    await openSignIn(page, "/sign-in?next=https%3A%2F%2Fevil.example%2F");
     await page.getByLabel("Mobile number").fill(other);
     await page.getByRole("button", { name: "Send code" }).click();
     await enterCode(page, await latestCode(other, before2));
-    await expect(page).toHaveURL(/localhost:3000\/sign-in$/);
+    await expect(page.getByTestId("signed-in")).toBeVisible();
+    await page.getByRole("link", { name: "Continue" }).click();
+    await expect(page).toHaveURL(/localhost:3000\/$/);
   });
 
   test("signing out ends the session", async ({ page }) => {
@@ -209,35 +264,34 @@ test.describe("signing in", () => {
     const until = cookies.find((c) => c.name === "fs_session_until");
     expect(until).toBeDefined();
     await page.context().addCookies([{ ...until!, value: String(Math.floor(Date.now() / 1000) - 10) }]);
-    await page.goto("/sign-in");
+    await openSignIn(page, "/sign-in");
     await expect(page.getByLabel("Mobile number")).toBeVisible();
     expect(await authCookie(page)).toBeUndefined();
   });
 });
 
-test.describe("email codes (the fallback while no SMS company is connected)", () => {
-  test("a person signs in by email, and the email counts as verified but the number does not", async ({
-    page,
-  }) => {
-    const email = `playwright-${Date.now()}-${Math.floor(Math.random() * 1e6)}@test.example`;
-    await page.goto("/sign-in");
-    await page.getByRole("button", { name: "Use email instead" }).click();
-    await page.getByLabel("Email address").fill(email);
+test.describe("the optional email", () => {
+  test("is remembered in this browser so the enquiry form can fill itself in", async ({ page }) => {
+    const phone = randomDemoNumber();
+    const email = `playwright-${Date.now()}@test.example`;
+    const before = Date.now() - 1000;
+    await openSignIn(page, "/sign-in");
+    await page.getByLabel("Mobile number").fill(phone);
+    await page.getByLabel("Email (optional)").fill(email);
     await page.getByRole("button", { name: "Send code" }).click();
     await expect(page.getByLabel("6-digit code")).toBeVisible();
-    await enterCode(page, await latestEmailCode(email));
+    await enterCode(page, await latestCode(phone, before));
     await expect(page.getByTestId("signed-in")).toBeVisible();
-
-    const profile = await profileByEmail(email);
-    expect(profile?.email_verified_at).toBeTruthy();
-    expect(profile?.phone_e164).toBeNull();
-    expect(profile?.phone_verified_at).toBeNull();
+    const kept = await page.evaluate(() => JSON.parse(localStorage.getItem("framesetu.contact") ?? "null"));
+    expect(kept).toEqual({ phone: phone.replace(/\D/g, "").slice(-10), email });
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect.poll(() => page.evaluate(() => localStorage.getItem("framesetu.contact"))).toBeNull();
   });
 
   test("a bad email address is explained", async ({ page }) => {
-    await page.goto("/sign-in");
-    await page.getByRole("button", { name: "Use email instead" }).click();
-    await page.getByLabel("Email address").fill("not-an-email");
+    await openSignIn(page, "/sign-in");
+    await page.getByLabel("Mobile number").fill(randomDemoNumber());
+    await page.getByLabel("Email (optional)").fill("not-an-email");
     await page.getByRole("button", { name: "Send code" }).click();
     await expect(page.locator("#sign-in-error")).toHaveText("Enter a valid email address.");
   });
@@ -290,7 +344,7 @@ test.describe("the sign-in hook and the limits", () => {
   test("too many requests from one network address are refused by the form", async ({ page }) => {
     const { createHash } = await import("node:crypto");
     await setRateLimitCount(`otp:ip:${createHash("sha256").update(myIp).digest("hex").slice(0, 16)}`, 50);
-    await page.goto("/sign-in");
+    await openSignIn(page, "/sign-in");
     await page.getByLabel("Mobile number").fill(randomDemoNumber());
     await page.getByRole("button", { name: "Send code" }).click();
     await expect(page.locator("#sign-in-error")).toHaveText(

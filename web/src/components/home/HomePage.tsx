@@ -18,12 +18,13 @@ import { getTranslator } from "@/i18n/messages";
 import { getHomeData } from "@/lib/catalog";
 import { CreatorCards } from "./CreatorCards";
 import { Deck, type DeckCardData } from "./Deck";
-import { BookingPreview } from "./BookingPreview";
+import { EnquiryPreview } from "./EnquiryPreview";
 import { Feed } from "./Feed";
 import { HeroSearch } from "./HeroSearch";
 import { HowItWorks } from "./HowItWorks";
 import { PlacesGrid } from "./PlacesGrid";
 import { StylesRow } from "./StylesRow";
+import { TrustLadder } from "./TrustLadder";
 import { STYLE_TONES } from "@/config/style-tones";
 import type { MessageKey } from "@/i18n/translator";
 import { CategoryAction } from "./CategoryAction";
@@ -382,48 +383,49 @@ export async function HomePage({ variant }: { variant: number }) {
                 compare: (["compare1", "compare2", "compare3", "compare4", "compare5"] as const).map((k) =>
                   t(`home.how.${k}`),
                 ),
-                confirm: t("home.how.confirm"),
-                confirmed: t("home.how.confirmed"),
+                send: t("home.how.send"),
+                replied: t("home.how.replied"),
                 pause: t("home.how.pause"),
                 play: t("home.how.play"),
                 stepsLabel: t("home.how.steps"),
               }}
             />
           </div>
-          <div className="hw-book" data-reveal>
-            <BookingPreview
+          <div className="hw-enq" data-reveal>
+            <EnquiryPreview
               towns={data.places.filter((p) => p.group === "raigad").map((p) => p.name)}
               copy={{
-                eyebrow: t("home.booking.eyebrow"),
-                title: t("home.booking.title"),
-                lead: t("home.booking.lead"),
-                tabsLabel: t("home.booking.tabs"),
+                eyebrow: t("home.enquiry.eyebrow"),
+                title: t("home.enquiry.title"),
+                lead: t("home.enquiry.lead"),
+                tabsLabel: t("home.enquiry.tabs"),
                 types: {
-                  wedding: t("home.booking.types.wedding"),
-                  bridal: t("home.booking.types.bridal"),
-                  salon: t("home.booking.types.salon"),
+                  photography: t("home.enquiry.types.photography"),
+                  films: t("home.enquiry.types.films"),
+                  makeup: t("home.enquiry.types.makeup"),
+                  salon: t("home.enquiry.types.salon"),
                 },
-                note: t("home.booking.previewNote"),
-                consent: t("home.booking.consent"),
-                button: t("home.booking.button"),
-                stepOf: t("home.booking.stepOf"),
-                review: t("home.booking.review"),
-                reviewLead: t("home.booking.reviewLead"),
-                back: t("home.booking.back"),
-                next: t("home.booking.next"),
-                reviewBtn: t("home.booking.reviewBtn"),
-                needMore: t("home.booking.needMore"),
-                optional: t("home.booking.optional"),
-                summary: t("home.booking.summary"),
-                summaryEmpty: t("home.booking.summaryEmpty"),
-                recipients: t("home.booking.recipients"),
-                chooseCreator: t("home.booking.chooseCreator"),
-                noCreator: t("home.booking.noCreator"),
-                creatorNote: t("home.booking.creatorNote"),
-                otherTown: t("home.booking.otherTown"),
-                otherTownPlaceholder: t("home.booking.otherTownPlaceholder"),
-                edit: t("home.booking.edit"),
-                startOver: t("home.booking.startOver"),
+                note: t("home.enquiry.previewNote"),
+                consent: t("home.enquiry.consent"),
+                button: t("home.enquiry.button"),
+                stepOf: t("home.enquiry.stepOf"),
+                review: t("home.enquiry.review"),
+                reviewLead: t("home.enquiry.reviewLead"),
+                back: t("home.enquiry.back"),
+                next: t("home.enquiry.next"),
+                reviewBtn: t("home.enquiry.reviewBtn"),
+                needMore: t("home.enquiry.needMore"),
+                optional: t("home.enquiry.optional"),
+                summary: t("home.enquiry.summary"),
+                summaryEmpty: t("home.enquiry.summaryEmpty"),
+                recipients: t("home.enquiry.recipients"),
+                chooseCreator: t("home.enquiry.chooseCreator"),
+                noCreator: t("home.enquiry.noCreator"),
+                creatorNote: t("home.enquiry.creatorNote"),
+                otherTown: t("home.enquiry.otherTown"),
+                otherTownPlaceholder: t("home.enquiry.otherTownPlaceholder"),
+                edit: t("home.enquiry.edit"),
+                startOver: t("home.enquiry.startOver"),
               }}
             />
           </div>
@@ -442,21 +444,31 @@ export async function HomePage({ variant }: { variant: number }) {
             </div>
             <p className="sub">{t("home.trust.sub")}</p>
           </div>
-          <ul className="tgrid" data-reveal="stagger" tabIndex={0} aria-labelledby="trust-h">
-            {(
-              [
-                ["l1", "t1", "d1"],
-                ["l2", "t2", "d2"],
-                ["l3", "t3", "d3"],
-              ] as const
-            ).map(([l, h, d]) => (
-              <li key={h} className="tcard">
-                <p className="lv">{t(`home.trust.${l}`)}</p>
-                <h3>{t(`home.trust.${h}`)}</h3>
-                <p className="d">{t(`home.trust.${d}`)}</p>
-              </li>
-            ))}
-          </ul>
+          <div data-reveal>
+            <TrustLadder
+              switchLabel={t("home.trust.switch")}
+              laterLabel={t("home.trust.l3")}
+              plusLabel={t("home.trust.plus")}
+              art={data.styles[3]?.art ?? data.styles[0]?.art ?? "#1b2748"}
+              levels={[
+                {
+                  tag: t("home.trust.l1"),
+                  title: t("home.trust.t1"),
+                  items: (["i1a", "i1b", "i1c", "i1d", "i1e"] as const).map((k) => t(`home.trust.${k}`)),
+                },
+                {
+                  tag: t("home.trust.l2"),
+                  title: t("home.trust.t2"),
+                  items: (["i2a", "i2b", "i2c", "i2d", "i2e"] as const).map((k) => t(`home.trust.${k}`)),
+                },
+                {
+                  tag: t("home.trust.l3"),
+                  title: t("home.trust.t3"),
+                  items: (["i3a", "i3b", "i3c"] as const).map((k) => t(`home.trust.${k}`)),
+                },
+              ]}
+            />
+          </div>
           <ul className="pledge" data-reveal>
             {(["p1", "p2"] as const).map((k) => (
               <li key={k}>
@@ -496,34 +508,6 @@ export async function HomePage({ variant }: { variant: number }) {
             </ul>
           </div>
         </section>
-      ) : null}
-
-      {/* ---------------- developer panel: development and staging only ---------------- */}
-      {isDevLike ? (
-        <aside aria-label={t("dev.statusLabel")} className="wrap pb-10">
-          <div className="max-w-xl rounded-card border border-line bg-card p-5 text-sm text-muted">
-            <p className="mb-2 type-label text-accent">{t("dev.statusLabel")}</p>
-            <p>{t("dev.statusText")}</p>
-            <ul className="mt-3 flex list-none flex-col gap-1 p-0">
-              {(
-                [
-                  ["/dev/styleguide", t("dev.styleGuideLink")],
-                  ["/sign-in", t("dev.signInLink")],
-                  ["/dev/outbox", t("dev.outboxLink")],
-                ] as const
-              ).map(([p, label]) => (
-                <li key={p}>
-                  <Link
-                    href={path(p)}
-                    className="inline-flex min-h-[44px] items-center text-ink underline underline-offset-4 hover:text-accent"
-                  >
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </aside>
       ) : null}
     </ExploreProvider>
   );

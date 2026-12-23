@@ -5,12 +5,19 @@ const DARK_BG = "rgb(10, 18, 38)";
 
 const bodyBackground = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
 
-// The page header's own theme button is the first one on the page.
+// The theme button lives in the floating tools, folded away at the right edge until its tab is clicked.
+async function openTools(page: Page) {
+  await page.waitForLoadState("networkidle");
+  const tab = page.getByRole("button", { name: "Quick tools" });
+  if ((await tab.getAttribute("aria-expanded")) !== "true") await tab.click();
+  await expect(toggle(page)).toBeVisible();
+}
 const toggle = (page: Page) => page.getByRole("button", { name: /Switch to (dark|light) theme/ }).first();
 
 test.describe("themes", () => {
   test("starts in Light Editorial and switches to Dark Studio and back", async ({ page }) => {
     await page.goto("/");
+    await openTools(page);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     expect(await bodyBackground(page)).toBe(LIGHT_BG);
     await expect(toggle(page)).toHaveAccessibleName("Switch to dark theme");
@@ -28,6 +35,7 @@ test.describe("themes", () => {
 
   test("remembers the choice and applies it before the first paint (no flash)", async ({ page }) => {
     await page.goto("/");
+    await openTools(page);
     await toggle(page).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
@@ -68,6 +76,7 @@ test.describe("themes", () => {
 
   test("a saved choice also applies on another page", async ({ page }) => {
     await page.goto("/");
+    await openTools(page);
     await toggle(page).click();
     await page.goto("/dev/styleguide");
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");

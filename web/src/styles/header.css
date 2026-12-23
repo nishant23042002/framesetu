@@ -1814,3 +1814,77 @@
     }
   }
 }
+
+@media (min-width: 1100px) and (max-width: 1179px) {
+  .hdr-right {
+    gap: 2px;
+  }
+}
+
+/* Sign in: a quiet pill next to the other controls. From 720px it sits in the bar as an icon; from 1280px it
+   shows the word too. Below 720px the menu holds it (the bar has no room). */
+.hdr-signin {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: none;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 11px;
+  border-radius: 999px;
+  color: var(--ink);
+  font: 500 14.5px/1 var(--font-sans);
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: inset 0 0 0 1px var(--hdr-edge, color-mix(in srgb, var(--ink) 16%, transparent));
+  transition:
+    background-color 220ms var(--ease-out),
+    transform 200ms var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+.hdr-signin .lbl {
+  display: none;
+}
+@media (min-width: 720px) {
+  .hdr-signin {
+    display: inline-flex;
+  }
+}
+@media (min-width: 1280px) {
+  .hdr-signin {
+    padding: 0 18px 0 14px;
+  }
+  .hdr-signin .lbl {
+    display: inline;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .hdr-signin:hover {
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
+  }
+}
+.hdr-signin:active {
+  transform: scale(0.97);
+}
+.hdr-signin:focus-visible {
+  outline: 3px solid var(--gh-2);
+  outline-offset: 2px;
+}
+.hdr-sheet-signin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  margin-top: 10px;
+  border-radius: 999px;
+  color: var(--ink);
+  font: 500 16px/1 var(--font-sans);
+  text-decoration: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.hdr-sheet-signin:focus-visible {
+  outline: 3px solid var(--gh-2);
+  outline-offset: 2px;
+}

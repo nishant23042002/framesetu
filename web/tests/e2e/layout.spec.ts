@@ -56,7 +56,9 @@ test.describe("shell layout", () => {
     const hrefs = await links.evaluateAll((els) =>
       els.map((e) => (e as HTMLAnchorElement).getAttribute("href")),
     );
-    expect(hrefs.every((h) => h?.startsWith("/#") || h === "/" || h === "/about")).toBe(true);
+    expect(hrefs.every((h) => h?.startsWith("/#") || h === "/" || h === "/about" || h === "/sign-in")).toBe(
+      true,
+    );
     expect(hrefs).toContain("/about");
     expect(await page.locator("body > nav").count()).toBe(1);
   });

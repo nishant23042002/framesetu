@@ -291,7 +291,7 @@ export function StylesRow({
                         type="button"
                         className="fs-cta"
                         tabIndex={on ? 0 : -1}
-                        aria-label={copy.preview.replace("{name}", s.name)}
+                        aria-label={`${copy.previewCaption}: ${s.name}`}
                         onClick={() => previewInDeck(s.slug)}
                       >
                         {copy.previewCaption}

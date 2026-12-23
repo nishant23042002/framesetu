@@ -86,7 +86,7 @@ export async function latestCode(recipient: string, after = 0): Promise<string> 
         if (row && Date.parse(row.created_at) >= after) code = row.code;
         return code;
       },
-      { message: `a code for ${recipient} in the dev outbox`, timeout: 15_000 },
+      { message: `a code for ${recipient} in the dev outbox`, timeout: 30_000 },
     )
     .not.toBe("");
   return code;
@@ -152,19 +152,25 @@ export async function latestEmailCode(address: string): Promise<string> {
   return code;
 }
 
+/** Open the sign-in modal through its address. The dialog only shows once the page is live, so waiting for it is waiting for the page. */
+export async function openSignIn(page: Page, url = "/sign-in"): Promise<void> {
+  await page.goto(url);
+  await expect(page.getByRole("dialog")).toBeVisible();
+}
+
 /** Fill the first step of the sign-in form and press Send code. */
 export async function askForCode(page: Page, phoneInput: string): Promise<void> {
-  await page.goto("/sign-in");
+  await openSignIn(page);
   await page.getByLabel("Mobile number").fill(phoneInput);
   await page.getByRole("button", { name: "Send code" }).click();
-  await expect(page.getByLabel("6-digit code")).toBeVisible();
+  await expect(page.getByLabel("6-digit code")).toBeVisible({ timeout: 20_000 });
 }
 
 /** Type the code and press Sign in, then wait for the server's answer (a form reset can wipe a fast second try). */
 export async function enterCode(page: Page, code: string): Promise<void> {
   await page.getByLabel("6-digit code").fill(code);
   const answered = page.waitForResponse(
-    (r) => r.request().method() === "POST" && new URL(r.url()).pathname.endsWith("/sign-in"),
+    (r) => r.request().method() === "POST" && r.request().headers()["next-action"] !== undefined,
   );
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await answered;

@@ -15,7 +15,7 @@ function dockItems(sections?: SectionPresence) {
 }
 
 /**
- * Phone-only bottom dock of task tabs (Home, Search, Shortlist, Join). It is drawn only when at
+ * Phone-only bottom dock of task tabs (Home, Search, Shortlist, Sign in). It is drawn only when at
  * least two tabs exist, and it never includes "Our Story". Safe-area aware. The look and the
  * sliding viewfinder are in TabDock and styles/dock.css.
  */

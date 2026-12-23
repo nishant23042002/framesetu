@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
-import { BookmarkIcon, HomeIcon, PaletteIcon, SearchIcon, UserPlusIcon } from "@/components/ui/icons";
+import { BookmarkIcon, HomeIcon, PaletteIcon, SearchIcon, UserIcon } from "@/components/ui/icons";
 import { useShortlist } from "@/lib/shortlist/store";
 
 const ICONS = {
@@ -11,7 +11,7 @@ const ICONS = {
   styles: PaletteIcon,
   search: SearchIcon,
   shortlist: BookmarkIcon,
-  join: UserPlusIcon,
+  signin: UserIcon,
 } as const;
 
 export type DockItem = {
@@ -32,7 +32,7 @@ const DEVELOPED: Record<DockItem["icon"], string> = {
   styles: "linear-gradient(140deg, #b9a7e6, #5b3f8f)",
   search: "linear-gradient(140deg, #9fd0e6, #3c6ea0)",
   shortlist: "linear-gradient(140deg, #f2a65e, #8a3b4a)",
-  join: "linear-gradient(140deg, #c9d6a8, #4c7a63)",
+  signin: "linear-gradient(140deg, #c9d6a8, #4c7a63)",
 };
 
 /**

@@ -12,6 +12,6 @@ describe("the phone dock", () => {
   it("gives every tab a section to scroll to while its page is not built", () => {
     for (const item of DOCK_ITEMS) expect(item.target).toMatch(/^[a-z-]+$/);
     const unbuilt = DOCK_ITEMS.filter((i) => !features[i.feature]);
-    expect(unbuilt.map((i) => i.id).sort()).toEqual(["d-join", "d-search"]);
+    expect(unbuilt.map((i) => i.id).sort()).toEqual(["d-search"]);
   });
 });

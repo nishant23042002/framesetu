@@ -81,7 +81,15 @@ function ThemeIcon() {
  * theme spreads out of the button as a circle with a soft edge, and the picture on the button morphs
  * at the same time. Elsewhere it simply switches.
  */
-export function ThemeToggle({ toDarkLabel, toLightLabel }: { toDarkLabel: string; toLightLabel: string }) {
+export function ThemeToggle({
+  toDarkLabel,
+  toLightLabel,
+  className = "hdr-ico",
+}: {
+  toDarkLabel: string;
+  toLightLabel: string;
+  className?: string;
+}) {
   // In development React's Strict Mode remount clears attributes the inline script set; put it back.
   useLayoutEffect(() => {
     const saved = stored();
@@ -155,7 +163,7 @@ export function ThemeToggle({ toDarkLabel, toLightLabel }: { toDarkLabel: string
   }
 
   return (
-    <button type="button" onClick={toggle} className="hdr-ico">
+    <button type="button" onClick={toggle} className={className}>
       <span className="sr-only dark:hidden">{toDarkLabel}</span>
       <span className="sr-only hidden dark:inline">{toLightLabel}</span>
       <span className="hdr-theme-ico">

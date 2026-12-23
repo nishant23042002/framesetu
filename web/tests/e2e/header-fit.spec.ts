@@ -100,12 +100,13 @@ test.describe("header fit with all six links and the Join button", () => {
             m.linkRights[i - 1]! - 0.5,
           );
         expect(m.cta, "Join as a Creator is missing").toBe(true);
-        expect(m.chip, "the shortlist is missing").toBe(true);
+        // The shortlist and the theme button no longer sit in the header: they float, folded at the edge.
+        expect(m.chip, "the shortlist left the header").toBe(false);
       } else {
         await expect(nav).toBeHidden();
         await expect(menuButton).toBeVisible();
         expect(m.cta).toBe(false);
-        expect(m.chip, "the shortlist shows from 561px").toBe(width >= 561);
+        expect(m.chip, "the shortlist left the header").toBe(false);
       }
     });
   }
@@ -185,12 +186,14 @@ test.describe("header fit with all six links and the Join button", () => {
 test.describe("header on phones", () => {
   test.skip(({ isMobile }) => !isMobile, "phone only");
 
-  test("the phone header shows the menu button, the logo, search and the theme button", async ({ page }) => {
+  test("the phone header shows the menu button, the logo and search, and the theme button floats", async ({ page }) => {
     await page.goto("/dev/styleguide");
     const header = page.getByTestId("styleguide-header");
     await expect(header.getByRole("button", { name: "Menu" })).toBeVisible();
     await expect(header.getByRole("button", { name: "Search" })).toBeVisible();
-    await expect(header.getByRole("button", { name: /Switch to (dark|light) theme/ })).toBeVisible();
+    // The theme button left the header: it floats at the bottom right.
+    await expect(header.getByRole("button", { name: /Switch to (dark|light) theme/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Quick tools" })).toBeVisible();
     await expect(header.getByRole("navigation", { name: "Main (sample)" })).toBeHidden();
     // The shortlist counter and Join button are hidden on phones (the menu and tab bar carry them).
     await expect(header.getByRole("link", { name: /Shortlist/ })).toBeHidden();
@@ -218,7 +221,7 @@ test.describe("header on phones", () => {
   test("the sample tab bar has five tabs and no Our Story", async ({ page }) => {
     await page.goto("/dev/styleguide");
     const tabs = page.getByRole("navigation", { name: "Quick links (sample)" });
-    await expect(tabs.getByRole("link")).toHaveText(["Home", "Styles", "Search", "Shortlist", "Join"]);
+    await expect(tabs.getByRole("link")).toHaveText(["Home", "Styles", "Search", "Shortlist", "Sign in"]);
   });
 });
 

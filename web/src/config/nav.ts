@@ -88,7 +88,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
   },
 ];
 
-export type DockIcon = "home" | "styles" | "search" | "shortlist" | "join";
+export type DockIcon = "home" | "styles" | "search" | "shortlist" | "signin";
 
 /**
  * The phone's bottom dock. It is one step ahead of the site: a tab whose page is not built yet (its feature
@@ -126,12 +126,12 @@ export const DOCK_ITEMS: readonly (NavItem & { icon: DockIcon; target: string })
     target: "creators",
   },
   {
-    id: "d-join",
-    labelKey: "tabs.join",
-    href: "/join",
-    feature: "creatorSignup",
-    icon: "join",
-    target: "join",
+    id: "d-signin",
+    labelKey: "tabs.signIn",
+    href: "/sign-in",
+    feature: "homeSections",
+    icon: "signin",
+    target: "top",
   },
 ];
 

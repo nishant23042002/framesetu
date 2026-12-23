@@ -90,6 +90,7 @@ export function Header({
     toDark: t("theme.switchToDark"),
     toLight: t("theme.switchToLight"),
     join: t("header.joinAsCreator"),
+    signIn: t("header.signIn"),
     shortlist: t("header.shortlist"),
     search: t("header.search"),
     searchDialog: t("header.searchDialog"),
@@ -159,14 +160,41 @@ export function Header({
     ) : null;
 
   const joinHref = on.creatorSignup ? localizedPath(locale, "/join") : null;
-  const cta = joinHref ? (
-    <Link href={joinHref} className="hdr-cta">
-      <span className="lbl">{copy.join}</span>
-      <span className="arr" aria-hidden="true">
-        <ArrowRightIcon width={16} height={16} strokeWidth={1.7} />
-      </span>
-    </Link>
-  ) : null;
+  // "Sign in" opens the sign-in modal (the modal listens for clicks on links to /sign-in), so it works
+  // without leaving the page. The same link is a real page address if scripts have not loaded.
+  const signInHref = on.homeSections ? localizedPath(locale, "/sign-in") : null;
+  const cta = (
+    <>
+      {signInHref ? (
+        <Link href={signInHref} className="hdr-signin" data-signin="" aria-label={copy.signIn}>
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <circle cx="12" cy="8.2" r="3.6" />
+            <path d="M4.8 20c.6-3.6 3.6-5.6 7.2-5.6s6.6 2 7.2 5.6" />
+          </svg>
+          <span className="lbl">{copy.signIn}</span>
+        </Link>
+      ) : null}
+      {joinHref ? (
+        <Link href={joinHref} className="hdr-cta">
+          <span className="lbl">{copy.join}</span>
+          <span className="arr" aria-hidden="true">
+            <ArrowRightIcon width={16} height={16} strokeWidth={1.7} />
+          </span>
+        </Link>
+      ) : null}
+    </>
+  );
 
   const mega =
     group.length > 0 ? (
@@ -228,9 +256,7 @@ export function Header({
         cta={cta}
         searchIcon={<SearchIcon strokeWidth={1.5} />}
         joinHref={joinHref}
-        shortlistHref={
-          on.shortlist && (!sections || sections.creators) ? localizedPath(locale, "/#creators") : null
-        }
+        signInHref={signInHref}
         craftHref={categories?.href ?? null}
         copy={copy}
         suggestions={suggestions}

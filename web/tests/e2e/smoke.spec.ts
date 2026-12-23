@@ -86,9 +86,8 @@ test.describe("foundations smoke", () => {
 
   test("soft navigation works through the language rewrite", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Open the style guide" }).click();
-    await expect(page).toHaveURL(/\/dev\/styleguide$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Style guide");
+    await page.locator("footer").getByRole("link", { name: "Our Story" }).click();
+    await expect(page).toHaveURL(/\/about$/);
     // back to the home page through the wordmark link, still without an /en prefix
     await page.getByRole("link", { name: "FRAMESETU home" }).first().click();
     await expect(page).toHaveURL(/\/$/);

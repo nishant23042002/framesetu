@@ -12,7 +12,7 @@ export const site = {
   descriptor: ["Photography", "Films", "Beauty", "Creative"],
   /** Short description for search results and sharing. DRAFT copy (owner, 2026-12-20), flagged in PLACEHOLDERS.md. */
   description:
-    "Every Moment Deserves Its Frame. Discover and book photographers, film makers, makeup artists and salons in Raigad, Maharashtra, through their work.",
+    "Every Moment Deserves Its Frame. Discover photographers, film makers, makeup artists and salons in Raigad, Maharashtra, through their work.",
 
   // --- placeholders (see placeholders.ts) ---
   domain: "framesetu.example",

@@ -184,45 +184,73 @@ test("how it works: the open step drives the stage, choosing one stops the autop
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-test("the booking preview guides a visitor from choosing a service to a review, and confirms nothing", async ({
+test("the enquiry preview guides a visitor from choosing a service to a review, and sends nothing", async ({
   page,
 }) => {
   await page.goto("/");
-  // A creator saved to the shortlist is the one the booking goes to.
+  // A creator saved to the shortlist is the one the enquiry goes to.
   await page.locator("#creators .cr-card").first().locator(".save").click();
-  const bk = page.locator("#how .bk");
-  await bk.scrollIntoViewIfNeeded();
-  await expect(bk.getByRole("heading", { name: "What would you like to book?" })).toBeVisible();
-  await bk.getByRole("button", { name: /Wedding photography/ }).click();
-  await expect(bk.locator(".bk-prog-t")).toHaveText("Step 1 of 4");
+  const eq = page.locator("#how .eq");
+  await eq.scrollIntoViewIfNeeded();
+  await expect(eq.getByRole("heading", { name: "What do you need?" })).toBeVisible();
+  await eq.getByRole("button", { name: /^Photography/ }).click();
+  await expect(eq.locator(".eq-prog-t")).toHaveText("Step 1 of 4");
   // The next button waits for the required answers, and the ticket fills in as they are given.
-  const next = bk.getByRole("button", { name: "Next" });
+  const next = eq.getByRole("button", { name: "Next" });
   await expect(next).toBeDisabled();
-  await bk.getByRole("radio", { name: "Wedding", exact: true }).check();
-  await bk.getByLabel("Date", { exact: true }).fill("2027-02-14");
-  await bk.getByRole("radio", { name: "Morning" }).check();
+  await eq.getByRole("radio", { name: "Portrait or personal shoot" }).check();
+  await eq.getByLabel("Preferred date", { exact: true }).fill("2027-02-14");
   await expect(next).toBeEnabled();
-  await expect(bk.locator(".bk-row.filled .bk-rv").first()).toHaveText("Wedding");
+  await expect(eq.locator(".eq-row.filled .eq-rv").first()).toHaveText("Portrait or personal shoot");
   await next.click();
-  await expect(bk.getByRole("heading", { name: "Where", exact: true })).toBeFocused();
+  await expect(eq.getByRole("heading", { name: "Where", exact: true })).toBeFocused();
   // Places come from the site's own list of towns.
-  await bk.getByRole("radio", { name: "Alibag" }).check();
-  await bk.getByRole("button", { name: "Next" }).click();
-  await bk.getByRole("radio", { name: "Photos", exact: true }).check();
-  await bk.getByRole("button", { name: "Next" }).click();
-  await bk.getByLabel("Your name").fill("Asha Patil");
-  await expect(bk.getByRole("button", { name: "Review booking" })).toBeDisabled();
-  await bk.getByLabel("Mobile number").fill("9876543210");
-  await bk.getByRole("button", { name: "Review booking" }).click();
-  await expect(bk.getByRole("heading", { name: "Check your booking" })).toBeVisible();
-  await expect(bk.locator(".bk-ticket")).toContainText("Alibag");
-  await expect(bk.locator(".bk-ticket")).toContainText("+91 9876543210");
-  await expect(bk.locator(".bk-ticket")).toContainText("Sample creator 01");
-  // Nothing can be booked yet: the button is switched off and says so.
-  await expect(bk.getByRole("button", { name: /Confirm booking \(not available yet\)/ })).toBeDisabled();
+  await eq.getByRole("radio", { name: "Alibag" }).check();
+  await eq.getByRole("button", { name: "Next" }).click();
+  // Budget and needs are all optional.
+  await eq.getByRole("radio", { name: "₹25,000 – ₹60,000" }).check();
+  await eq.getByLabel("Anything the creator should know?").fill("Candid shots and a short film");
+  await eq.getByRole("button", { name: "Next" }).click();
+  await eq.getByLabel("Your name").fill("Asha Patil");
+  await expect(eq.getByRole("button", { name: "Review enquiry" })).toBeDisabled();
+  await eq.getByLabel("Mobile number").fill("9876543210");
+  await eq.getByRole("button", { name: "Review enquiry" }).click();
+  await expect(eq.getByRole("heading", { name: "Check your enquiry" })).toBeVisible();
+  await expect(eq.locator(".eq-ticket")).toContainText("Alibag");
+  await expect(eq.locator(".eq-ticket")).toContainText("+91 9876543210");
+  await expect(eq.locator(".eq-ticket")).toContainText("Candid shots and a short film");
+  await expect(eq.locator(".eq-ticket")).toContainText("Sample creator 01");
+  // Nothing can be sent yet: the button is switched off and says so.
+  await expect(eq.getByRole("button", { name: /Send enquiry \(not available yet\)/ })).toBeDisabled();
   // Any answer can be changed from the review.
-  await bk.getByRole("button", { name: /Edit Town/ }).click();
-  await expect(bk.getByRole("radio", { name: "Alibag" })).toBeChecked();
+  await eq.getByRole("button", { name: /Edit Town/ }).click();
+  await expect(eq.getByRole("radio", { name: "Alibag" })).toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("trust: the level switch changes the badge and lights the checks of that level", async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto("/");
+  const ta = page.locator("#trust .ta");
+  await ta.scrollIntoViewIfNeeded();
+  const verified = ta.locator('.ta-grp[data-g="1"]');
+  const later = ta.locator('.ta-grp[data-g="2"]');
+  // Every check is written out as real text, lit or not. A phone shows only the chosen level's checks.
+  await expect(ta.getByText("Government photo ID checked")).toBeVisible();
+  await expect(ta.getByText("No bought, invented or anonymous ratings")).toBeAttached();
+  if (!isMobile) await expect(ta.getByText("No bought, invented or anonymous ratings")).toBeVisible();
+  // It opens on Verified: the Listed and Verified checks are lit, the later level is not.
+  await expect(ta.getByRole("button", { name: "Verified" })).toHaveAttribute("aria-pressed", "true");
+  await expect(verified).toHaveClass(/\blit\b/);
+  await expect(later).not.toHaveClass(/\blit\b/);
+  await ta.getByRole("button", { name: "Listed" }).click();
+  await expect(verified).not.toHaveClass(/\blit\b/);
+  await expect(ta.locator(".ta-seal")).toHaveAttribute("data-l", "0");
+  await ta.getByRole("button", { name: /Top rated/ }).click();
+  await expect(later).toHaveClass(/\blit\b/);
+  await expect(ta.locator(".ta-seal")).toHaveAttribute("data-l", "2");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 

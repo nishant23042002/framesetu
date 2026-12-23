@@ -19,8 +19,6 @@ import {
 } from "react";
 import type { SearchSuggestion } from "@/components/home/HeroSearch";
 import { DISCOVER_IDS } from "@/config/nav-groups";
-import { ShortlistCounter } from "./ShortlistBits";
-import { ThemeToggle } from "./ThemeToggle";
 
 export type HeaderLink = { id: string; label: string; href: string };
 
@@ -33,6 +31,7 @@ export type HeaderCopy = {
   toDark: string;
   toLight: string;
   join: string;
+  signIn: string;
   shortlist: string;
   search: string;
   searchDialog: string;
@@ -74,7 +73,8 @@ type Props = {
   searchIcon: ReactNode;
   links: HeaderLink[];
   joinHref: string | null;
-  shortlistHref: string | null;
+  /** Where "Sign in" points (it opens the modal); null when sign-in is not offered. */
+  signInHref: string | null;
   /** Where the phone menu's craft tiles go (the Categories section), or null to leave them out. */
   craftHref: string | null;
   copy: HeaderCopy;
@@ -127,7 +127,7 @@ export function HeaderBar({
   searchIcon,
   links,
   joinHref,
-  shortlistHref,
+  signInHref,
   craftHref,
   copy,
   suggestions,
@@ -620,10 +620,6 @@ export function HeaderBar({
               <span className="lbl">{copy.search}</span>
               <kbd ref={kbdRef} aria-hidden="true" data-hint="Ctrl K" />
             </button>
-            <span className="hdr-theme">
-              <ThemeToggle toDarkLabel={copy.toDark} toLightLabel={copy.toLight} />
-            </span>
-            {shortlistHref ? <ShortlistCounter href={shortlistHref} label={copy.shortlist} /> : null}
             {cta}
           </div>
         </div>
@@ -640,6 +636,7 @@ export function HeaderBar({
             current={current}
             copy={copy}
             joinHref={joinHref}
+            signInHref={signInHref}
             craftHref={craftHref}
             onNavigate={() => closeMenu(false)}
             onSearch={() => openPalette(false, menuButtonRef.current)}

@@ -76,6 +76,7 @@ const copy: HeaderCopy = {
   toDark: "Switch to dark theme",
   toLight: "Switch to light theme",
   join: "Join as a Creator",
+  signIn: "Sign in",
   shortlist: "Shortlist",
   search: "Search",
   searchDialog: "Search FRAMESETU",
@@ -166,7 +167,7 @@ function bar(props: Partial<React.ComponentProps<typeof HeaderBar>> = {}) {
       searchIcon={<svg aria-hidden="true" />}
       links={links}
       joinHref="/join"
-      shortlistHref="/#creators"
+      signInHref={null}
       craftHref={null}
       copy={copy}
       suggestions={suggestions}
@@ -248,7 +249,6 @@ describe("header menu", () => {
       links: [],
       joinHref: null,
       cta: null,
-      shortlistHref: null,
       nav: null,
       mega: null,
       suggestions: [],

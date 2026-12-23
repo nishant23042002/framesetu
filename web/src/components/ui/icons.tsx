@@ -44,6 +44,12 @@ export const BookmarkIcon = (p: P) => (
     <path d="M6 3h12v18l-6-4-6 4z" />
   </Icon>
 );
+export const UserIcon = (p: P) => (
+  <Icon {...p}>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1" />
+  </Icon>
+);
 export const UserPlusIcon = (p: P) => (
   <Icon {...p}>
     <circle cx="10" cy="8" r="4" />

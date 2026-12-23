@@ -3,7 +3,7 @@ import { isProduction } from "@/config/env";
 
 /**
  * Local and staging builds ask every crawler to stay away. Production hides the private areas
- * (creator, admin, booking tracking, sign-in, developer pages). The sitemap line is added in M2b.
+ * (creator, admin, enquiry tracking, sign-in, developer pages). The sitemap line is added in M2b.
  */
 export default function robots(): MetadataRoute.Robots {
   if (!isProduction) {
@@ -13,7 +13,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/h/", "/api/", "/creator", "/admin", "/dev", "/my-bookings", "/booking", "/sign-in"],
+      disallow: ["/h/", "/api/", "/creator", "/admin", "/dev", "/my-enquiries", "/enquiry", "/sign-in"],
     },
   };
 }

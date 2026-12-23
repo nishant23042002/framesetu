@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
-for (const path of ["/", "/about", "/dev/styleguide", "/does-not-exist", "/sign-in", "/dev/outbox"]) {
+for (const path of ["/", "/about", "/dev/styleguide", "/does-not-exist", "/dev/outbox"]) {
   for (const theme of ["light", "dark"] as const) {
     test(`axe finds no violations on ${path} in ${theme} mode`, async ({ page, isMobile }) => {
       if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
@@ -44,7 +44,7 @@ for (const theme of ["light", "dark"] as const) {
 }
 
 for (const theme of ["light", "dark"] as const) {
-  test(`axe finds no violations in the booking preview, mid-flow, in ${theme} mode`, async ({
+  test(`axe finds no violations in the enquiry preview, mid-flow, in ${theme} mode`, async ({
     page,
     isMobile,
   }) => {
@@ -52,11 +52,11 @@ for (const theme of ["light", "dark"] as const) {
     await page.addInitScript((t) => localStorage.setItem("fs-theme", t), theme);
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
-    const eq = page.locator("#how .bk");
+    const eq = page.locator("#how .eq");
     await eq.scrollIntoViewIfNeeded();
-    await eq.getByRole("button", { name: /Bridal makeup/ }).click();
+    await eq.getByRole("button", { name: /^Makeup/ }).click();
     await page.waitForTimeout(800);
-    const results = await new AxeBuilder({ page }).include("#how .bk").withTags(TAGS).analyze();
+    const results = await new AxeBuilder({ page }).include("#how .eq").withTags(TAGS).analyze();
     const summary = results.violations.map(
       (v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`,
     );

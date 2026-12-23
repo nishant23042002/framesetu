@@ -11,9 +11,15 @@ import { Header } from "@/components/layout/Header";
 import { SkipLink } from "@/components/layout/SkipLink";
 import { TabBar, tabCount } from "@/components/layout/TabBar";
 import { MotionInit } from "@/components/layout/MotionInit";
+import { FloatingTools } from "@/components/layout/FloatingTools";
 import { ShortlistTray } from "@/components/layout/ShortlistTray";
 import { THEME_COLOR, THEME_SCRIPT } from "@/components/layout/theme";
 import { getHomeData } from "@/lib/catalog";
+import { SignInModal } from "@/components/auth/SignInModal";
+import { buildSignInLabels } from "@/components/auth/sign-in-labels";
+import { isDevLike } from "@/config/env";
+import { localizedPath } from "@/i18n/config";
+import { availableChannels } from "@/lib/otp/channels";
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
@@ -76,9 +82,18 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           reserveTabBar={tabCount(sections) >= 2}
         />
         <TabBar locale={locale} t={t} on={features} sections={sections} />
+        <FloatingTools
+          toDark={t("theme.switchToDark")}
+          toLight={t("theme.switchToLight")}
+          shortlistLabel={t("header.shortlist")}
+          toolsLabel={t("header.tools")}
+          shortlistHref={
+            features.shortlist && (!sections || sections.creators) ? localizedPath(locale, "/#creators") : null
+          }
+        />
         {features.shortlist ? (
           <ShortlistTray
-            showActions={features.bookings}
+            showActions={features.enquiries}
             copy={{
               tray: t("shortlist.tray"),
               count: t("shortlist.count", { n: "{n}" }),
@@ -86,13 +101,27 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
               remove: t("shortlist.remove", { name: "{name}" }),
               clear: t("shortlist.clear"),
               compare: t("shortlist.compare"),
-              book: t("shortlist.book"),
+              enquire: t("shortlist.enquire"),
               added: t("shortlist.added", { name: "{name}" }),
               removed: t("shortlist.removed", { name: "{name}" }),
               full: t("shortlist.full"),
             }}
           />
         ) : null}
+        {/* Sign in is a modal on every page. */}
+        <SignInModal
+          labels={buildSignInLabels(t)}
+          lang={locale}
+          channels={availableChannels()}
+          dev={isDevLike}
+          demo={[
+            ["Customer", "00000 00001"],
+            ["Admin", "00000 00002"],
+            ["Creator (photography)", "00000 00101"],
+            ["Creator (beauty)", "00000 00107"],
+          ]}
+          outboxHref={localizedPath(locale, "/dev/outbox")}
+        />
         <MotionInit />
       </body>
     </html>

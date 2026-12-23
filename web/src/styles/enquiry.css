@@ -1,14 +1,14 @@
 /*
- * The booking preview (under How it works): a guided booking form. Pick the service, answer a few related
- * questions at a time, and watch your booking fill in on a ticket beside the form (below it on a phone,
+ * The enquiry preview (under How it works): a guided enquiry form. Pick the service, answer a few related
+ * questions at a time, and watch your enquiry fill in on a ticket beside the form (below it on a phone,
  * and only at the end). It is a preview: nothing typed here is saved or sent, and the send button is off.
  */
 
-.hw-book {
+.hw-enq {
   max-width: 1040px;
   margin: 64px auto 0;
 }
-.bk {
+.eq {
   scroll-margin-top: 96px;
   padding: 20px;
   border-radius: 28px;
@@ -18,12 +18,12 @@
     var(--shadow-card);
 }
 @media (min-width: 600px) {
-  .bk {
+  .eq {
     padding: 32px;
     border-radius: 32px;
   }
 }
-.bk-note {
+.eq-note {
   margin: 10px 0 0;
   padding: 10px 14px;
   border: 1px dashed var(--bracket);
@@ -32,14 +32,14 @@
   font-size: 13.5px;
   line-height: 1.45;
 }
-.bk-prog-wrap {
+.eq-prog-wrap {
   margin-top: 18px;
 }
-.bk-prog {
+.eq-prog {
   display: flex;
   gap: 6px;
 }
-.bk-prog i {
+.eq-prog i {
   position: relative;
   flex: 1;
   height: 4px;
@@ -47,7 +47,7 @@
   border-radius: 2px;
   background: color-mix(in srgb, var(--ink) 12%, transparent);
 }
-.bk-prog i::after {
+.eq-prog i::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -56,10 +56,10 @@
   transform-origin: left;
   transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.bk-prog i.on::after {
+.eq-prog i.on::after {
   transform: none;
 }
-.bk-prog-t {
+.eq-prog-t {
   margin: 8px 0 0;
   color: var(--muted);
   font-size: 12px;
@@ -67,34 +67,34 @@
   text-transform: uppercase;
 }
 
-.bk-grid {
+.eq-grid {
   display: grid;
   gap: 24px;
   margin-top: 22px;
 }
 @media (min-width: 900px) {
-  .bk-grid {
+  .eq-grid {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     gap: 40px;
     align-items: start;
   }
 }
-.bk-main {
+.eq-main {
   min-height: 300px;
 }
-.bk-screen {
-  animation: bk-in 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.eq-screen {
+  animation: eq-in 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-.bk-screen[data-dir="-1"] {
+.eq-screen[data-dir="-1"] {
   --from: -18px;
 }
-@keyframes bk-in {
+@keyframes eq-in {
   from {
     opacity: 0;
     transform: translateX(var(--from, 18px));
   }
 }
-.bk-h {
+.eq-h {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 600;
@@ -103,10 +103,10 @@
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
-.bk-h:focus {
+.eq-h:focus {
   outline: none;
 }
-.bk-lead {
+.eq-lead {
   margin: 8px 0 0;
   max-width: 46ch;
   color: var(--muted);
@@ -115,12 +115,17 @@
 }
 
 /* ---- choosing the type ---- */
-.bk-types {
+.eq-types {
   display: grid;
   gap: 12px;
   margin-top: 22px;
 }
-.bk-type {
+@media (min-width: 640px) {
+  .eq-types {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.eq-type {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
@@ -141,14 +146,14 @@
     background-color 220ms ease;
   -webkit-tap-highlight-color: transparent;
 }
-.bk-type:active {
+.eq-type:active {
   transform: scale(0.985);
 }
-.bk-type:focus-visible {
+.eq-type:focus-visible {
   outline: 3px solid var(--gh-2);
   outline-offset: 3px;
 }
-.bk-ti {
+.eq-ti {
   display: grid;
   place-items: center;
   width: 48px;
@@ -157,27 +162,27 @@
   background: var(--golden-hour);
   color: #0a1226;
 }
-.bk-ti svg {
+.eq-ti svg {
   width: 24px;
   height: 24px;
 }
-.bk-tt {
+.eq-tt {
   display: grid;
   gap: 2px;
   min-width: 0;
 }
-.bk-tt b {
+.eq-tt b {
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.1rem;
   letter-spacing: -0.02em;
 }
-.bk-tt em {
+.eq-tt em {
   color: var(--muted);
   font-size: 13.5px;
   font-style: normal;
 }
-.bk-type > svg {
+.eq-type > svg {
   box-sizing: content-box;
   width: 16px;
   height: 16px;
@@ -188,32 +193,32 @@
   transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 @media (hover: hover) and (pointer: fine) {
-  .bk-type:hover {
+  .eq-type:hover {
     transform: translateY(-2px);
     background: color-mix(in srgb, var(--ink) 6%, transparent);
     box-shadow:
       inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 30%, transparent),
       var(--shadow-card);
   }
-  .bk-type:hover > svg {
+  .eq-type:hover > svg {
     transform: translateX(3px);
   }
 }
 
 /* ---- the questions ---- */
-.bk-fields {
+.eq-fields {
   display: grid;
   gap: 24px;
   margin-top: 22px;
 }
-.bk-f {
+.eq-f {
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
-.bk-f > label:first-child,
-.bk-f > legend {
+.eq-f > label:first-child,
+.eq-f > legend {
   display: block;
   margin: 0 0 10px;
   padding: 0;
@@ -221,20 +226,20 @@
   font-size: 14px;
   font-weight: 500;
 }
-.bk-opt-tag {
+.eq-opt-tag {
   color: var(--muted);
   font-weight: 400;
 }
-.bk-opts {
+.eq-opts {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
-.bk-chip {
+.eq-chip {
   position: relative;
   display: inline-flex;
 }
-.bk-chip input {
+.eq-chip input {
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -244,7 +249,7 @@
   opacity: 0;
   cursor: pointer;
 }
-.bk-chip span {
+.eq-chip span {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -261,47 +266,47 @@
     box-shadow 220ms ease,
     transform 160ms ease;
 }
-.bk-chip:has(input:checked) span {
+.eq-chip:has(input:checked) span {
   background: var(--btn-bg);
   color: var(--btn-fg);
   box-shadow: none;
 }
-.bk-chip:has(input:checked) span::before {
+.eq-chip:has(input:checked) span::before {
   content: "✓" / "";
   font-size: 12px;
 }
-.bk-chip:has(input:focus-visible) span {
+.eq-chip:has(input:focus-visible) span {
   outline: 3px solid var(--gh-2);
   outline-offset: 2px;
 }
-.bk-chip:active span {
+.eq-chip:active span {
   transform: scale(0.96);
 }
 @media (hover: hover) and (pointer: fine) {
-  .bk-chip:hover input:not(:checked) + span {
+  .eq-chip:hover input:not(:checked) + span {
     box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 55%, transparent);
   }
 }
-.bk-other {
+.eq-other {
   margin-top: 10px;
 }
-.bk-pick {
+.eq-pick {
   margin-top: 22px;
 }
-.bk-who span {
+.eq-who span {
   gap: 10px;
   padding-left: 8px;
 }
-.bk-who span i {
+.eq-who span i {
   width: 30px;
   height: 30px;
   border-radius: 50%;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
 }
-.bk-who:has(input:checked) span::before {
+.eq-who:has(input:checked) span::before {
   content: none;
 }
-.bk-in {
+.eq-in {
   width: 100%;
   min-height: 52px;
   padding: 0 16px;
@@ -315,23 +320,29 @@
     border-color 200ms ease,
     box-shadow 200ms ease;
 }
-.bk-in::placeholder {
+.eq-ta {
+  min-height: 104px;
+  padding: 14px 16px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.eq-in::placeholder {
   color: var(--muted);
   opacity: 1;
 }
-.bk-in:focus-visible {
+.eq-in:focus-visible {
   outline: 3px solid var(--gh-2);
   outline-offset: 1px;
 }
-.bk-in:disabled {
+.eq-in:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
-.bk-tel {
+.eq-tel {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
 }
-.bk-tel span {
+.eq-tel span {
   display: grid;
   place-items: center;
   padding: 0 14px;
@@ -342,28 +353,28 @@
   color: var(--muted);
   font-size: 15px;
 }
-.bk-tel .bk-in {
+.eq-tel .eq-in {
   border-radius: 0 14px 14px 0;
 }
-.bk-hint {
+.eq-hint {
   margin: 8px 0 0;
   color: var(--muted);
   font-size: 13px;
   line-height: 1.45;
 }
-.bk-need {
+.eq-need {
   margin: 18px 0 0;
   color: var(--muted);
   font-size: 13.5px;
 }
-.bk-actions {
+.eq-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   margin-top: 24px;
 }
-.bk-back {
+.eq-back {
   min-height: 48px;
   padding: 0 4px;
   border: 0;
@@ -375,13 +386,13 @@
   text-underline-offset: 4px;
   cursor: pointer;
 }
-.bk-back:focus-visible,
-.bk-next:focus-visible {
+.eq-back:focus-visible,
+.eq-next:focus-visible {
   outline: 3px solid var(--gh-2);
   outline-offset: 3px;
   border-radius: 999px;
 }
-.bk-next {
+.eq-next {
   display: inline-flex;
   align-items: center;
   gap: 14px;
@@ -399,7 +410,7 @@
     transform 180ms ease,
     opacity 200ms ease;
 }
-.bk-next svg {
+.eq-next svg {
   box-sizing: content-box;
   width: 18px;
   height: 18px;
@@ -409,19 +420,19 @@
   color: #0a1226;
   transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-.bk-next:disabled {
+.eq-next:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
-.bk-next:not(:disabled):active {
+.eq-next:not(:disabled):active {
   transform: scale(0.97);
 }
 @media (hover: hover) and (pointer: fine) {
-  .bk-next:not(:disabled):hover svg {
+  .eq-next:not(:disabled):hover svg {
     transform: translateX(3px);
   }
 }
-.bk-consent {
+.eq-consent {
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -431,14 +442,14 @@
   line-height: 1.5;
   cursor: pointer;
 }
-.bk-consent input {
+.eq-consent input {
   flex: none;
   width: 22px;
   height: 22px;
   margin: 1px 0 0;
   accent-color: var(--btn-bg);
 }
-.bk-send {
+.eq-send {
   display: block;
   width: 100%;
   min-height: 54px;
@@ -454,7 +465,7 @@
 }
 
 /* ---- the ticket ---- */
-.bk-ticket {
+.eq-ticket {
   align-self: start;
   padding: 22px;
   border-radius: 26px;
@@ -465,37 +476,37 @@
   color: #fff;
 }
 @media (min-width: 900px) {
-  .bk-ticket {
+  .eq-ticket {
     position: sticky;
     top: 96px;
   }
 }
 @media (max-width: 899px) {
-  .bk-ticket:not([data-show="true"]) {
+  .eq-ticket:not([data-show="true"]) {
     display: none;
   }
 }
-.bk-ticket-k {
+.eq-ticket-k {
   margin: 0;
   color: rgb(255 255 255 / 0.66);
   font-size: 10.5px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
-.bk-ticket-t {
+.eq-ticket-t {
   margin: 6px 0 0;
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 1.35rem;
   letter-spacing: -0.02em;
 }
-.bk-rows {
+.eq-rows {
   margin: 16px 0 0;
   padding: 6px 0 0;
   border-top: 1.5px dashed rgb(255 255 255 / 0.25);
   list-style: none;
 }
-.bk-row {
+.eq-row {
   display: grid;
   grid-template-columns: minmax(0, 36%) minmax(0, 1fr) auto;
   align-items: baseline;
@@ -505,24 +516,24 @@
   font-size: 13.5px;
   line-height: 1.35;
 }
-.bk-rl {
+.eq-rl {
   color: rgb(255 255 255 / 0.62);
 }
-.bk-rv {
+.eq-rv {
   color: rgb(255 255 255 / 0.34);
   overflow-wrap: anywhere;
 }
-.bk-row.filled .bk-rv {
+.eq-row.filled .eq-rv {
   color: #fff;
-  animation: bk-fill 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: eq-fill 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
-@keyframes bk-fill {
+@keyframes eq-fill {
   from {
     opacity: 0;
     transform: translateY(6px);
   }
 }
-.bk-edit {
+.eq-edit {
   min-height: 32px;
   padding: 0 4px;
   border: 0;
@@ -534,21 +545,21 @@
   text-underline-offset: 3px;
   cursor: pointer;
 }
-.bk-edit:focus-visible {
+.eq-edit:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
   border-radius: 4px;
 }
-.bk-to {
+.eq-to {
   margin-top: 18px;
 }
-.bk-by {
+.eq-by {
   display: flex;
   align-items: center;
   gap: 14px;
   margin-top: 12px;
 }
-.bk-av {
+.eq-av {
   position: relative;
   display: grid;
   flex: none;
@@ -558,12 +569,12 @@
   border: 1.5px dashed rgb(255 255 255 / 0.4);
   border-radius: 50%;
 }
-.bk-by.filled .bk-av {
+.eq-by.filled .eq-av {
   border: 0;
   box-shadow: 0 0 0 2px rgb(255 255 255 / 0.7);
-  animation: bk-fill 480ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  animation: eq-fill 480ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
 }
-.bk-av svg {
+.eq-av svg {
   position: absolute;
   right: -5px;
   bottom: -4px;
@@ -573,27 +584,27 @@
   background: #0a1226;
   color: #6fe0a0;
 }
-.bk-sn {
+.eq-sn {
   color: rgb(255 255 255 / 0.9);
   font-size: 15px;
   font-weight: 500;
   line-height: 1.25;
 }
-.bk-ticket .bk-hint {
+.eq-ticket .eq-hint {
   color: rgb(255 255 255 / 0.7);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bk-screen,
-  .bk-row.filled .bk-rv,
-  .bk-by.filled .bk-av {
+  .eq-screen,
+  .eq-row.filled .eq-rv,
+  .eq-by.filled .eq-av {
     animation: none;
   }
-  .bk-prog i::after,
-  .bk-chip span,
-  .bk-type,
-  .bk-type > svg,
-  .bk-next svg {
+  .eq-prog i::after,
+  .eq-chip span,
+  .eq-type,
+  .eq-type > svg,
+  .eq-next svg {
     transition: none !important;
   }
 }

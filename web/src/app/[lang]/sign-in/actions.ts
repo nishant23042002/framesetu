@@ -2,7 +2,6 @@
 
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import { isDevLike } from "@/config/env";
 import { defaultLocale, isLocale, localizedPath } from "@/i18n/config";
@@ -17,7 +16,14 @@ import { createAnonSupabase } from "@/lib/supabase/anon";
 import { requireSupabaseEnv } from "@/config/env";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
-import { initialSignInState, type SignInChannel, type SignInErrorCode, type SignInState } from "./state";
+import { getCurrentUser } from "@/lib/auth/user";
+import {
+  initialSignInState,
+  type SignInChannel,
+  type SignInErrorCode,
+  type SignInState,
+  type SignedInInfo,
+} from "./state";
 
 /**
  * One action behind the whole sign-in form. The button that was pressed says what to do ("intent"):
@@ -45,7 +51,7 @@ async function withinLimit(bucket: string, max: number, windowSeconds: number): 
 }
 
 function fail(prev: SignInState, error: SignInErrorCode, extra: Partial<SignInState> = {}): SignInState {
-  return { ...prev, ...extra, error };
+  return { ...prev, ...extra, error, tick: prev.tick + 1 };
 }
 
 /** The page puts its language in a hidden field (a Server Action cannot read it from the address itself). */
@@ -54,38 +60,41 @@ function readLocale(formData: FormData) {
   return isLocale(value) ? value : defaultLocale;
 }
 
+const onlyDigits10 = (v: string) => {
+  const d = v.replace(/\D/g, "");
+  return d.length >= 10 ? d.slice(-10) : "";
+};
+const optionalEmail = (v: string) => {
+  const r = emailSchema.safeParse(v);
+  return r.success ? r.data : "";
+};
+
 function readChannel(value: FormDataEntryValue | null): SignInChannel {
   return value === "email" ? "email" : "phone";
 }
 
 async function sendCode(prev: SignInState, formData: FormData): Promise<SignInState> {
-  const channel = readChannel(formData.get("channel"));
+  // One form: a mobile number (always asked) and an email (optional). The code goes to the mobile number by
+  // text message; while no text-message company is connected (the real site today) it goes to the email
+  // instead, and then the email is needed.
   const channels = availableChannels();
-  if ((channel === "phone" && !channels.phone) || (channel === "email" && !channels.email)) {
-    return fail(prev, "generic", { channel: "email" });
-  }
+  const channel: SignInChannel = channels.phone ? "phone" : "email";
 
-  // "Send a new code" reuses the target from the first step; the first step reads the typed value.
-  const typed = String(formData.get(channel === "phone" ? "phone" : "email") ?? "");
-  const stored = String(formData.get("target") ?? "");
-  const wantsAgain = prev.step === "code" && stored !== "" && typed === "";
-
-  let target: string;
-  let masked: string;
-  if (channel === "phone") {
-    const result = normalizePhone(wantsAgain ? stored : typed, { allowDemo: isDevLike });
-    if (!result.ok)
-      return fail({ ...prev, channel }, result.reason === "empty" ? "phoneEmpty" : "phoneInvalid", {
-        step: "ask",
-      });
-    target = result.e164;
-    masked = maskPhone(result.e164);
-  } else {
-    const result = emailSchema.safeParse(wantsAgain ? stored : typed);
-    if (!result.success) return fail({ ...prev, channel }, "emailInvalid", { step: "ask" });
-    target = result.data;
-    masked = maskEmail(result.data);
+  const phoneResult = normalizePhone(String(formData.get("phone") ?? ""), { allowDemo: isDevLike });
+  if (!phoneResult.ok) {
+    return fail({ ...prev, channel }, phoneResult.reason === "empty" ? "phoneEmpty" : "phoneInvalid", {
+      step: "ask",
+    });
   }
+  const rawEmail = String(formData.get("email") ?? "").trim();
+  const emailResult = rawEmail === "" ? null : emailSchema.safeParse(rawEmail);
+  if (emailResult && !emailResult.success) return fail({ ...prev, channel }, "emailInvalid", { step: "ask" });
+  const givenEmail = emailResult?.success ? emailResult.data : "";
+  if (channel === "email" && givenEmail === "")
+    return fail({ ...prev, channel }, "emailInvalid", { step: "ask" });
+
+  const target = channel === "phone" ? phoneResult.e164 : givenEmail;
+  const masked = channel === "phone" ? maskPhone(phoneResult.e164) : maskEmail(givenEmail);
 
   // A hidden field real people never fill in: a form-filling bot does.
   if (String(formData.get("company") ?? "") !== "") return fail(prev, "generic");
@@ -125,6 +134,11 @@ async function sendCode(prev: SignInState, formData: FormData): Promise<SignInSt
     resendAt: Date.now() + OTP_RULES.resendSeconds * 1000,
     error: null,
     sentCount: prev.sentCount + 1,
+    signedIn: null,
+    goTo: prev.goTo,
+    tick: prev.tick + 1,
+    phone: phoneResult.e164.replace(/^\+91/, ""),
+    email: givenEmail,
   };
 }
 
@@ -163,7 +177,10 @@ async function verifyCode(prev: SignInState, formData: FormData): Promise<SignIn
     global: { headers: { Authorization: `Bearer ${data.session.access_token}` } },
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
-  const { data: roleRows } = await asUser.from("user_roles").select("role").eq("user_id", data.user.id);
+  const [{ data: roleRows }, { data: profile }] = await Promise.all([
+    asUser.from("user_roles").select("role").eq("user_id", data.user.id),
+    asUser.from("profiles").select("full_name, is_demo").eq("id", data.user.id).maybeSingle(),
+  ]);
   const roles = (roleRows ?? []).map((r) => r.role);
 
   const started = await startSession(
@@ -172,8 +189,27 @@ async function verifyCode(prev: SignInState, formData: FormData): Promise<SignIn
   );
   if (started.error) return fail({ ...prev, step: "code", channel, target }, "generic");
 
+  // The session cookies are set. The modal shows a short "you are in" view and a Continue button, which
+  // opens the page the person was heading for with a fresh request, so the page sees the new session.
   const locale = readLocale(formData);
-  redirect(localizedPath(locale, safeNextPath(String(formData.get("next") ?? ""), "/sign-in")));
+  return {
+    ...prev,
+    step: "done",
+    channel,
+    target,
+    maskedTarget: channel === "phone" ? maskPhone(target) : maskEmail(target),
+    error: null,
+    signedIn: {
+      who: profile?.full_name ?? (channel === "phone" ? maskPhone(target) : maskEmail(target)),
+      roles,
+      isDemo: Boolean(profile?.is_demo),
+      phone:
+        channel === "phone" ? target.replace(/^\+91/, "") : onlyDigits10(String(formData.get("phone") ?? "")),
+      email: channel === "email" ? target : optionalEmail(String(formData.get("email") ?? "")),
+    },
+    goTo: localizedPath(locale, safeNextPath(String(formData.get("next") ?? ""), "/")),
+    tick: prev.tick + 1,
+  };
 }
 
 export async function signInAction(prev: SignInState, formData: FormData): Promise<SignInState> {
@@ -192,7 +228,19 @@ export async function signInAction(prev: SignInState, formData: FormData): Promi
   }
 }
 
-export async function signOutAction(formData: FormData): Promise<void> {
+export async function signOutAction(): Promise<void> {
   await endSession();
-  redirect(localizedPath(readLocale(formData), "/sign-in"));
+}
+
+/** Who is signed in right now (for the modal's "you are signed in" view), or null. Contact details are masked. */
+export async function currentUserAction(): Promise<SignedInInfo | null> {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  return {
+    who: user.fullName ?? (user.phone ? maskPhone(user.phone) : user.email ? maskEmail(user.email) : ""),
+    roles: user.roles,
+    isDemo: user.isDemo,
+    phone: user.phone ? user.phone.replace(/^\+91/, "") : "",
+    email: user.email ?? "",
+  };
 }

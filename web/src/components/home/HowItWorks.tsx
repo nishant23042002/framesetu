@@ -18,7 +18,7 @@ const readCalm = () => window.matchMedia("(prefers-reduced-motion: reduce)").mat
 /**
  * How it works: one story told twice. The four steps are a list you can open (tap, point, or arrows), and
  * beside it a dark stage acts out the open step: browse and tap a creator, fill three shortlist slots and
- * compare, pick a day, a time and a place and confirm, and a booking confirmed. It plays through on its own while it is on screen (a thin line under the step shows the time) and
+ * compare, fill in a date, a time and a place and send the enquiry, and the creator getting in touch. It plays through on its own while it is on screen (a thin line under the step shows the time) and
  * stops for good the moment you choose a step yourself; the pause button stops or restarts it. With reduced
  * motion it does not play by itself. The stage is a picture of the idea, so it is hidden from screen readers;
  * the list says everything. Phones show the stage first, then the list.
@@ -33,8 +33,8 @@ export function HowItWorks({
   art: string[];
   copy: {
     compare: string[];
-    confirm: string;
-    confirmed: string;
+    send: string;
+    replied: string;
     pause: string;
     play: string;
     stepsLabel: string;
@@ -210,7 +210,7 @@ export function HowItWorks({
           </ul>
         </div>
 
-        {/* 3: choose a day, a time and a place, then confirm */}
+        {/* 3: choose a day, a time and a place, then send */}
         <div className={active === 2 ? "hw-scene hw-sc3 on" : "hw-scene hw-sc3"}>
           <div className="hw-bkcard">
             <ul className="hw-days">
@@ -234,16 +234,16 @@ export function HowItWorks({
             </div>
           </div>
           <span className="hw-confirm">
-            {copy.confirm}
+            {copy.send}
             <ArrowRightIcon aria-hidden="true" />
           </span>
         </div>
 
-        {/* 4: confirmed */}
+        {/* 4: the creator gets in touch */}
         <div className={active === 3 ? "hw-scene hw-sc4 on" : "hw-scene hw-sc4"}>
           <span className="hw-ok">
             <svg viewBox="0 0 24 24" focusable="false">
-              <path d="M5 12.5l4.5 4.5L19 7.5" />
+              <path d="M5 4h3.5l1.6 4.1-2 1.3a11 11 0 0 0 5.5 5.5l1.3-2L19 14.5V18a2 2 0 0 1-2 2A13 13 0 0 1 3 6a2 2 0 0 1 2-2z" />
             </svg>
           </span>
           <div className="hw-slip">
@@ -253,29 +253,27 @@ export function HowItWorks({
                 <b />
                 <b className="short" />
               </span>
-              <em>{copy.confirmed}</em>
+              <em>{copy.replied}</em>
             </div>
             <ul className="hw-meta">
               <li>
                 <svg viewBox="0 0 24 24" focusable="false">
-                  <rect x="4" y="5.5" width="16" height="14" rx="2.5" />
-                  <path d="M8 3.5v4M16 3.5v4M4 10h16" />
+                  <path d="M5 4h3.5l1.6 4.1-2 1.3a11 11 0 0 0 5.5 5.5l1.3-2L19 14.5V18a2 2 0 0 1-2 2A13 13 0 0 1 3 6a2 2 0 0 1 2-2z" />
                 </svg>
                 <b style={{ width: "46%" }} />
               </li>
               <li>
                 <svg viewBox="0 0 24 24" focusable="false">
-                  <circle cx="12" cy="12" r="8" />
-                  <path d="M12 7.5V12l3 2" />
+                  <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V16A2.5 2.5 0 0 1 4 13.5z" />
                 </svg>
-                <b style={{ width: "30%" }} />
+                <b style={{ width: "60%" }} />
               </li>
               <li>
                 <svg viewBox="0 0 24 24" focusable="false">
-                  <path d="M12 21s-6.5-5.4-6.5-10.2A6.5 6.5 0 0 1 18.5 10.8C18.5 15.6 12 21 12 21z" />
-                  <circle cx="12" cy="10.5" r="2.3" />
+                  <rect x="4" y="5.5" width="16" height="14" rx="2.5" />
+                  <path d="M8 3.5v4M16 3.5v4M4 10h16" />
                 </svg>
-                <b style={{ width: "58%" }} />
+                <b style={{ width: "34%" }} />
               </li>
             </ul>
           </div>

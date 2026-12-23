@@ -45,6 +45,7 @@ export function MenuSheet({
   current,
   copy,
   joinHref,
+  signInHref,
   craftHref,
   onNavigate,
   onSearch,
@@ -55,6 +56,7 @@ export function MenuSheet({
   current: Record<string, "page" | "location">;
   copy: HeaderCopy;
   joinHref: string | null;
+  signInHref: string | null;
   craftHref: string | null;
   onNavigate: () => void;
   onSearch: () => void;
@@ -149,6 +151,17 @@ export function MenuSheet({
               <span className="arr" aria-hidden="true">
                 <ArrowRightIcon width={18} height={18} strokeWidth={1.7} />
               </span>
+            </Link>
+          ) : null}
+
+          {signInHref ? (
+            <Link
+              href={signInHref}
+              className="hdr-sheet-signin"
+              onClick={onNavigate}
+              style={{ "--i": after + 1 } as CSSProperties}
+            >
+              {copy.signIn}
             </Link>
           ) : null}
 

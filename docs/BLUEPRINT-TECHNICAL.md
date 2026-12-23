@@ -1,7 +1,9 @@
 # FRAMESETU build blueprint — part 2: technical reference
 
 Companion to [`BLUEPRINT.md`](BLUEPRINT.md) (read that first; it has the decisions to approve). This part is the reference I build from: data model, access rules, flows, design tokens, wireframes, motion and performance, and the security, accessibility and test plans.
-Status: waiting for approval. Date: 2026-12-20. Where the preview (`design/homepage-preview/Main.dc.html`) and this file disagree on a number, the preview's CSS is the source for the visual values and this file lists them so they can be tested.
+> **Updated 2026-12-24: every enquiry-related part of this file is replaced by `docs/ARCHITECTURE-ENQUIRY-TRACKING.md`** (approved 2026-12-24): the enquiry tables in 1.2, the customer sign-in line in 2.1, the enquiry rows in 2.2, the flow in 3.2, the wireframes 7.5, 7.7 and 7.8 (parts about enquiries), and the matching test lines in 9. Where this file still shows the older model (up to three recipients, creator accept and decline, 72-hour expiry, "My enquiries" after OTP), the architecture document wins. Everything else here is unchanged.
+
+Status: M1a to M2a built; the enquiry passes (E1 to E8) are not built yet. Date: 2026-12-20 (updated 2026-12-24). Where the preview (`design/homepage-preview/Main.dc.html`) and this file disagree on a number, the preview's CSS is the source for the visual values and this file lists them so they can be tested.
 
 Contents: 1 Data model · 2 Identity and access rules · 3 Flows and state machines · 4 Search · 5 Photos and uploads · 6 Design tokens · 7 Wireframes · 8 Motion and performance · 9 Security, privacy, accessibility, tests
 
@@ -13,7 +15,7 @@ Postgres, Mumbai. All ids are UUIDs. Times are `timestamptz`. Money is an intege
 
 ### 1.1 Enums
 
-`app_role`: customer, creator, moderator, verifier, admin (at launch the one or two admins hold all of them) · `creator_type`: individual, studio, salon_parlour · `creator_status`: draft, pending, approved, rejected, suspended · `verification_level`: listed, verified (Top rated is shown later from genuine reviews and is not stored) · `delivery_mode`: studio, on_location, home_visit · `media_kind`: image, video, before_after · `moderation_status`: uploading, processing, pending, approved, rejected, removed · `location_type`: country, state, region, city, area · `recipient_status`: sent, viewed, accepted, declined, quoted, booked, closed, expired · `enquiry_status`: open, chosen, closed, expired · `job_status`: queued, running, done, failed · `report_status`: open, reviewing, actioned, dismissed
+`app_role`: customer, creator, moderator, verifier, admin (at launch the one or two admins hold all of them) · `creator_type`: individual, studio, salon_parlour · `creator_status`: draft, pending, approved, rejected, suspended · `verification_level`: listed, verified (Top rated is shown later from genuine reviews and is not stored) · `delivery_mode`: studio, on_location, home_visit · `media_kind`: image, video, before_after · `moderation_status`: uploading, processing, pending, approved, rejected, removed · `location_type`: country, state, region, city, area · `recipient_status` and the old `enquiry_status` are replaced (2026-12-24) by one `enquiry_status`: unassigned, new_enquiry, contacted, meeting_scheduled, quotation_sent, negotiation, booking_confirmed, completed, cancelled, lost (plus verification and dispute states; see `ARCHITECTURE-ENQUIRY-TRACKING.md` sections 3 and 4) · `job_status`: queued, running, done, failed · `report_status`: open, reviewing, actioned, dismissed
 
 ### 1.2 Tables
 
@@ -23,7 +25,7 @@ Postgres, Mumbai. All ids are UUIDs. Times are `timestamptz`. Money is an intege
 |---|---|---|
 | `profiles` | `id` (= auth user id), `phone_e164` (unique, nullable in email-fallback mode), `phone_verified_at`, `email`, `email_verified_at`, `full_name`, `locale` | One account per mobile number. Created by a trigger on sign-up. |
 | `user_roles` | `user_id`, `role` | Several roles per person allowed. |
-| `app_settings` | `key`, `value jsonb`, `updated_by` | Admin-editable: visibility threshold N (3), OTP required (true), daily enquiry cap, max recipients (3), reminder and expiry hours, `environment` (guards demo data). |
+| `app_settings` | `key`, `value jsonb`, `updated_by` | Admin-editable: visibility threshold N (3), OTP required for enquiries (**false at launch**), daily enquiry cap, creator reminder hours, follow-up days (2, 7, 15), admin alert thresholds, verification window, retention months, `environment` (guards demo data). |
 | `audit_log` | `id`, `actor_id`, `action`, `target_type`, `target_id`, `before jsonb`, `after jsonb`, `at`, `ip_hash` | Append-only: update and delete are revoked for every role. Filled by triggers on sensitive tables and by admin actions. |
 | `rate_limits` | `bucket` (e.g. `otp:phone:+91…`), `window_start`, `count` | Used by one database function, `check_rate_limit(bucket, max, window)`. |
 | `jobs` | `id`, `kind`, `payload jsonb`, `run_at`, `status`, `attempts`, `last_error` | Cron picks due rows; every handler is safe to run twice. |
@@ -63,29 +65,27 @@ Postgres, Mumbai. All ids are UUIDs. Times are `timestamptz`. Money is an intege
 | `verification_requests` | `id`, `creator_id`, `status`, `requested_at`, `decided_at`, `decided_by` | |
 | `verification_checks` | `id`, `request_id`, `kind` (id, portfolio_ownership, reverse_image, business_presence, reference), `result`, `method`, `checked_by`, `checked_at`, `private_notes`, `evidence_deleted_at` | Method and date are recorded. ID files live in a private bucket and are deleted after the decision; only this record stays. |
 
-**Enquiries**
+**Enquiries (replaced 2026-12-24; the full model is in `ARCHITECTURE-ENQUIRY-TRACKING.md` section 3)**
 
-| Table | Key columns | Notes |
-|---|---|---|
-| `enquiry_form_definitions` | `id`, `key`, `version`, `category_id` (nullable = base), `fields jsonb`, `active` | A versioned list of fields: type, label, required, options (inline or from the taxonomy), `showIf`. One Zod schema is built from it and used in the browser and on the server. |
-| `enquiries` | `id`, `reference` (short public code), `customer_user_id`, `phone_e164`, `phone_verified` (true or false), `first_name`, `full_name`, `email` (optional), `form_definition_id`, `form_version`, `service_id`, `occasion_id`, `event_date`, `event_location_id` or text, `budget_band_id` or `budget_min/max`, `style_id`, `answers jsonb`, `status`, `consent_id`, `created_at` | |
-| `enquiry_recipients` | `id`, `enquiry_id`, `creator_id`, `status`, `sent_at`, `viewed_at`, `responded_at`, `remind_12h_at`, `remind_24h_at`, `expires_at`, `contact_unlocked_at` | Unique on (`enquiry_id`, `creator_id`). |
-| `quotes` | `id`, `recipient_id`, `amount_minor`, `currency`, `inclusions jsonb`, `message`, `valid_until` (required), `created_at` | |
-| `consent_texts` | `kind`, `version`, `text jsonb`, `effective_from` | The exact wording shown, versioned. |
-| `consent_records` | `id`, `user_id`, `kind`, `text_version`, `text_hash`, `accepted_at`, `ip_hash` | Kinds: enquiry sharing, creator rights declaration, WhatsApp contact. |
-| `consent_recipients` | `consent_id`, `creator_id` | The creators named in the consent. |
-| `tracking_tokens` | `enquiry_id`, `token_hash`, `expires_at` | Secure link to an enquiry; only the hash is stored. |
-| `notifications` | `id`, `user_id`, `channel` (in_app, email), `template`, `payload`, `status`, `sent_at`, `error` | |
+| Table | Notes |
+|---|---|
+| `enquiry_form_definitions` | Unchanged: a versioned list of fields (type, label, required, options, `showIf`); one Zod schema is built from it for the browser and the server. |
+| `consent_texts`, `consent_recipients` | Unchanged in use (the creator named in a consent is now one creator). |
+| `consent_records` | Changed: the signer may be a customer contact as well as an account. |
+| **New:** `customer_contacts`, `enquiries` (public ID like `FS-2612-0042`, status, held-for-review state, retention fields), `enquiry_assignments`, `enquiry_status_events`, `enquiry_notes`, `quotations`, `bookings`, `booking_revisions`, `contact_access_log` | Intake, assignment (one active creator, with history), workflow and the booking record. History tables are append-only. |
+| **New:** `booking_verifications`, `disputes`, `admin_verifications`, `enquiry_customer_feedback` | The customer's own confirmation, kept apart from the creator's report; disputes; manual verification; follow-up answers. |
+| **New:** `message_templates`, `message_outbox`, `provider_events`, `admin_alerts`, `deletion_requests` | Messaging, alerts and privacy requests. |
+| **Retired:** `enquiries` (old shape), `enquiry_recipients`, `quotes`, `tracking_tokens`, `notifications` | Replaced by the tables above. |
 
 **Changes made while building M1b (2026-12-21), so the schema and this document agree:** `profiles.is_demo` (flagged demo accounts, for the purge); `enquiries.whatsapp_e164` (private until the creator accepts, like phone); `budget_bands.is_draft` (the flagged drafts; hidden from visitors in production); `verification_requests.status` is plain text with a check; two server-only tables, `dev_outbox` (sign-in codes for the developer page, refused in production) and `otp_issues` (when the latest code went out, so a code is refused after 5 minutes); the settings table also carries the OTP and session numbers. `search_index` is not created yet: it arrives with search in M2b. Public views: `public_creators`, `public_creator_categories`, `public_creator_services`, `public_packages`, `public_creator_areas`, `public_availability_weekly`, `public_availability_blocks`, `public_portfolio_items`, `public_albums`, `public_categories` and `public_locations` (the last two apply the "fewer than N creators stays hidden" rule), plus `creator_inbox` for creators. `public_creators` shows demo creators outside production (with `is_demo` so pages can label and noindex them) and hides them in production even if one got in.
 
-**Later (Phase 2), designed now so the schema does not move:** `reviews` (one per completed `enquiry_recipient`, with moderation), `top_rated` as a computed view.
+**Later (Phase 2), designed now so the schema does not move:** `reviews` (one per completed, customer-verified `booking`, with moderation), `top_rated` as a computed view.
 
 **Simple site counts (no cookies, no personal data):** `daily_counts` (`day`, `metric`, `key`, `count`) for page groups, profile views, searches (normalised text and result count) and enquiry events. The response rate is computed from `enquiry_recipients`.
 
 ### 1.3 Indexes and constraints worth naming
 
-Unique: `creators.slug`, `creators.user_id`, `profiles.phone_e164`, (`enquiry_id`, `creator_id`). Check: at most 3 recipients per enquiry (trigger); `valid_until` in the future when a quote is created; `portfolio_items.alt_text` not empty once approved; `is_demo` rows cannot be inserted when `app_settings.environment = 'production'`. Indexes: trigram and full-text on `search_index`; (`creator_id`, `moderation_status`); (`status`, `verification_level`) on creators; (`recipient status`, `expires_at`) for the jobs.
+Unique: `creators.slug`, `creators.user_id`, `profiles.phone_e164`, `enquiries.public_id`, one active assignment per enquiry, one booking per enquiry. Check: one active assignment per enquiry (unique partial index); allowed status moves only (trigger); history tables cannot be changed or deleted (triggers); `portfolio_items.alt_text` not empty once approved; `is_demo` rows cannot be inserted when `app_settings.environment = 'production'`. Indexes: trigram and full-text on `search_index`; (`creator_id`, `moderation_status`); (`status`, `verification_level`) on creators; (`recipient status`, `expires_at`) for the jobs.
 
 ---
 
@@ -93,7 +93,7 @@ Unique: `creators.slug`, `creators.user_id`, `profiles.phone_e164`, (`enquiry_id
 
 ### 2.1 Who signs in how
 
-- **Customer:** mobile OTP before an enquiry is sent. No password. The sign-in lasts 30 days on that device (we set the cookie life; Supabase's own session limit setting is a Pro feature to confirm at setup).
+- **Customer:** no account and no sign-in (changed 2026-12-24). The mobile code check at submission is a **switch (`otp_required`), off at launch**; the customer gets a private status link, and answers confirmations and follow-ups from private links. See `ARCHITECTURE-ENQUIRY-TRACKING.md` sections 5.2 and 5.5.
 - **Creator:** mobile OTP, then email verification (a code sent to the address). Same phone number means the same account.
 - **Admin:** the same, plus an email-verified account, a 12-hour session, and a fresh OTP for sensitive actions (verification decision, deleting data, changing settings).
 - **OTP rules (all configurable):** 6 digits; valid 5 minutes; 5 wrong tries then a new code is needed; resend after 30 seconds; at most 5 codes an hour per number; bot challenge and IP limits in front. The input accepts paste and the phone's code suggestion (`autocomplete="one-time-code"`), with no puzzle to solve (WCAG 3.3.8).
@@ -107,13 +107,12 @@ Unique: `creators.slug`, `creators.user_id`, `profiles.phone_e164`, (`enquiry_id
 | Approved, non-demo creators, items, albums, services, packages, areas | read, through public views that omit phone, email, WhatsApp and status fields | same | same, plus full access to their own rows | all |
 | Own creator row | — | — | edit allowed fields; cannot touch status, verification, demo flag | all (audited) |
 | Unapproved items | no | no | own only; the public copy does not exist until approval | all |
-| Enquiries | no | own only (by verified number or tracking link) | only rows addressed to them, through a view that hides full name, phone, WhatsApp and email until `contact_unlocked_at`; they see "sent to N creators", never who else or what they quoted | all |
-| Quotes | no | on own enquiries | own quotes | all |
+| Enquiries, customer contacts, assignments, status history, notes, quotations, bookings | no (the customer uses a private link, not the table) | only enquiries currently assigned to them, through a view; first name and area in lists; full contact when they open the enquiry (every opening logged); access ends on reassignment; no deletes | all (admin reads of contact details are logged) |
 | ID documents and verification notes | no | no | no | verifier and admin only; files through links that expire in 5 minutes |
 | Audit log | no | no | no | read only |
 | Consent records | no | own | own | read |
 
-Rules for the build: the browser only ever gets the public key; the privileged "service" key stays on the server and is used only for jobs, the SMS hook, photo processing and verification files; pages that show private data are never cached; every admin write also writes `audit_log`. Database tests (pgTAP) prove each cell above: a visitor cannot read `whatsapp_e164`, a creator cannot read a customer's phone before accept, a creator cannot change their own `status`, and so on.
+Rules for the build: the browser only ever gets the public key; the privileged "service" key stays on the server and is used only for jobs, the SMS hook, photo processing and verification files; pages that show private data are never cached; every admin write also writes `audit_log`. Database tests (pgTAP) prove each cell above: a visitor cannot read `whatsapp_e164`, a creator cannot read a customer's phone unless the enquiry is assigned to them, a creator cannot change their own `status`, and so on.
 
 ---
 
@@ -129,28 +128,27 @@ approved: verification_level = listed. Verified is added by the verification wor
 Any edit to an approved profile's text or a new photo goes to the queue; the public page keeps the last approved version until then.
 ```
 
-### 3.2 One enquiry, end to end
+### 3.2 One enquiry, end to end (replaced 2026-12-24)
 
 ```
-Customer                        System                              Creator(s) (up to 3)
- | shortlist 1 to 3, tap Get a quote
- | choose service; adaptive form
- | phone number --> send code --> verify          (limits: daily cap, bot check)
- | review + consent naming the creators --> Send
- |                              store enquiry, consent (text version, time, recipients)
- |                              create one recipient row per creator -----> in-app badge + email
- |                              set expires_at = sent + 72 h
- |                              reminders at 12 h and 24 h if still unanswered -->
- |                                                                      view -> viewed
- |                                                                      accept -> contact unlocked
- |                                                                      or decline
- |                                                                      quote (amount, inclusions, valid until)
- | sees status + quote in My enquiries (email if given)
- | picks one --> others get a courteous "closed" notice; chosen one --> booked/closed by creator
- | no reply in 72 h --> expired; customer told; can resend to others
+Customer (no account)            System                                 Creator                      Admins (2)
+ | choose a creator and service; adaptive form
+ | send (bot check, limits, duplicate rule; code check only if switched on)
+ |                         enquiry + FS-YYMM-NNNN + consent; assigned to the chosen creator
+ |                         held for review if it looks like spam ---------------------------------> alert
+ | confirmation + private status link
+ |                         creator told (email) ------------------> opens it: contact shown (logged)
+ |                         reminders if untouched (24 h, 72 h)       Contacted, Meeting scheduled,
+ |                         admin alert if untouched (96 h)           Quotation sent, Negotiation
+ | follow-ups at 2, 7, 15 days: "did you get in touch?" -------->    nudges and alerts if "not yet"
+ |                                                                   Booking confirmed (amount + date)
+ | confirmation link: creator, service, date, amount: Yes / No / different
+ |    yes -> verified   no or different -> dispute -----------------------------------------> resolve
+ |    silence -> awaiting verification -> no response; admin may verify by phone
+ | after the event: "was the service done?" -> Completed
 ```
 
-Recipient status: `sent → viewed → accepted | declined → quoted → booked | closed`, and `sent|viewed → expired` after 72 h. Accepting is what unlocks full name, phone and WhatsApp. A quote can be sent only after accepting (the "Accept" and "Accept and quote" buttons are one tap apart). Duplicate rule: same verified number, same creator and same service within 7 days shows a warning with a link to the existing enquiry. Default daily cap: 3 enquiries per number per 24 hours.
+Statuses, allowed moves, required details and reason codes: `ARCHITECTURE-ENQUIRY-TRACKING.md` section 4. Duplicate rule: same normalised phone, same creator and same service within 7 days adds a note to the existing enquiry instead of creating a new one. Daily cap: 3 enquiries per number per 24 hours (settings).
 
 ### 3.3 Creator onboarding steps
 
@@ -384,33 +382,9 @@ shared as a link.                places | verification level | reviews ("New") |
 ```
 Wide: a three-column table with the creator header row sticky.
 
-### 7.5 Enquiry (bottom sheet on phones, centred dialog on wide screens; its address also works as a full page)
+### 7.5 Enquiry (replaced 2026-12-24)
 
-```
-Step 1 Who            Step 2 Details         Step 3 Your number
-+----------------+    +----------------+     +----------------+
-| To: [A][B][C]  |    | Service        |     | Full name      |
-|  (max 3)       |    | Event type     |     | Mobile +91 ... |
-| Service  [v]   |    | Date    [ ]    |     | [Send code]    |
-|                |    | Place          |     | [ _ _ _ _ _ _ ]|
-|   [Continue]   |    | Budget band    |     | Email (opt.)   |
-+----------------+    | Style          |     |  for quote     |
-                      | + fields for   |     |  alerts        |
-                      |   the type     |     |   [Continue]   |
-                      |   [Continue]   |     +----------------+
-                      +----------------+
-Step 4 Review and consent                     Done
-+--------------------------+                  +----------------------+
-| Summary of your answers  |                  | Reference FS-XXXXXX  |
-| [x] Share my details with|                  | Creators have up to  |
-|   A, B and C so they can |                  | 72 hours to reply.   |
-|   reply. They first see  |                  | [Track this enquiry] |
-|   event details, first   |                  | Save this link.      |
-|   name and area.         |                  +----------------------+
-| [ Send enquiry ]         |
-+--------------------------+
-```
-Fields come from `enquiry_form_definitions` (a base set plus a category set: wedding photography asks dates and coverage; makeup asks type, date, place and home service; salons take appointment-style requests). All fields are labelled, 16 px, with inline errors and the keyboard's right type (`tel`, `email`, one-time code). Progress is kept if the sheet is closed by mistake.
+A bottom sheet on phones, a centred dialog on wide screens; its address also works as a full page. Steps: (1) the creator and the service, (2) what and when, (3) where, (4) budget and needs (optional), (5) name and mobile number, plus an unticked WhatsApp/SMS opt-in line, (6) review and send. No sign-in and no code at launch (switch). Done screen: enquiry ID and the private status link. The home page's preview (`EnquiryPreview`) is the visual starting point. Rules and flow: `ARCHITECTURE-ENQUIRY-TRACKING.md` sections 5.2 and 7.6.
 
 ### 7.6 Creator onboarding
 
@@ -435,24 +409,9 @@ After submit: "Pending. We aim to review within 2 working days."
 ```
 Wide: a left step list, form in the middle, a live preview of the public card on the right.
 
-### 7.7 Creator inbox
+### 7.7 Creator enquiries (replaced 2026-12-24)
 
-```
-+------------------------------+
-| Enquiries   [New 3][Open][All]|
-| +--------------------------+ |
-| | Wedding photography      | |
-| | 14 Feb . Alibag . Rs 1-2L| |
-| | Priya . sent to 3        | |   first name and area only
-| | Replies close in 41 h    | |
-| +--------------------------+ |
-| (more cards)                 |
-+------------------------------+
-Open one: all event details; [Accept] [Decline].
-After Accept: full name, phone, [Call] [WhatsApp] (if consented), [Send quote]:
-amount, what's included, valid until (required) -> sent; later [Mark booked] [Close].
-```
-Wide: list on the left, detail on the right.
+Queues: New, Active, Needs my update, Closed. A list card shows service, date, town, first name, status, last update. The detail shows all event details, the contact block (call and WhatsApp buttons, every opening logged), a status panel with only the allowed next moves and the required details, notes, quotation versions, the booking card with the customer's verification state in plain words, and the timeline. Wide screens: list left, detail right. See `ARCHITECTURE-ENQUIRY-TRACKING.md` section 6.1.
 
 ### 7.8 Admin (built for a phone first)
 
@@ -472,7 +431,7 @@ Moderation: one item at a time, large image, style and alt text editable,
   [Approve] [Reject + reason]; on wide screens a grid with A and R keys.
 Verification: checklist (a) to (d), a private document viewer (link expires in 5 min),
   method and date fields, [Record decision]; documents deleted after.
-Other admin pages: reports, enquiries (read), taxonomy, places, users, simple counts, settings, audit log.
+Other admin pages: reports, taxonomy, places, users, settings, audit log. **Enquiry operations (added 2026-12-24):** the queue with "I'm on it", all enquiries, the enquiry timeline, assign and reassign, held enquiries, disputes, alerts, creator performance, reports and exports, deletion requests (`ARCHITECTURE-ENQUIRY-TRACKING.md` section 6.2).
 ```
 Wide: left menu, a table, and a detail panel.
 
@@ -532,7 +491,7 @@ A release past about a fifth of the card width (preview uses 22%) or a flick fas
 
 **Security.** Row-level security on every table (tests prove it). The service key only on the server. Input checked on the server with the same Zod rules as the browser. Content Security Policy, secure headers, cookies that are secure, HTTP-only and `SameSite=Lax`. Upload type checked from the file's first bytes, size limits, location data stripped. Rate limits (database function) plus Vercel firewall rules for floods. Honeypot field and Turnstile on sign-up, OTP and enquiry. `audit_log` for admin actions. Backups: Supabase Pro includes daily backups and point-in-time recovery is a paid add-on (both from my own knowledge, to be confirmed at setup; I will ask before adding anything paid). All secrets in environment variables, each documented in `.env.example`; only a short list may start with `NEXT_PUBLIC_`.
 
-**Privacy.** Collect the minimum. Aadhaar numbers are never collected or stored. ID files in a private store with short-lived links, deleted after the check. Creators' WhatsApp numbers and customers' phone numbers are private fields, shown only as in section 2.2. Consent text is versioned and stored with time and named recipients. Site counts keep no cookies and no personal data. Retention and deletion rules are written down for the lawyer review (India's DPDP Act). The cookie page lists the essential cookies and the two third parties (Turnstile, YouTube after a tap).
+**Privacy.** Collect the minimum. Aadhaar numbers are never collected or stored. ID files in a private store with short-lived links, deleted after the check. Creators' WhatsApp numbers and customers' phone numbers are private fields, shown only as in section 2.2. Consent text is versioned and stored with time and named recipients. Site counts keep no cookies and no personal data. Retention and deletion: business facts are kept permanently and the customer's personal details are anonymised after a set period or on request (`ARCHITECTURE-ENQUIRY-TRACKING.md` section 9), for the lawyer review (India's DPDP Act). The cookie page lists the essential cookies and the two third parties (Turnstile, YouTube after a tap).
 
 **Accessibility (WCAG 2.2 AA).** Semantic HTML; one `h1` per page; keyboard use everywhere; visible focus (the accent ring, 3:1 or better); targets at least 44 px (the standard asks for 24); a button alternative to every drag (the deck); focus traps in sheets and lightboxes, focus returns on close; labelled fields and inline errors; alt text on every photograph (a photo cannot be approved without it); live regions for the deck status and form results; reduced-motion support; sticky header and tray never hide the focused item; sign-in has no cognitive puzzle.
 
@@ -540,10 +499,10 @@ A release past about a fifth of the card width (preview uses 22%) or a flick fas
 
 | Kind | What |
 |---|---|
-| Unit (Vitest) | Zod schemas; enquiry rules (cap, duplicates, max 3, expiry times); state machines; consent versioning; money formatting (`₹1,25,000`); search parsing; deck queue; contrast table; About copy equals Appendix A with the three changes |
+| Unit (Vitest) | Zod schemas; enquiry rules (cap, duplicates, allowed status moves, reminder and follow-up timing); state machines; consent versioning; money formatting (`₹1,25,000`); search parsing; deck queue; contrast table; About copy equals Appendix A with the three changes |
 | Database (pgTAP) | every cell of the access table in 2.2; demo data refused in production; audit log is append-only |
 | Component | founder cards with 1 to 4 founders, long text, missing photo, with and without story; forms with errors |
-| End to end (Playwright) | phone and desktop sizes: browse, search, shortlist, compare, enquire with a dev OTP, creator onboarding, inbox, admin approval; every header, footer and menu link returns 200; both themes |
+| End to end (Playwright) | phone and desktop sizes: browse, search, shortlist, compare, enquire as a visitor, creator onboarding, creator workspace, admin approval and assignment; every header, footer and menu link returns 200; both themes |
 | Accessibility (axe) | all public pages in both themes at 375 px and 1440 px |
 | Speed (Lighthouse CI) | the budget in 8.1, run in `pnpm check:perf` |
 | Static checks | ESLint, Prettier, `tsc --noEmit`, `pnpm build` |

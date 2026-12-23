@@ -356,74 +356,7 @@
     flex: none;
   }
 
-  /* ---------- trust ---------- */
-  .tgrid {
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    margin: 0 -20px;
-    padding: 0 20px 6px;
-    scroll-padding-left: 20px;
-    list-style: none;
-    scrollbar-width: thin;
-    scrollbar-color: rgb(70 85 122 / 0.5) transparent;
-  }
-  @media (min-width: 561px) and (max-width: 900px) {
-    .tgrid {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      overflow: visible;
-      margin: 0;
-      padding: 0;
-      gap: 16px;
-    }
-  }
-  @media (min-width: 901px) {
-    .tgrid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 20px;
-      overflow: visible;
-      margin: 0;
-      padding: 0;
-    }
-  }
-  .tcard {
-    flex: 0 0 84%;
-    scroll-snap-align: start;
-    border: 1px solid var(--line);
-    border-radius: 6px;
-    padding: 20px;
-    background: var(--card);
-  }
-  @media (min-width: 561px) {
-    .tcard {
-      flex: none;
-      padding: 26px;
-    }
-  }
-  .tcard .lv {
-    margin: 0;
-    font-size: 12px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--accent-text);
-    font-weight: 500;
-  }
-  .tcard h3 {
-    font-family: var(--font-display);
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    font-size: 33px;
-    line-height: 1.05;
-    margin: 10px 0;
-  }
-  .tcard p.d {
-    margin: 0;
-    color: var(--muted);
-    font-size: 15px;
-  }
+  /* ---------- trust (the cards moved to trust.css) ---------- */
   .pledge {
     display: flex;
     flex-direction: column;

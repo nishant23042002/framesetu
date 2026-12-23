@@ -1,20 +1,28 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ArrowRightIcon, BrushIcon, CameraIcon, CheckCircleIcon, ScissorsIcon } from "@/components/ui/icons";
+import {
+  ArrowRightIcon,
+  BrushIcon,
+  CameraIcon,
+  CheckCircleIcon,
+  FilmIcon,
+  ScissorsIcon,
+} from "@/components/ui/icons";
 import {
   CONTACT_STEP,
   FLOWS,
-  type BookingField,
-  type BookingFlow,
-  type BookingStep,
-} from "@/config/booking-preview";
+  type EnquiryField,
+  type EnquiryFlow,
+  type EnquiryStep,
+} from "@/config/enquiry-preview";
+import { CONTACT_EVENT, readContact } from "@/lib/contact-memory";
 import { useShortlist } from "@/lib/shortlist/store";
 
-type FlowId = BookingFlow["id"];
+type FlowId = EnquiryFlow["id"];
 type Answers = Record<string, string | string[]>;
 
-export type BookingCopy = {
+export type EnquiryCopy = {
   eyebrow: string;
   title: string;
   lead: string;
@@ -44,25 +52,26 @@ export type BookingCopy = {
 };
 
 const TYPE_ICON: Record<FlowId, (p: React.SVGProps<SVGSVGElement>) => ReactNode> = {
-  wedding: CameraIcon,
-  bridal: BrushIcon,
+  photography: CameraIcon,
+  films: FilmIcon,
+  makeup: BrushIcon,
   salon: ScissorsIcon,
 };
 
 const asList = (v: string | string[] | undefined): string[] => (Array.isArray(v) ? v : v ? [v] : []);
 
-function isAnswered(f: BookingField, answers: Answers): boolean {
+function isAnswered(f: EnquiryField, answers: Answers): boolean {
   const v = answers[f.id];
   if (f.id === "mobile") return typeof v === "string" && v.replace(/\D/g, "").length === 10;
   if (f.id === "name") return typeof v === "string" && v.trim().length >= 2;
   return Array.isArray(v) ? v.length > 0 : Boolean(v && v.trim());
 }
 
-function stepIsDone(step: BookingStep, answers: Answers): boolean {
+function stepIsDone(step: EnquiryStep, answers: Answers): boolean {
   return step.fields.every((f) => f.optional || isAnswered(f, answers));
 }
 
-function show(f: BookingField, v: string | string[] | undefined): string {
+function show(f: EnquiryField, v: string | string[] | undefined): string {
   if (!v || (Array.isArray(v) && v.length === 0)) return "";
   if (f.kind === "date") {
     const d = new Date(`${v as string}T00:00:00`);
@@ -83,13 +92,14 @@ function today(): string {
 }
 
 /**
- * The booking preview (How it works): how a visitor books a service. They choose what they need, answer a few
- * related questions at a time (what and when, where, which package, who they are), and watch their booking take
- * shape on a ticket beside the form, with the creator they shortlisted to book with. It is a preview: answers
- * live only in this page and are never saved or sent, and the final button is switched off and says so. Booking
- * is built in M4a (feature switch `bookings`).
+ * The enquiry preview (How it works): how a visitor asks a creator for a service. They choose what they need,
+ * answer a few related questions at a time (what and when, where, budget and needs, who they are), and watch
+ * their enquiry take shape on a ticket beside the form, with the creator they shortlisted it is for. The
+ * creator then contacts them directly. It is a preview: answers live only in this page and are never saved or
+ * sent, and the final button is switched off and says so. Sending enquiries is built in M4a (feature switch
+ * `enquiries`).
  */
-export function BookingPreview({ copy, towns }: { copy: BookingCopy; towns: string[] }) {
+export function EnquiryPreview({ copy, towns }: { copy: EnquiryCopy; towns: string[] }) {
   const base = useId();
   const [flowId, setFlowId] = useState<FlowId | null>(null);
   const [screen, setScreen] = useState(-1); // -1: choose the service; 0..n-1: the steps; n: review
@@ -103,10 +113,30 @@ export function BookingPreview({ copy, towns }: { copy: BookingCopy; towns: stri
   const moved = useRef(false);
   const shortlist = useShortlist();
 
+  // Someone who signed in has already given a mobile number and maybe an email: fill them in, without
+  // overwriting anything they have typed here.
+  useEffect(() => {
+    const fill = () => {
+      const c = readContact();
+      if (!c) return;
+      setAnswers((a) => ({
+        ...a,
+        mobile: typeof a.mobile === "string" && a.mobile.trim() ? a.mobile : c.phone,
+        email: typeof a.email === "string" && a.email.trim() ? a.email : c.email,
+      }));
+    };
+    const id = window.requestAnimationFrame(fill);
+    window.addEventListener(CONTACT_EVENT, fill);
+    return () => {
+      window.cancelAnimationFrame(id);
+      window.removeEventListener(CONTACT_EVENT, fill);
+    };
+  }, []);
+
   const flow = FLOWS.find((f) => f.id === flowId) ?? null;
   const steps = flow ? [...flow.steps, CONTACT_STEP] : [];
   const reviewAt = steps.length;
-  const step = screen >= 0 && screen < reviewAt ? (steps[screen] as BookingStep) : null;
+  const step = screen >= 0 && screen < reviewAt ? (steps[screen] as EnquiryStep) : null;
   const done = step ? stepIsDone(step, answers) : true;
   const chosen =
     shortlist.find((c) => c.id === creatorId) ?? (shortlist.length === 1 ? shortlist[0] : undefined);
@@ -125,7 +155,8 @@ export function BookingPreview({ copy, towns }: { copy: BookingCopy; towns: stri
     setScreen(to);
   };
   const clear = () => {
-    setAnswers({});
+    const c = readContact();
+    setAnswers(c ? { mobile: c.phone, email: c.email } : {});
     setOtherTown(false);
     setCreatorId(null);
     setAgreed(false);
@@ -159,7 +190,7 @@ export function BookingPreview({ copy, towns }: { copy: BookingCopy; towns: stri
     onPick: () => void,
     onClear?: () => void,
   ) => (
-    <label key={key} className="bk-chip">
+    <label key={key} className="eq-chip">
       <input
         type={multi ? "checkbox" : "radio"}
         name={name}
@@ -174,21 +205,21 @@ export function BookingPreview({ copy, towns }: { copy: BookingCopy; towns: stri
     </label>
   );
 
-  const renderField = (f: BookingField): ReactNode => {
+  const renderField = (f: EnquiryField): ReactNode => {
     const id = `${base}-${f.id}`;
     const v = answers[f.id];
     const label = (
       <>
         {f.label}
-        {f.optional ? <span className="bk-opt-tag"> · {copy.optional}</span> : null}
+        {f.optional ? <span className="eq-opt-tag"> · {copy.optional}</span> : null}
       </>
     );
     if (f.kind === "choice" || f.kind === "multi") {
       const multi = f.kind === "multi";
       return (
-        <fieldset className="bk-f" key={f.id}>
+        <fieldset className="eq-f" key={f.id}>
           <legend>{label}</legend>
-          <div className="bk-opts">
+          <div className="eq-opts">
             {(f.options ?? []).map((o) =>
               chip(
                 o,
@@ -208,9 +239,9 @@ export function BookingPreview({ copy, towns }: { copy: BookingCopy; towns: stri
       const typed = typeof v === "string" ? v : "";
       const other = otherTown || (typed !== "" && !towns.includes(typed));
       return (
-        <fieldset className="bk-f" key={f.id}>
+        <fieldset className="eq-f" key={f.id}>
           <legend>{label}</legend>
-          <div className="bk-opts">
+          <div className="eq-opts">
             {towns.map((t) =>
               chip(t, id, t, !other && typed === t, false, () => {
                 setOtherTown(false);
@@ -224,7 +255,7 @@ export function BookingPreview({ copy, towns }: { copy: BookingCopy; towns: stri
           </div>
           {other || towns.length === 0 ? (
             <input
-              className="bk-in bk-other"
+              className="eq-in eq-other"
               type="text"
               autoComplete="address-level2"
               aria-label={copy.otherTownPlaceholder}
@@ -238,12 +269,12 @@ export function BookingPreview({ copy, towns }: { copy: BookingCopy; towns: stri
     }
     if (f.kind === "date") {
       return (
-        <div className="bk-f" key={f.id}>
+        <div className="eq-f" key={f.id}>
           <label htmlFor={id}>{label}</label>
           <input
             id={id}
             type="date"
-            className="bk-in"
+            className="eq-in"
             min={today()}
             value={(v as string) ?? ""}
             onChange={(e) => set(f.id, e.target.value)}
@@ -251,23 +282,46 @@ export function BookingPreview({ copy, towns }: { copy: BookingCopy; towns: stri
         </div>
       );
     }
-    return (
-      <div className="bk-f" key={f.id}>
-        <label htmlFor={id}>{label}</label>
-        <div className={f.kind === "tel" ? "bk-tel" : undefined}>
-          {f.kind === "tel" ? <span aria-hidden="true">+91</span> : null}
-          <input
+    if (f.kind === "textarea") {
+      return (
+        <div className="eq-f" key={f.id}>
+          <label htmlFor={id}>{label}</label>
+          <textarea
             id={id}
-            className="bk-in"
-            type={f.kind === "tel" ? "tel" : "text"}
-            inputMode={f.kind === "tel" ? "numeric" : undefined}
-            autoComplete={f.id === "name" ? "name" : f.id === "mobile" ? "tel-national" : "off"}
+            className="eq-in eq-ta"
+            rows={3}
             placeholder={f.placeholder}
             value={(v as string) ?? ""}
             onChange={(e) => set(f.id, e.target.value)}
           />
         </div>
-        {f.hint ? <p className="bk-hint">{f.hint}</p> : null}
+      );
+    }
+    return (
+      <div className="eq-f" key={f.id}>
+        <label htmlFor={id}>{label}</label>
+        <div className={f.kind === "tel" ? "eq-tel" : undefined}>
+          {f.kind === "tel" ? <span aria-hidden="true">+91</span> : null}
+          <input
+            id={id}
+            className="eq-in"
+            type={f.kind === "tel" ? "tel" : f.id === "email" ? "email" : "text"}
+            inputMode={f.kind === "tel" ? "numeric" : undefined}
+            autoComplete={
+              f.id === "name"
+                ? "name"
+                : f.id === "mobile"
+                  ? "tel-national"
+                  : f.id === "email"
+                    ? "email"
+                    : "off"
+            }
+            placeholder={f.placeholder}
+            value={(v as string) ?? ""}
+            onChange={(e) => set(f.id, e.target.value)}
+          />
+        </div>
+        {f.hint ? <p className="eq-hint">{f.hint}</p> : null}
       </div>
     );
   };
@@ -281,45 +335,45 @@ export function BookingPreview({ copy, towns }: { copy: BookingCopy; towns: stri
 
   return (
     <div
-      className="bk"
+      className="eq"
       ref={root}
       data-screen={screen === -1 ? "type" : screen === reviewAt ? "review" : "step"}
     >
-      <header className="bk-head">
+      <header className="eq-head">
         <p className="type-eyebrow">{copy.eyebrow}</p>
-        <p className="bk-note">{copy.note}</p>
+        <p className="eq-note">{copy.note}</p>
         {flow ? (
-          <div className="bk-prog-wrap">
-            <div className="bk-prog" aria-hidden="true">
+          <div className="eq-prog-wrap">
+            <div className="eq-prog" aria-hidden="true">
               {Array.from({ length: reviewAt + 1 }, (_, i) => (
                 <i key={i} className={i <= screen ? "on" : ""} />
               ))}
             </div>
-            <p className="bk-prog-t" role="status" aria-live="polite">
+            <p className="eq-prog-t" role="status" aria-live="polite">
               {progressText}
             </p>
           </div>
         ) : null}
       </header>
 
-      <div className="bk-grid">
-        <div className="bk-main">
-          <div className="bk-screen" key={`${flowId}-${screen}`} data-dir={dir}>
+      <div className="eq-grid">
+        <div className="eq-main">
+          <div className="eq-screen" key={`${flowId}-${screen}`} data-dir={dir}>
             {screen === -1 ? (
               <>
-                <h3 className="bk-h" ref={heading} tabIndex={-1}>
+                <h3 className="eq-h" ref={heading} tabIndex={-1}>
                   {copy.title}
                 </h3>
-                <p className="bk-lead">{copy.lead}</p>
-                <div className="bk-types" role="group" aria-label={copy.tabsLabel}>
+                <p className="eq-lead">{copy.lead}</p>
+                <div className="eq-types" role="group" aria-label={copy.tabsLabel}>
                   {FLOWS.map((f) => {
                     const Icon = TYPE_ICON[f.id];
                     return (
-                      <button key={f.id} type="button" className="bk-type" onClick={() => pick(f.id)}>
-                        <span className="bk-ti" aria-hidden="true">
+                      <button key={f.id} type="button" className="eq-type" onClick={() => pick(f.id)}>
+                        <span className="eq-ti" aria-hidden="true">
                           <Icon />
                         </span>
-                        <span className="bk-tt">
+                        <span className="eq-tt">
                           <b>{copy.types[f.id]}</b>
                           <em>{f.tag}</em>
                         </span>
@@ -339,21 +393,21 @@ export function BookingPreview({ copy, towns }: { copy: BookingCopy; towns: stri
                   if (done) go(screen + 1);
                 }}
               >
-                <h3 className="bk-h" ref={heading} tabIndex={-1}>
+                <h3 className="eq-h" ref={heading} tabIndex={-1}>
                   {step.title}
                 </h3>
-                <p className="bk-lead">{step.lead}</p>
-                <div className="bk-fields">{step.fields.map(renderField)}</div>
-                {!done ? <p className="bk-need">{copy.needMore}</p> : null}
-                <div className="bk-actions">
+                <p className="eq-lead">{step.lead}</p>
+                <div className="eq-fields">{step.fields.map(renderField)}</div>
+                {!done ? <p className="eq-need">{copy.needMore}</p> : null}
+                <div className="eq-actions">
                   <button
                     type="button"
-                    className="bk-back"
+                    className="eq-back"
                     onClick={() => (screen === 0 ? reset() : go(screen - 1))}
                   >
                     {copy.back}
                   </button>
-                  <button type="submit" className="bk-next" disabled={!done}>
+                  <button type="submit" className="eq-next" disabled={!done}>
                     {screen === steps.length - 1 ? copy.reviewBtn : copy.next}
                     <ArrowRightIcon aria-hidden="true" />
                   </button>
@@ -363,18 +417,18 @@ export function BookingPreview({ copy, towns }: { copy: BookingCopy; towns: stri
 
             {screen === reviewAt && flow ? (
               <div>
-                <h3 className="bk-h" ref={heading} tabIndex={-1}>
+                <h3 className="eq-h" ref={heading} tabIndex={-1}>
                   {copy.review}
                 </h3>
-                <p className="bk-lead">{copy.reviewLead}</p>
-                <fieldset className="bk-f bk-pick">
+                <p className="eq-lead">{copy.reviewLead}</p>
+                <fieldset className="eq-f eq-pick">
                   <legend>{copy.chooseCreator}</legend>
                   {shortlist.length === 0 ? (
-                    <p className="bk-hint">{copy.noCreator}</p>
+                    <p className="eq-hint">{copy.noCreator}</p>
                   ) : (
-                    <div className="bk-opts">
+                    <div className="eq-opts">
                       {shortlist.map((c) => (
-                        <label key={c.id} className="bk-chip bk-who">
+                        <label key={c.id} className="eq-chip eq-who">
                           <input
                             type="radio"
                             name={`${base}-creator`}
@@ -390,18 +444,18 @@ export function BookingPreview({ copy, towns }: { copy: BookingCopy; towns: stri
                     </div>
                   )}
                 </fieldset>
-                <label className="bk-consent">
+                <label className="eq-consent">
                   <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
                   <span>{copy.consent}</span>
                 </label>
-                <button type="button" disabled aria-disabled="true" className="bk-send">
+                <button type="button" disabled aria-disabled="true" className="eq-send">
                   {copy.button}
                 </button>
-                <div className="bk-actions">
-                  <button type="button" className="bk-back" onClick={() => go(reviewAt - 1)}>
+                <div className="eq-actions">
+                  <button type="button" className="eq-back" onClick={() => go(reviewAt - 1)}>
                     {copy.back}
                   </button>
-                  <button type="button" className="bk-back" onClick={reset}>
+                  <button type="button" className="eq-back" onClick={reset}>
                     {copy.startOver}
                   </button>
                 </div>
@@ -410,20 +464,20 @@ export function BookingPreview({ copy, towns }: { copy: BookingCopy; towns: stri
           </div>
         </div>
 
-        <aside className="bk-ticket" data-show={screen === reviewAt} aria-label={copy.summary}>
-          <div className="bk-ticket-top">
-            <p className="bk-ticket-k">{copy.summary}</p>
-            <p className="bk-ticket-t">{flow ? copy.types[flow.id] : copy.summaryEmpty}</p>
+        <aside className="eq-ticket" data-show={screen === reviewAt} aria-label={copy.summary}>
+          <div className="eq-ticket-top">
+            <p className="eq-ticket-k">{copy.summary}</p>
+            <p className="eq-ticket-t">{flow ? copy.types[flow.id] : copy.summaryEmpty}</p>
           </div>
-          <ul className="bk-rows">
+          <ul className="eq-rows">
             {rows.map(({ f, si }) => {
               const text = show(f, answers[f.id]);
               return (
-                <li key={f.id} className={text ? "bk-row filled" : "bk-row"}>
-                  <span className="bk-rl">{f.label}</span>
-                  <span className="bk-rv">{text || "—"}</span>
+                <li key={f.id} className={text ? "eq-row filled" : "eq-row"}>
+                  <span className="eq-rl">{f.label}</span>
+                  <span className="eq-rv">{text || "—"}</span>
                   {screen === reviewAt ? (
-                    <button type="button" className="bk-edit" onClick={() => go(si)}>
+                    <button type="button" className="eq-edit" onClick={() => go(si)}>
                       {copy.edit}
                       <span className="sr-only"> {f.label}</span>
                     </button>
@@ -432,15 +486,15 @@ export function BookingPreview({ copy, towns }: { copy: BookingCopy; towns: stri
               );
             })}
           </ul>
-          <div className="bk-to">
-            <p className="bk-ticket-k">{copy.recipients}</p>
-            <div className={chosen ? "bk-by filled" : "bk-by"}>
-              <span className="bk-av" style={chosen ? { background: chosen.art } : undefined}>
+          <div className="eq-to">
+            <p className="eq-ticket-k">{copy.recipients}</p>
+            <div className={chosen ? "eq-by filled" : "eq-by"}>
+              <span className="eq-av" style={chosen ? { background: chosen.art } : undefined}>
                 {chosen ? <CheckCircleIcon aria-hidden="true" /> : null}
               </span>
-              <span className="bk-sn">{chosen ? chosen.name : "—"}</span>
+              <span className="eq-sn">{chosen ? chosen.name : "—"}</span>
             </div>
-            <p className="bk-hint">
+            <p className="eq-hint">
               {chosen ? copy.creatorNote : shortlist.length ? copy.chooseCreator : copy.noCreator}
             </p>
           </div>
