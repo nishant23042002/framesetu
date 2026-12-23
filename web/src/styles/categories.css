@@ -96,20 +96,6 @@
     0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent),
     var(--shadow-panel);
 }
-/* Each chapter is tinted with its own picture's colours. */
-.chap-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--art);
-  opacity: 0.1;
-  pointer-events: none;
-}
-[data-theme="dark"] .chap-card::before {
-  opacity: 0.18;
-}
-
 /* The picture: a tall rectangle. */
 .chap-art {
   position: relative;
