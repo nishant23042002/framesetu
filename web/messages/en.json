@@ -133,11 +133,14 @@
     },
     "categories": {
       "eyebrow": "Browse by category",
-      "title": "Four worlds, one frame.",
+      "titleBefore": "Four",
+      "titleEm": "worlds,",
+      "titleAfter": "one frame.",
       "sub": "From weddings and bridal looks to a quiet hair spa, find the right kind of creator.",
       "of": "{n} / {total}",
-      "open": "See {name} creators",
-      "preview": "See {name} work in the inspiration feed"
+      "cta": "Explore {name}",
+      "count": "{n} services",
+      "servicesOf": "{name} services"
     },
     "styles": {
       "eyebrow": "Discover by style",

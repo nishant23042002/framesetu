@@ -64,3 +64,12 @@
   --gh-3: #e8708a;
   --golden-hour: linear-gradient(100deg, var(--gh-1) 0%, var(--gh-2) 52%, var(--gh-3) 100%);
 }
+
+/* One shadow for every card on the site, so they all sit the same height above the page: a soft, short drop
+   (--shadow-card), a bit more when lifted by hover or when it is the card in front (--shadow-lift), and the
+   large panels that stack (--shadow-panel). The inset line is the card's bright top edge. */
+:root {
+  --shadow-card: 0 8px 18px -15px rgb(10 18 36 / 0.34);
+  --shadow-lift: 0 16px 30px -22px rgb(10 18 36 / 0.46);
+  --shadow-panel: 0 -4px 14px -12px rgb(10 18 36 / 0.18), 0 12px 24px -20px rgb(10 18 36 / 0.26);
+}

@@ -8,6 +8,7 @@
 @import "./home.css";
 @import "./hero.css";
 @import "./feed.css";
+@import "./categories.css";
 @import "./about.css";
 
 /* Mode is chosen by the data-theme attribute on <html>, not by the phone's setting. */

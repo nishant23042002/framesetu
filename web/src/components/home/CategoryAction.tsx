@@ -1,18 +1,29 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { useExplore } from "./ExploreContext";
 
-export function CategoryAction({ slug, label }: { slug: string; label: string }) {
+/** Shows one category in the inspiration feed: sets the feed's filter and scrolls down to it. */
+export function CategoryAction({
+  slug,
+  className,
+  children,
+}: {
+  slug: string;
+  className?: string;
+  children: ReactNode;
+}) {
   const { setCategory } = useExplore();
   return (
     <button
       type="button"
-      className="absolute inset-0 z-[3] cursor-pointer"
-      aria-label={label}
+      className={className}
       onClick={() => {
         setCategory(slug);
         document.getElementById("feed")?.scrollIntoView({ behavior: "smooth", block: "start" });
       }}
-    />
+    >
+      {children}
+    </button>
   );
 }

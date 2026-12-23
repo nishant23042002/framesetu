@@ -592,9 +592,7 @@
   width: calc(var(--cw) * 1%);
   border-radius: 28px;
   overflow: hidden;
-  box-shadow:
-    0 14px 24px -16px rgb(10 18 36 / 0.5),
-    0 3px 8px -3px rgb(10 18 36 / 0.2);
+  box-shadow: var(--shadow-card);
   will-change: transform, opacity;
   transform-origin: 50% 100%;
   backface-visibility: hidden;
@@ -620,9 +618,7 @@
   }
 }
 .dcard.on {
-  box-shadow:
-    0 34px 50px -28px rgb(10 18 36 / 0.62),
-    0 10px 22px -10px rgb(10 18 36 / 0.28);
+  box-shadow: var(--shadow-lift);
 }
 /* A fine hairline and a bright top edge, like the rim of a print. */
 .dcard::after {

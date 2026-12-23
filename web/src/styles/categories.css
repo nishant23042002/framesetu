@@ -1,0 +1,362 @@
+/*
+ * Browse by category: four chapters, one for each world on the site. Each is a large card that holds a tall
+ * portrait picture and the words about that world (its name, how many services, every service by name, and
+ * a way in). The cards stack as you scroll: each one slides up and over the one before it, which stays
+ * behind it as a thin edge, so the four read as a deck of chapters. Pure CSS (position: sticky).
+ *
+ * The card is never taller than the screen (a sticky card taller than the screen would hide its foot), so
+ * its height comes from the screen's height; the picture takes whatever room the words leave, and on a
+ * wide screen (from 600px) it is a fixed tall column beside the words, alternating sides.
+ */
+
+.cats-sec {
+  position: relative;
+  isolation: isolate;
+  overflow-x: clip;
+}
+.cats-sec::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(52% 30% at 6% 0%, color-mix(in srgb, var(--gh-1) 38%, transparent), transparent 72%),
+    radial-gradient(
+      46% 26% at 100% 100%,
+      color-mix(in srgb, var(--platinum) 26%, transparent),
+      transparent 72%
+    );
+}
+[data-theme="dark"] .cats-sec::before {
+  background:
+    radial-gradient(52% 30% at 6% 0%, color-mix(in srgb, var(--gh-2) 11%, transparent), transparent 72%),
+    radial-gradient(46% 26% at 100% 100%, color-mix(in srgb, #3b5bff 11%, transparent), transparent 72%);
+}
+.cats-sec .type-h2 em {
+  font-family: var(--font-accent);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  font-size: 1.08em;
+  padding-right: 0.05em;
+  background: linear-gradient(100deg, #b45f17, #c23d5b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+[data-theme="dark"] .cats-sec .type-h2 em {
+  background: var(--golden-hour);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* ---------- the stack ---------- */
+.chaps {
+  --stick: 70px; /* the header's height and a little air */
+  --step: 12px; /* how much of each card behind shows as an edge */
+  --dock: 96px; /* room kept clear at the foot for the phone's bottom bar */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 561px) {
+  .chaps {
+    --stick: 92px;
+    --step: 16px;
+  }
+}
+@media (min-width: 640px) {
+  .chaps {
+    --dock: 0px;
+  }
+}
+.chap {
+  position: sticky;
+  top: calc(var(--stick) + var(--i) * var(--step));
+  margin-bottom: 28px;
+}
+.chap:last-child {
+  margin-bottom: 0;
+}
+.chap-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  height: calc(
+    100svh - var(--stick) - 3 * var(--step) - var(--dock) - 12px - env(safe-area-inset-bottom, 0px)
+  );
+  min-height: 440px;
+  max-height: 700px;
+  overflow: hidden;
+  border-radius: 30px;
+  background-color: var(--card);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent),
+    var(--shadow-panel);
+}
+/* Each chapter is tinted with its own picture's colours. */
+.chap-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--art);
+  opacity: 0.1;
+  pointer-events: none;
+}
+[data-theme="dark"] .chap-card::before {
+  opacity: 0.18;
+}
+
+/* The picture: a tall rectangle. */
+.chap-art {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 10px 10px 0;
+  overflow: hidden;
+  border-radius: 22px;
+  background-color: #1b2748;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset;
+}
+.chap-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.18),
+    inset 0 1px 0 rgb(255 255 255 / 0.4);
+  pointer-events: none;
+}
+.chap-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(10 6 16 / 0.34), transparent 36%);
+}
+.chap-chip {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px 7px 10px;
+  border-radius: 999px;
+  background: rgb(10 18 36 / 0.4);
+  border: 1px solid rgb(255 255 255 / 0.26);
+  color: #fff;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+}
+.chap-chip svg {
+  width: 16px;
+  height: 16px;
+  color: var(--gh-1);
+}
+
+/* The words. */
+.chap-body {
+  flex: none;
+  padding: 18px 20px 20px;
+}
+.chap-no {
+  display: none;
+  margin: 0;
+}
+.chap-nm {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.7rem, 8vw, 2.1rem);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.chap-count {
+  margin: 8px 0 0;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+/* On a phone the services are one row you can swipe, so the words stay short and the picture stays tall. */
+.chap-tags {
+  display: flex;
+  gap: 6px;
+  margin: 14px -20px 0;
+  padding: 0 20px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 28px), transparent);
+}
+.chap-tags::-webkit-scrollbar {
+  display: none;
+}
+.chap-tags:focus-visible {
+  outline: 3px solid var(--gh-2);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+.chap-tags li {
+  flex: none;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent);
+  font-size: 12.5px;
+  line-height: 1.2;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.chap-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 16px;
+  padding: 0 8px 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 180ms ease;
+}
+.chap-cta svg {
+  flex: none;
+  box-sizing: content-box;
+  width: 18px;
+  height: 18px;
+  padding: 10px;
+  border-radius: 50%;
+  background: var(--golden-hour);
+  color: #0a1226;
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.chap-cta:active {
+  transform: scale(0.98);
+}
+.chap-cta:focus-visible {
+  outline: 3px solid var(--gh-2);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .chap-cta:hover svg {
+    transform: translateX(3px);
+  }
+}
+
+/* ---------- tablet ---------- */
+@media (min-width: 561px) {
+  .chap-card {
+    border-radius: 36px;
+  }
+  .chap-art {
+    margin: 12px 12px 0;
+    border-radius: 26px;
+  }
+  .chap-body {
+    padding: 24px 32px 28px;
+  }
+  .chap-nm {
+    font-size: 2.6rem;
+  }
+  .chap-tags {
+    margin-inline: -32px;
+    padding-inline: 32px;
+  }
+  .chap-cta {
+    width: auto;
+    min-width: 280px;
+  }
+}
+
+/* ---------- from 600px: a tall picture beside the words, alternating sides ---------- */
+@media (min-width: 600px) {
+  .chap-card {
+    flex-direction: row;
+    height: min(620px, calc(100svh - var(--stick) - 3 * var(--step) - 20px));
+    min-height: 480px;
+  }
+  .chap-r .chap-card {
+    flex-direction: row-reverse;
+  }
+  .chap-art {
+    flex: 0 0 min(40%, 460px);
+    margin: 14px;
+    border-radius: 28px;
+  }
+  .chap-body {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 40px clamp(32px, 5vw, 72px);
+  }
+  /* The number, large and drawn only as an outline. */
+  .chap-no {
+    display: block;
+    margin: 0 0 6px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(5rem, 9vw, 8.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px color-mix(in srgb, var(--ink) 26%, transparent);
+    font-variant-numeric: tabular-nums;
+  }
+  .chap-nm {
+    font-size: clamp(2.6rem, 4.4vw, 4.2rem);
+    max-width: 10em;
+  }
+  .chap-count {
+    margin-top: 14px;
+    font-size: 12px;
+  }
+  /* All the services, wrapped, as soft pills. */
+  .chap-tags {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 22px 0 0;
+    padding: 0;
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+    max-width: 34em;
+  }
+  .chap-tags li {
+    padding: 8px 15px;
+    font-size: 14px;
+    white-space: normal;
+  }
+  .chap-cta {
+    align-self: flex-start;
+    width: auto;
+    min-width: min(300px, 100%);
+    margin-top: 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chap-cta,
+  .chap-cta svg {
+    transition: none !important;
+  }
+}

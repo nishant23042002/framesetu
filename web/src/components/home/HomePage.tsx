@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ButtonLink, buttonClass } from "@/components/ui/Button";
 import {
@@ -9,6 +10,7 @@ import {
   FilmIcon,
   PinIcon,
   ScissorsIcon,
+  SparklesIcon,
   VerifiedIcon,
 } from "@/components/ui/icons";
 import { isDevLike } from "@/config/env";
@@ -26,6 +28,15 @@ import { SaveButton } from "./SaveButton";
 import { StylesRow } from "./StylesRow";
 import { CategoryAction } from "./CategoryAction";
 import { ExploreProvider } from "./ExploreContext";
+
+/** The logo's icon for a category, by its address: camera, film, brush, scissors. */
+function categoryIcon(slug: string) {
+  if (slug.includes("photo")) return CameraIcon;
+  if (slug.includes("film") || slug.includes("video")) return FilmIcon;
+  if (slug.includes("beauty") || slug.includes("makeup")) return BrushIcon;
+  if (slug.includes("salon")) return ScissorsIcon;
+  return SparklesIcon;
+}
 
 /**
  * The home page, in the order of the approved preview: hero (style deck and search), inspiration feed,
@@ -171,52 +182,78 @@ export async function HomePage({ variant }: { variant: number }) {
 
       {/* ---------------- categories ---------------- */}
       {data.sections.categories ? (
-        <section id="categories" aria-labelledby="categories-h" className="sec">
+        <section id="categories" aria-labelledby="categories-h" className="sec cats-sec">
           <div className="wrap">
             <div className="sec-h" data-reveal>
               <div>
                 <p className="type-eyebrow">{t("home.categories.eyebrow")}</p>
                 <h2 id="categories-h" className="type-h2">
-                  {t("home.categories.title")}
+                  {t("home.categories.titleBefore")} <em>{t("home.categories.titleEm")}</em>{" "}
+                  {t("home.categories.titleAfter")}
                 </h2>
               </div>
               <p className="sub">{t("home.categories.sub")}</p>
             </div>
-            <ul className="cats" data-reveal="stagger">
-              {data.categories.map((c, i) => (
-                <li
-                  key={c.id}
-                  className={discover || data.sections.feed ? "cat frame is-link" : "cat frame"}
-                  style={{ background: c.art }}
-                >
-                  {discover ? (
-                    <Link
-                      className="absolute inset-0 z-[3]"
-                      href={path(`/c/${c.slug}`)}
-                      aria-label={t("home.categories.open", { name: c.name })}
-                    />
-                  ) : data.sections.feed ? (
-                    <CategoryAction slug={c.slug} label={t("home.categories.preview", { name: c.name })} />
-                  ) : null}
-                  <span className="scrim" aria-hidden="true" />
-                  <p className="num" aria-hidden="true">
-                    {t("home.categories.of", {
-                      n: String(i + 1).padStart(2, "0"),
-                      total: String(data.categories.length).padStart(2, "0"),
-                    })}
-                  </p>
-                  <span className="bt">
-                    <h3 className="nm">{c.name}</h3>
-                    <p className="sv">{c.services.join(" · ")}</p>
-                  </span>
-                  {discover || data.sections.feed ? (
-                    <span className="go" aria-hidden="true">
-                      <ArrowRightIcon />
-                    </span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
+            <ol className="chaps">
+              {data.categories.map((c, i) => {
+                const Icon = categoryIcon(c.slug);
+                const label = t("home.categories.cta", { name: c.name });
+                const cta =
+                  discover || data.sections.feed ? (
+                    discover ? (
+                      <Link className="chap-cta" href={path(`/c/${c.slug}`)}>
+                        {label}
+                        <ArrowRightIcon aria-hidden="true" />
+                      </Link>
+                    ) : (
+                      <CategoryAction slug={c.slug} className="chap-cta">
+                        {label}
+                        <ArrowRightIcon aria-hidden="true" />
+                      </CategoryAction>
+                    )
+                  ) : null;
+                const no = String(i + 1).padStart(2, "0");
+                return (
+                  <li
+                    key={c.id}
+                    className={i % 2 === 1 ? "chap chap-r" : "chap"}
+                    style={{ "--i": i, "--art": c.art } as CSSProperties}
+                  >
+                    <div className="chap-card">
+                      <div className="chap-art" style={{ background: c.art }}>
+                        <span className="chap-scrim" aria-hidden="true" />
+                        <span className="chap-chip" aria-hidden="true">
+                          <Icon />
+                          {t("home.categories.of", {
+                            n: no,
+                            total: String(data.categories.length).padStart(2, "0"),
+                          })}
+                        </span>
+                      </div>
+                      <div className="chap-body">
+                        <p className="chap-no" aria-hidden="true">
+                          {no}
+                        </p>
+                        <h3 className="chap-nm">{c.name}</h3>
+                        <p className="chap-count">
+                          {t("home.categories.count", { n: String(c.services.length) })}
+                        </p>
+                        <ul
+                          className="chap-tags"
+                          tabIndex={0}
+                          aria-label={t("home.categories.servicesOf", { name: c.name })}
+                        >
+                          {c.services.map((sv) => (
+                            <li key={sv}>{sv}</li>
+                          ))}
+                        </ul>
+                        {cta}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
           </div>
         </section>
       ) : null}
