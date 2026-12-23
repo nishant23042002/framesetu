@@ -215,10 +215,10 @@ test.describe("header on phones", () => {
     await expect(page.locator("dialog")).toHaveCount(0);
   });
 
-  test("the sample tab bar has four tabs and no Our Story", async ({ page }) => {
+  test("the sample tab bar has five tabs and no Our Story", async ({ page }) => {
     await page.goto("/dev/styleguide");
     const tabs = page.getByRole("navigation", { name: "Quick links (sample)" });
-    await expect(tabs.getByRole("link")).toHaveText(["Home", "Search", "Shortlist", "Join"]);
+    await expect(tabs.getByRole("link")).toHaveText(["Home", "Styles", "Search", "Shortlist", "Join"]);
   });
 });
 

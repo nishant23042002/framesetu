@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type CSSProperties, type MouseEvent } from "react";
+import { useEffect, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
 import { BookmarkIcon, HomeIcon, PaletteIcon, SearchIcon, UserPlusIcon } from "@/components/ui/icons";
 import { useShortlist } from "@/lib/shortlist/store";
 
@@ -58,6 +58,14 @@ export function TabDock({
   const [hash, setHash] = useState("");
   const [tap, setTap] = useState<{ id: string; at: string } | null>(null);
   const count = useShortlist().length;
+  // The server cannot know which page the visitor is really on (the home page is served from a hidden
+  // address), so the photo is drawn only once the browser has taken over. False on the server and while
+  // hydrating, true after: no mismatch, and the photo ejects as the page settles.
+  const ready = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   useEffect(() => {
     const read = () => setHash(window.location.hash);
@@ -73,7 +81,7 @@ export function TabDock({
   const fragOn = items.findIndex((item) => frag(item) && onPath(item) && hash === `#${frag(item)}`);
   const matches = items.map((item, i) => (frag(item) ? i === fragOn : onPath(item) && fragOn < 0));
   const found = items.findIndex((item) => item.id === tapped);
-  const index = found >= 0 ? found : matches.indexOf(true);
+  const index = !ready ? -1 : found >= 0 ? found : matches.indexOf(true);
 
   // A static tab (its page is not built yet) scrolls to its section when this page has it, else does nothing.
   function press(item: DockItem, event: MouseEvent<HTMLAnchorElement>) {

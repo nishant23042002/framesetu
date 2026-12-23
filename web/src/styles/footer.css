@@ -62,11 +62,16 @@
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.01em;
-  background: var(--golden-hour);
+  background: linear-gradient(100deg, #b45f17, #c23d5b);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
   padding-right: 0.08em;
+}
+[data-theme="dark"] .ft-big em {
+  background: var(--golden-hour);
+  -webkit-background-clip: text;
+  background-clip: text;
 }
 .ft-big em::after {
   content: "";
