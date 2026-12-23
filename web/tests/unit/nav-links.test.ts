@@ -69,7 +69,7 @@ describe("links never point at a page that does not exist", () => {
       shortlist: true,
       discover: false,
       creatorSignup: false,
-      enquiries: false,
+      bookings: false,
       legalPages: false,
     });
   });

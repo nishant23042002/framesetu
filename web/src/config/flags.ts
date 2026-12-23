@@ -8,12 +8,12 @@
  *   homeSections, ourStory, shortlist  M2a   (home page sections, /about, shortlist tray)
  *   discover                           M2b   (/discover, search, category, style and place pages)
  *   creatorSignup                      M3a   (/join and the creator area)
- *   enquiries                          M4a   (Get a quote, Compare, enquiry flow)
+ *   bookings                           M4a   (Compare, Book now, the booking flow)
  *   legalPages                         M5b   (terms, privacy, cookies, trust, report, contact, faq)
  *
  * /sign-in (built in M1b) has no switch because it has no menu link: nobody needs an account to
- * browse. Later flows send people there (Join as a Creator in M3a, sending an enquiry in M4a, My
- * enquiries in M4b), and in development the home page's developer panel links to it.
+ * browse. Later flows send people there (Join as a Creator in M3a, making a booking in M4a, My
+ * bookings in M4b), and in development the home page's developer panel links to it.
  */
 export const features = {
   homeSections: true,
@@ -21,7 +21,7 @@ export const features = {
   shortlist: true,
   discover: false,
   creatorSignup: false,
-  enquiries: false,
+  bookings: false,
   legalPages: false,
 } as const;
 
@@ -35,6 +35,6 @@ export const allFeaturesOn: Features = {
   shortlist: true,
   discover: true,
   creatorSignup: true,
-  enquiries: true,
+  bookings: true,
   legalPages: true,
 };

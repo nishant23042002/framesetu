@@ -18,7 +18,7 @@ export type TrayCopy = {
   remove: string;
   clear: string;
   compare: string;
-  enquire: string;
+  book: string;
   added: string;
   removed: string;
   full: string;
@@ -26,8 +26,8 @@ export type TrayCopy = {
 
 /**
  * The shortlist tray: up to three saved creators, kept in this browser (no login). It floats above the
- * phone tab bar, and bottom centre on larger screens. Compare and Get quotes are drawn only when the
- * enquiries feature is switched on (M4a); until then the tray shows the slots and a way to remove or
+ * phone tab bar, and bottom centre on larger screens. Compare and Book now are drawn only when the
+ * bookings feature is switched on (M4a); until then the tray shows the slots and a way to remove or
  * clear them. A short spoken and visible note follows every change.
  */
 export function ShortlistTray({ copy, showActions }: { copy: TrayCopy; showActions: boolean }) {
@@ -76,7 +76,7 @@ export function ShortlistTray({ copy, showActions }: { copy: TrayCopy; showActio
                 {copy.compare}
               </button>
               <button type="button" className="tray-btn solid">
-                {copy.enquire}
+                {copy.book}
               </button>
             </>
           ) : (

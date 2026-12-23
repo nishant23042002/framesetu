@@ -8,23 +8,21 @@ import {
   CheckCircleIcon,
   CheckIcon,
   FilmIcon,
-  PinIcon,
   ScissorsIcon,
   SparklesIcon,
-  VerifiedIcon,
 } from "@/components/ui/icons";
 import { isDevLike } from "@/config/env";
 import { features } from "@/config/flags";
 import { localizedPath } from "@/i18n/config";
 import { getTranslator } from "@/i18n/messages";
-import { formatMoney } from "@/lib/money/format";
 import { getHomeData } from "@/lib/catalog";
+import { CreatorCards } from "./CreatorCards";
 import { Deck, type DeckCardData } from "./Deck";
-import { EnquiryPreview } from "./EnquiryPreview";
+import { BookingPreview } from "./BookingPreview";
 import { Feed } from "./Feed";
 import { HeroSearch } from "./HeroSearch";
+import { HowItWorks } from "./HowItWorks";
 import { PlacesGrid } from "./PlacesGrid";
-import { SaveButton } from "./SaveButton";
 import { StylesRow } from "./StylesRow";
 import { STYLE_TONES } from "@/config/style-tones";
 import type { MessageKey } from "@/i18n/translator";
@@ -318,71 +316,10 @@ export async function HomePage({ variant }: { variant: number }) {
               </div>
               <p className="sub">{t("home.creators.sub")}</p>
             </div>
-            <ul className="cgrid" data-reveal="stagger" tabIndex={0} aria-labelledby="creators-h">
-              {data.creators.map((c) => (
-                <li key={c.id} className="ccard">
-                  <div className="cmedia">
-                    <div className="cm1" style={{ background: c.art[0] }} />
-                    <div style={{ background: c.art[1] }} />
-                    <div style={{ background: c.art[2] }} />
-                    {c.isDemo ? <span className="demo-tag">{t("home.demoLabel")}</span> : null}
-                    <span className="crole">{c.role}</span>
-                    <SaveButton
-                      creator={{ id: c.id, name: c.name, art: c.art[0] }}
-                      saveLabel={t("home.creators.save", { name: c.name })}
-                      removeLabel={t("home.creators.remove", { name: c.name })}
-                    />
-                    <span className="cbr" aria-hidden="true" />
-                  </div>
-                  <div className="cbody">
-                    <p className="cnum">
-                      {t("home.creators.number", { n: String(c.number).padStart(2, "0") })}
-                    </p>
-                    <div>
-                      <h3 className="cname">{c.name}</h3>
-                      {c.town ? (
-                        <p className="sub2">
-                          <PinIcon aria-hidden="true" />
-                          {c.town}
-                        </p>
-                      ) : null}
-                    </div>
-                    {c.services.length > 0 ? (
-                      <ul className="ctags">
-                        {c.services.slice(0, 2).map((s) => (
-                          <li key={s} className="ctag">
-                            {s}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : null}
-                    <p className="vb">
-                      {c.verified ? (
-                        <VerifiedIcon aria-hidden="true" />
-                      ) : (
-                        <CheckCircleIcon aria-hidden="true" />
-                      )}
-                      {c.badge}
-                    </p>
-                    <div className="cfoot">
-                      {c.fromPriceMinor !== null ? (
-                        <span className="price">
-                          {t("home.creators.from")} <b>{formatMoney(c.fromPriceMinor)}</b>
-                        </span>
-                      ) : (
-                        <span className="new">{t("home.creators.new")}</span>
-                      )}
-                      {discover ? (
-                        <Link className="cgo" href={path(`/creators/${c.slug}`)}>
-                          {t("home.creators.view")}
-                          <ArrowRightIcon aria-hidden="true" />
-                        </Link>
-                      ) : null}
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
+            <CreatorCards
+              creators={data.creators}
+              hrefFor={discover ? (slug) => path(`/creators/${slug}`) : undefined}
+            />
           </div>
         </section>
       ) : null}
@@ -415,6 +352,7 @@ export async function HomePage({ variant }: { variant: number }) {
                 browseInLabel={t("home.places.browseIn")}
                 notListed={t("home.places.notListed")}
                 notListedText={t("home.places.notListedText")}
+                seaLabel={t("home.places.sea")}
                 joinHref={joinHref}
               />
             </div>
@@ -424,83 +362,69 @@ export async function HomePage({ variant }: { variant: number }) {
 
       {/* ---------------- how it works ---------------- */}
       <section id="how" aria-labelledby="how-h" className="sec">
-        <div className="how wrap">
-          <div data-reveal>
-            <p className="type-eyebrow">{t("home.how.eyebrow")}</p>
-            <h2 id="how-h" className="type-h2" style={{ marginTop: 12 }}>
-              {t("home.how.title")}
-            </h2>
-            <ol className="steps">
-              {(["s1", "s2", "s3", "s4"] as const).map((k, i) => (
-                <li key={k} className="step">
-                  <span className="n" aria-hidden="true">
-                    {i + 1}
-                  </span>
-                  <div>
-                    <h3>{t(`home.how.${k}`)}</h3>
-                    <p>{t(`home.how.${k}Text` as "home.how.s1Text")}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+        <div className="wrap">
+          <div className="sec-h" data-reveal>
+            <div>
+              <p className="type-eyebrow">{t("home.how.eyebrow")}</p>
+              <h2 id="how-h" className="type-h2">
+                {t("home.how.title")}
+              </h2>
+            </div>
           </div>
           <div data-reveal>
-            <EnquiryPreview
-              eyebrow={t("home.enquiry.eyebrow")}
-              tabsLabel={t("home.enquiry.tabs")}
-              note={t("home.enquiry.previewNote")}
-              consent={t("home.enquiry.consent")}
-              button={t("home.enquiry.button")}
-              showFields={t("home.enquiry.showFields")}
-              hideFields={t("home.enquiry.hideFields")}
-              types={[
-                {
-                  label: t("home.enquiry.types.wedding"),
-                  fields: [
-                    ["Full name", "Your name"],
-                    ["Mobile number", "+91"],
-                    ["Event type", "Type of event"],
-                    ["Event date", "DD / MM / YYYY"],
-                    ["Event location", "Venue or town"],
-                    ["Approximate budget", "₹"],
-                    ["Coverage needed", "What to cover"],
-                    ["Preferred style", "Pick a style"],
-                  ].map(([label, placeholder]) => ({
-                    label: label as string,
-                    placeholder: placeholder as string,
-                  })),
+            <HowItWorks
+              steps={(["s1", "s2", "s3", "s4"] as const).map((k) => ({
+                title: t(`home.how.${k}`),
+                text: t(`home.how.${k}Text` as "home.how.s1Text"),
+              }))}
+              art={data.styles.slice(0, 9).map((s) => s.art)}
+              copy={{
+                compare: (["compare1", "compare2", "compare3", "compare4", "compare5"] as const).map((k) =>
+                  t(`home.how.${k}`),
+                ),
+                confirm: t("home.how.confirm"),
+                confirmed: t("home.how.confirmed"),
+                pause: t("home.how.pause"),
+                play: t("home.how.play"),
+                stepsLabel: t("home.how.steps"),
+              }}
+            />
+          </div>
+          <div className="hw-book" data-reveal>
+            <BookingPreview
+              towns={data.places.filter((p) => p.group === "raigad").map((p) => p.name)}
+              copy={{
+                eyebrow: t("home.booking.eyebrow"),
+                title: t("home.booking.title"),
+                lead: t("home.booking.lead"),
+                tabsLabel: t("home.booking.tabs"),
+                types: {
+                  wedding: t("home.booking.types.wedding"),
+                  bridal: t("home.booking.types.bridal"),
+                  salon: t("home.booking.types.salon"),
                 },
-                {
-                  label: t("home.enquiry.types.bridal"),
-                  fields: [
-                    ["Full name", "Your name"],
-                    ["Mobile number", "+91"],
-                    ["Makeup type", "HD, airbrush"],
-                    ["Event date", "DD / MM / YYYY"],
-                    ["Event location", "Venue or town"],
-                    ["Home service?", "Yes or no"],
-                    ["Approximate budget", "₹"],
-                    ["Preferred style", "Pick a style"],
-                  ].map(([label, placeholder]) => ({
-                    label: label as string,
-                    placeholder: placeholder as string,
-                  })),
-                },
-                {
-                  label: t("home.enquiry.types.salon"),
-                  fields: [
-                    ["Full name", "Your name"],
-                    ["Mobile number", "+91"],
-                    ["Services", "Hair, skin, nails"],
-                    ["Preferred date and time", "DD / MM, morning or evening"],
-                    ["At the salon or at home?", "Salon or home visit"],
-                    ["Anything we should know", "Allergies, references"],
-                  ].map(([label, placeholder]) => ({
-                    label: label as string,
-                    placeholder: placeholder as string,
-                  })),
-                },
-              ]}
+                note: t("home.booking.previewNote"),
+                consent: t("home.booking.consent"),
+                button: t("home.booking.button"),
+                stepOf: t("home.booking.stepOf"),
+                review: t("home.booking.review"),
+                reviewLead: t("home.booking.reviewLead"),
+                back: t("home.booking.back"),
+                next: t("home.booking.next"),
+                reviewBtn: t("home.booking.reviewBtn"),
+                needMore: t("home.booking.needMore"),
+                optional: t("home.booking.optional"),
+                summary: t("home.booking.summary"),
+                summaryEmpty: t("home.booking.summaryEmpty"),
+                recipients: t("home.booking.recipients"),
+                chooseCreator: t("home.booking.chooseCreator"),
+                noCreator: t("home.booking.noCreator"),
+                creatorNote: t("home.booking.creatorNote"),
+                otherTown: t("home.booking.otherTown"),
+                otherTownPlaceholder: t("home.booking.otherTownPlaceholder"),
+                edit: t("home.booking.edit"),
+                startOver: t("home.booking.startOver"),
+              }}
             />
           </div>
         </div>

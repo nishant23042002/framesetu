@@ -43,6 +43,27 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
+for (const theme of ["light", "dark"] as const) {
+  test(`axe finds no violations in the booking preview, mid-flow, in ${theme} mode`, async ({
+    page,
+    isMobile,
+  }) => {
+    if (isMobile) await page.setViewportSize({ width: 375, height: 812 });
+    await page.addInitScript((t) => localStorage.setItem("fs-theme", t), theme);
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    const eq = page.locator("#how .bk");
+    await eq.scrollIntoViewIfNeeded();
+    await eq.getByRole("button", { name: /Bridal makeup/ }).click();
+    await page.waitForTimeout(800);
+    const results = await new AxeBuilder({ page }).include("#how .bk").withTags(TAGS).analyze();
+    const summary = results.violations.map(
+      (v) => `${v.id} (${v.impact}): ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`,
+    );
+    expect(summary).toEqual([]);
+  });
+}
+
 test("the open phone menu passes axe too", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phone only");
   await page.setViewportSize({ width: 375, height: 812 });

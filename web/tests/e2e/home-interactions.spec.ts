@@ -136,6 +136,96 @@ test("discover by style: the layout toggle shows every style at once, and the ch
   await expect(sec.locator(".fs-strip")).toBeVisible();
 });
 
+test("featured creators: one card per category, each with its seal, role and a working save button", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const sec = page.locator("#creators");
+  await sec.scrollIntoViewIfNeeded();
+  const cards = sec.locator(".cr-card");
+  await expect(cards).toHaveCount(4);
+  await expect(sec.locator(".cr-role")).toHaveText(["Photographer", "Film maker", "Makeup artist", "Salon"]);
+  await expect(sec.locator(".cr-seal")).toHaveCount(4);
+  await expect(cards.first().locator(".cr-th")).toHaveCount(2);
+  const save = cards.first().locator(".save");
+  await expect(save).toHaveAttribute("aria-pressed", "false");
+  await save.click();
+  await expect(save).toHaveAttribute("aria-pressed", "true");
+  await save.click();
+  await expect(save).toHaveAttribute("aria-pressed", "false");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("how it works: the open step drives the stage, choosing one stops the autoplay, and pause works", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const sec = page.locator("#how");
+  await sec.scrollIntoViewIfNeeded();
+  const buttons = sec.locator(".hw-btn");
+  await expect(buttons).toHaveCount(4);
+  await expect(buttons.first()).toHaveAttribute("aria-expanded", "true");
+  await buttons.nth(2).click();
+  await expect(buttons.nth(2)).toHaveAttribute("aria-expanded", "true");
+  await expect(buttons.first()).toHaveAttribute("aria-expanded", "false");
+  await expect(sec.locator(".hw-count")).toHaveText("03 / 04");
+  await expect(sec.locator(".hw-sc3")).toHaveClass(/\bon\b/);
+  // Choosing a step stopped the autoplay: the stage stays where the visitor put it.
+  await page.waitForTimeout(1500);
+  await expect(sec.locator(".hw-count")).toHaveText("03 / 04");
+  const pause = sec.locator(".hw-pause");
+  await expect(pause).toHaveAttribute("aria-pressed", "true");
+  await pause.click();
+  await expect(pause).toHaveAttribute("aria-pressed", "false");
+  await pause.click();
+  await buttons.nth(3).focus();
+  await page.keyboard.press("ArrowUp");
+  await expect(buttons.nth(2)).toHaveAttribute("aria-expanded", "true");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
+test("the booking preview guides a visitor from choosing a service to a review, and confirms nothing", async ({
+  page,
+}) => {
+  await page.goto("/");
+  // A creator saved to the shortlist is the one the booking goes to.
+  await page.locator("#creators .cr-card").first().locator(".save").click();
+  const bk = page.locator("#how .bk");
+  await bk.scrollIntoViewIfNeeded();
+  await expect(bk.getByRole("heading", { name: "What would you like to book?" })).toBeVisible();
+  await bk.getByRole("button", { name: /Wedding photography/ }).click();
+  await expect(bk.locator(".bk-prog-t")).toHaveText("Step 1 of 4");
+  // The next button waits for the required answers, and the ticket fills in as they are given.
+  const next = bk.getByRole("button", { name: "Next" });
+  await expect(next).toBeDisabled();
+  await bk.getByRole("radio", { name: "Wedding", exact: true }).check();
+  await bk.getByLabel("Date", { exact: true }).fill("2027-02-14");
+  await bk.getByRole("radio", { name: "Morning" }).check();
+  await expect(next).toBeEnabled();
+  await expect(bk.locator(".bk-row.filled .bk-rv").first()).toHaveText("Wedding");
+  await next.click();
+  await expect(bk.getByRole("heading", { name: "Where", exact: true })).toBeFocused();
+  // Places come from the site's own list of towns.
+  await bk.getByRole("radio", { name: "Alibag" }).check();
+  await bk.getByRole("button", { name: "Next" }).click();
+  await bk.getByRole("radio", { name: "Photos", exact: true }).check();
+  await bk.getByRole("button", { name: "Next" }).click();
+  await bk.getByLabel("Your name").fill("Asha Patil");
+  await expect(bk.getByRole("button", { name: "Review booking" })).toBeDisabled();
+  await bk.getByLabel("Mobile number").fill("9876543210");
+  await bk.getByRole("button", { name: "Review booking" }).click();
+  await expect(bk.getByRole("heading", { name: "Check your booking" })).toBeVisible();
+  await expect(bk.locator(".bk-ticket")).toContainText("Alibag");
+  await expect(bk.locator(".bk-ticket")).toContainText("+91 9876543210");
+  await expect(bk.locator(".bk-ticket")).toContainText("Sample creator 01");
+  // Nothing can be booked yet: the button is switched off and says so.
+  await expect(bk.getByRole("button", { name: /Confirm booking \(not available yet\)/ })).toBeDisabled();
+  // Any answer can be changed from the review.
+  await bk.getByRole("button", { name: /Edit Town/ }).click();
+  await expect(bk.getByRole("radio", { name: "Alibag" })).toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+});
+
 test("shortlist holds at most three creators in this browser", async ({ page }) => {
   await page.goto("/");
   const feed = page.locator("#feed");
@@ -155,17 +245,20 @@ test("shortlist holds at most three creators in this browser", async ({ page }) 
   await expect(page.getByRole("region", { name: "Your shortlist" })).toHaveCount(0);
 });
 
-test("two visible locations keep portrait-sized cards at every breakpoint", async ({ page }) => {
+test("popular locations: the coast map follows the chosen place, at every breakpoint", async ({ page }) => {
   for (const width of [375, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
-    const cards = page.locator("#locations .ltile");
-    await expect(cards).toHaveCount(2);
-    const box = await cards.first().boundingBox();
-    expect(box).not.toBeNull();
-    expect(box!.width).toBeLessThanOrEqual(width <= 560 ? 200 : 250);
-    expect(box!.height / box!.width).toBeGreaterThan(1.3);
-    expect(box!.height / box!.width).toBeLessThan(1.4);
+    const sec = page.locator("#locations");
+    await sec.scrollIntoViewIfNeeded();
+    const tabs = sec.locator(".pl-tab");
+    await expect(tabs).toHaveCount(2);
+    await expect(sec.locator(".pl-pin")).toHaveCount(2);
+    await expect(sec.locator(".pl-name")).toHaveText("Alibag");
+    await tabs.nth(1).click();
+    await expect(tabs.nth(1)).toHaveAttribute("aria-pressed", "true");
+    await expect(sec.locator(".pl-name")).toHaveText("Panvel");
+    await expect(sec.locator(".pl-pin.on .pl-tag")).toHaveText("Panvel");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });

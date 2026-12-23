@@ -1,0 +1,382 @@
+/*
+ * Featured creators: one portrait card per category. A big lead picture; two more pieces of the creator's
+ * work are stacked half over its lower edge, and a gold seal sits over the other corner when the creator is
+ * verified. Phone: a swipe rail. From 561px: a grid (four across from 900px).
+ * The picture carries the shadow; the words sit on the page below it, never over a photograph.
+ */
+
+.cr-grid {
+  display: flex;
+  gap: 16px;
+  margin: -12px -20px 0;
+  padding: 12px 20px 28px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 20px;
+  list-style: none;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.cr-grid::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 561px) {
+  .cr-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 44px 22px;
+    margin: 0;
+    padding: 0 0 8px;
+    overflow: visible;
+  }
+}
+@media (min-width: 900px) {
+  .cr-grid[data-count="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .cr-grid[data-count="4"] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 44px 18px;
+  }
+}
+@media (min-width: 1100px) {
+  .cr-grid[data-count="4"] {
+    gap: 44px 24px;
+  }
+}
+
+.cr-card {
+  --ok: #13703f; /* verified green: text and dot, 6:1 on the page */
+  --ok-seal: linear-gradient(145deg, #4fcf86, #17894b);
+  position: relative;
+  display: flex;
+  flex: 0 0 76%;
+  flex-direction: column;
+  scroll-snap-align: start;
+}
+@media (min-width: 561px) {
+  .cr-card {
+    flex: none;
+  }
+}
+[data-theme="dark"] .cr-card {
+  --ok: #6fe0a0;
+  --ok-seal: linear-gradient(145deg, #5fdc93, #1f9d57);
+}
+
+/* ---- the picture and what is stacked over it ---- */
+.cr-pic {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: 26px;
+  background-color: #1b2748;
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 520ms ease;
+}
+.cr-main {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  border-radius: inherit;
+}
+.cr-art {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.02);
+  transition: transform 1000ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cr-main::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.2),
+    inset 0 1px 0 rgb(255 255 255 / 0.4);
+  pointer-events: none;
+}
+.cr-role {
+  position: absolute;
+  left: var(--label-inset);
+  top: var(--label-inset);
+  z-index: 3;
+  padding: var(--label-pad);
+  border-radius: 999px;
+  background: var(--label-bg);
+  border: var(--label-line);
+  color: #fff;
+  font-size: var(--label-fs);
+  font-weight: 500;
+  letter-spacing: var(--label-ls);
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+.cr-demo {
+  position: absolute;
+  left: var(--label-inset);
+  top: 40px;
+  z-index: 3;
+}
+.cr-pic .save {
+  right: 10px;
+  top: 10px;
+  z-index: 6;
+  width: 42px;
+  height: 42px;
+  background: rgb(10 18 36 / 0.5);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.cr-pic .save[aria-pressed="true"] {
+  background: var(--golden-hour);
+  color: #0a1226;
+  box-shadow: 0 8px 16px -8px rgb(0 0 0 / 0.5);
+}
+.cr-work {
+  position: absolute;
+  right: 14px;
+  bottom: -30px;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+}
+.cr-th {
+  display: block;
+  width: 58px;
+  aspect-ratio: 3 / 4;
+  border-radius: 15px;
+  background-color: #1b2748;
+  box-shadow:
+    0 0 0 3px var(--surface),
+    var(--shadow-card);
+  transition: transform 520ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.cr-th-a {
+  transform: rotate(-5deg);
+}
+.cr-th-b {
+  margin-left: -20px;
+  transform: translateY(-5px) rotate(4deg);
+}
+@media (min-width: 900px) {
+  .cr-th {
+    width: 64px;
+  }
+}
+.cr-seal {
+  position: absolute;
+  left: 14px;
+  bottom: -23px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--ok-seal);
+  color: #fff;
+  box-shadow:
+    0 0 0 3px var(--surface),
+    var(--shadow-card);
+}
+.cr-seal svg {
+  width: 24px;
+  height: 24px;
+}
+.cr-seal-plain {
+  background: var(--card);
+  color: var(--muted);
+}
+
+/* ---- the words ---- */
+.cr-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 42px 2px 0;
+}
+.cr-num {
+  margin: 0;
+  color: var(--accent-text);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.cr-name {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.4rem, 2.2vw, 1.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.cr-town {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.cr-town svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cr-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.cr-tags li {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.cr-ver {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 18px;
+  color: var(--accent-text);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.cr-ver::before {
+  content: "";
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.55;
+}
+.cr-ver-ok {
+  color: var(--ok);
+}
+.cr-ver-ok::before {
+  opacity: 1;
+}
+.cr-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.cr-price {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.cr-price b {
+  font-weight: 600;
+}
+.cr-new {
+  padding: 5px 11px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.cr-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 6px 0 18px;
+  border-radius: 999px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: transform 180ms ease;
+}
+.cr-go svg {
+  flex: none;
+  box-sizing: content-box;
+  width: 16px;
+  height: 16px;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--golden-hour);
+  color: #0a1226;
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* The whole card is the link. The save button sits above it. */
+.cr-go::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: 28px;
+}
+.cr-go:focus-visible {
+  outline: none;
+}
+.cr-go:focus-visible::after {
+  outline: 3px solid var(--gh-2);
+  outline-offset: 5px;
+}
+.cr-go:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cr-card:hover .cr-pic,
+  .cr-card:focus-within .cr-pic {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lift);
+  }
+  .cr-card:hover .cr-art,
+  .cr-card:focus-within .cr-art {
+    transform: scale(1.08);
+  }
+  .cr-card:hover .cr-th-a,
+  .cr-card:focus-within .cr-th-a {
+    transform: translateX(-8px) rotate(-9deg);
+  }
+  .cr-card:hover .cr-th-b,
+  .cr-card:focus-within .cr-th-b {
+    transform: translateY(-9px) rotate(8deg);
+  }
+  .cr-card:hover .cr-go svg {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cr-pic,
+  .cr-art,
+  .cr-th,
+  .cr-go,
+  .cr-go svg {
+    transition: none !important;
+  }
+}

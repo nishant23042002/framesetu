@@ -78,7 +78,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         <TabBar locale={locale} t={t} on={features} sections={sections} />
         {features.shortlist ? (
           <ShortlistTray
-            showActions={features.enquiries}
+            showActions={features.bookings}
             copy={{
               tray: t("shortlist.tray"),
               count: t("shortlist.count", { n: "{n}" }),
@@ -86,7 +86,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
               remove: t("shortlist.remove", { name: "{name}" }),
               clear: t("shortlist.clear"),
               compare: t("shortlist.compare"),
-              enquire: t("shortlist.enquire"),
+              book: t("shortlist.book"),
               added: t("shortlist.added", { name: "{name}" }),
               removed: t("shortlist.removed", { name: "{name}" }),
               full: t("shortlist.full"),

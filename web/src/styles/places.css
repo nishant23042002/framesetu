@@ -1,0 +1,450 @@
+/*
+ * Popular locations: a coast map. The picture is the sky of the chosen place at dusk with the Konkan coast
+ * drawn over it and a pin for every place. Choosing a place (a pin, a name below, a swipe) changes the sky,
+ * the pin and the name. Phone: the picture is a portrait card and the name sits below it. From 760px the
+ * picture is a wide stage and the name lies across its left side.
+ */
+
+.pl {
+  --pi-fg: var(--ink);
+  --pi-mute: var(--muted);
+}
+.pl-stage {
+  position: relative;
+  touch-action: pan-y;
+}
+.pl-pic {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: clip;
+  border-radius: 26px;
+  background-color: #1b2748;
+  box-shadow: var(--shadow-card);
+  isolation: isolate;
+}
+.pl-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  opacity: 0;
+  transform: scale(1.08);
+  transition:
+    opacity 900ms ease,
+    transform 1800ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pl-scene.on {
+  opacity: 1;
+  transform: none;
+}
+.pl-shade {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, rgb(8 6 14 / 0.28), transparent 40%);
+}
+.pl-pic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.2),
+    inset 0 1px 0 rgb(255 255 255 / 0.4);
+  pointer-events: none;
+}
+
+/* ---- the map ---- */
+.pl-map {
+  position: absolute;
+  top: 4%;
+  left: 50%;
+  height: 92%;
+  aspect-ratio: 100 / 205;
+  transform: translateX(-50%);
+}
+/* The drawing is larger than the map's box: 20 units spare on the left, 400 on the right, 20 above and below
+   (the same numbers as PAD in PlacesGrid), so the land can run to the edge of the stage. Its ends fade out. */
+.pl-svg {
+  position: absolute;
+  left: -20%;
+  top: -9.76%;
+  width: 520%;
+  max-width: none;
+  height: 119.5%;
+  overflow: visible;
+  -webkit-mask-image: linear-gradient(180deg, transparent 2%, #000 22%, #000 78%, transparent 98%);
+  mask-image: linear-gradient(180deg, transparent 2%, #000 22%, #000 78%, transparent 98%);
+}
+.pl-land {
+  fill: rgb(255 255 255 / 0.13);
+}
+.pl-coast,
+.pl-wave,
+.pl-route {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.pl-coast {
+  stroke-width: 1.8px;
+  stroke-opacity: 0.9;
+  filter: drop-shadow(0 0 6px rgb(255 255 255 / 0.45));
+}
+.pl-wave {
+  stroke-width: 1.2px;
+  animation: pl-drift 7s ease-in-out infinite alternate;
+}
+.pl-wave:nth-of-type(2) {
+  animation-delay: -2.3s;
+}
+.pl-wave:nth-of-type(3) {
+  animation-delay: -4.6s;
+}
+@keyframes pl-drift {
+  from {
+    translate: -1.6px 0;
+  }
+  to {
+    translate: 1.6px 0;
+  }
+}
+.pl-route {
+  stroke-width: 1.6px;
+  stroke-opacity: 0.7;
+  stroke-dasharray: 2 7;
+  animation: pl-march 2.4s linear infinite;
+}
+@keyframes pl-march {
+  to {
+    stroke-dashoffset: -9;
+  }
+}
+.pl-sea {
+  position: absolute;
+  left: 3%;
+  top: 56%;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  color: rgb(255 255 255 / 0.62);
+  font-size: 9.5px;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pl-pin {
+  position: absolute;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  -webkit-tap-highlight-color: transparent;
+}
+.pl-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 3px rgb(255 255 255 / 0.28),
+    0 2px 8px rgb(0 0 0 / 0.35);
+  transition:
+    transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background 300ms ease;
+}
+.pl-pin.on .pl-dot {
+  background: var(--golden-hour);
+  transform: scale(1.5);
+}
+.pl-pin.on .pl-dot::after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid rgb(255 255 255 / 0.8);
+  animation: pl-ping 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes pl-ping {
+  from {
+    transform: scale(0.6);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+.pl-tag {
+  position: absolute;
+  left: calc(50% + 15px);
+  top: 50%;
+  padding: var(--label-pad);
+  border-radius: 999px;
+  background: var(--label-bg);
+  border: var(--label-line);
+  color: #fff;
+  font-size: var(--label-fs);
+  letter-spacing: var(--label-ls);
+  line-height: 1.4;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-6px, -50%);
+  transition:
+    opacity 300ms ease,
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.pl-pin.flip .pl-tag {
+  left: auto;
+  right: calc(50% + 15px);
+  transform: translate(6px, -50%);
+}
+.pl-pin.on .pl-tag {
+  opacity: 1;
+  transform: translate(0, -50%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pl-pin:hover .pl-dot {
+    transform: scale(1.35);
+  }
+  .pl-pin:hover .pl-tag {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+}
+
+/* ---- the name ---- */
+.pl-info {
+  padding: 18px 2px 0;
+  color: var(--pi-fg);
+}
+.pl-info > * {
+  animation: pl-rise 640ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.pl-info > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.pl-info > :nth-child(3) {
+  animation-delay: 120ms;
+}
+@keyframes pl-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.pl-k {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--pi-mute);
+  font-size: 10.5px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.pl-k svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pl-name {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(2.4rem, 11vw, 3.2rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.pl-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 50px;
+  margin-top: 18px;
+  padding: 0 7px 0 22px;
+  border-radius: 999px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-size: 15px;
+  font-weight: 500;
+  transition: transform 180ms ease;
+}
+.pl-cta svg {
+  box-sizing: content-box;
+  width: 18px;
+  height: 18px;
+  padding: 9px;
+  border-radius: 50%;
+  background: var(--golden-hour);
+  color: #0a1226;
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pl-cta:active {
+  transform: scale(0.97);
+}
+.pl-cta:focus-visible {
+  outline: 3px solid var(--gh-2);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pl-cta:hover svg {
+    transform: translateX(3px);
+  }
+}
+
+/* ---- the names under the stage ---- */
+.pl-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 22px -20px 0;
+  padding: 4px 20px 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.pl-tabs::-webkit-scrollbar {
+  display: none;
+}
+.pl-tab {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 16px 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 80%, transparent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 11%, transparent),
+    var(--shadow-card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background-color 260ms ease,
+    color 260ms ease,
+    transform 160ms ease;
+}
+.pl-tab:active {
+  transform: scale(0.97);
+}
+.pl-tn {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 260ms ease;
+}
+.pl-tab[aria-pressed="true"] {
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+}
+.pl-tab[aria-pressed="true"] .pl-tn {
+  background: var(--golden-hour);
+  color: #0a1226;
+}
+.pl-tab-req {
+  padding-left: 18px;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 28%, transparent);
+  background: transparent;
+}
+.pl-tab:focus-visible {
+  outline: 2px solid var(--gh-2);
+  outline-offset: 2px;
+}
+@media (min-width: 760px) {
+  .pl-tabs {
+    flex-wrap: wrap;
+    margin: 22px 0 0;
+    padding: 4px 0 6px;
+    overflow: visible;
+  }
+}
+
+/* ---- wide: the stage, with the name across its left side ---- */
+@media (min-width: 760px) {
+  .pl {
+    --pi-fg: #fff;
+    --pi-mute: rgb(255 255 255 / 0.8);
+  }
+  .pl-stage {
+    height: clamp(440px, 46vw, 580px);
+    overflow: clip;
+    border-radius: 30px;
+    background-color: #1b2748;
+    box-shadow: var(--shadow-card);
+  }
+  .pl-pic {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+    border-radius: inherit;
+    box-shadow: none;
+  }
+  .pl-shade {
+    background:
+      linear-gradient(90deg, rgb(8 6 14 / 0.72), rgb(8 6 14 / 0.2) 55%, transparent 80%),
+      linear-gradient(0deg, rgb(8 6 14 / 0.4), transparent 45%);
+  }
+  .pl-map {
+    left: auto;
+    right: 9%;
+    transform: none;
+  }
+  .pl-info {
+    position: absolute;
+    left: clamp(28px, 4vw, 52px);
+    bottom: clamp(28px, 4vw, 52px);
+    z-index: 3;
+    max-width: 46%;
+    padding: 0;
+  }
+  .pl-name {
+    font-size: clamp(3.4rem, 7.4vw, 6.2rem);
+    text-shadow: 0 2px 24px rgb(0 0 0 / 0.3);
+  }
+  .pl-cta {
+    background: rgb(255 255 255 / 0.95);
+    color: #0a1226;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-wave,
+  .pl-route,
+  .pl-pin.on .pl-dot::after,
+  .pl-info > * {
+    animation: none;
+  }
+  .pl-scene,
+  .pl-dot,
+  .pl-tag,
+  .pl-cta svg {
+    transition: none !important;
+  }
+}
