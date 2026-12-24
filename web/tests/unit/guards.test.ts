@@ -8,10 +8,15 @@ const mocks = vi.hoisted(() => ({
   }),
 }));
 
-vi.mock("next/navigation", () => ({ redirect: mocks.redirect }));
+vi.mock("next/navigation", () => ({
+  redirect: mocks.redirect,
+  notFound: () => {
+    throw new Error("NOT FOUND");
+  },
+}));
 vi.mock("@/lib/auth/user", () => ({ getCurrentUser: async () => mocks.user }));
 
-import { requireFresh, requireRole, requireUser } from "@/lib/auth/guards";
+import { requireFresh, requireRole, requireStaff, requireUser } from "@/lib/auth/guards";
 
 function person(overrides: Partial<CurrentUser> = {}): CurrentUser {
   return {
@@ -35,9 +40,13 @@ beforeEach(() => {
 
 describe("route guards", () => {
   it("send a visitor to the sign-in page and bring them back", async () => {
-    await expect(requireUser("/creator/profile")).rejects.toThrow(
-      "REDIRECT /sign-in?next=%2Fcreator%2Fprofile",
-    );
+    await expect(requireUser("/about")).rejects.toThrow("REDIRECT /sign-in?next=%2Fabout");
+  });
+
+  it("send a visitor to the team's own page for the console, and to the one sign-in for everything else", async () => {
+    // Creators have no sign-in of their own: the Creator Studio uses the website's.
+    await expect(requireUser("/creator/profile")).rejects.toThrow("REDIRECT /sign-in?next=%2Fcreator%2Fprofile");
+    await expect(requireUser("/admin/photos")).rejects.toThrow("REDIRECT /admin/login?next=%2Fadmin%2Fphotos");
   });
 
   it("let a signed-in person through", async () => {
@@ -45,11 +54,17 @@ describe("route guards", () => {
     await expect(requireUser("/x")).resolves.toMatchObject({ id: "u1" });
   });
 
-  it("send someone without the role home", async () => {
+  it("show anyone who is not on the team a plain 404 for the console, and point a non-creator to the application", async () => {
     mocks.user = person({ roles: ["customer"] });
-    await expect(requireRole("admin", "/admin")).rejects.toThrow("REDIRECT /");
+    await expect(requireRole("admin", "/admin")).rejects.toThrow("NOT FOUND");
+    await expect(requireStaff("/admin")).rejects.toThrow("NOT FOUND");
+    await expect(requireRole("creator", "/creator")).rejects.toThrow("REDIRECT /join");
+    mocks.user = person({ roles: ["customer", "creator"] });
+    await expect(requireStaff("/admin")).rejects.toThrow("NOT FOUND");
     mocks.user = person({ roles: ["customer", "admin"], isStaff: true });
     await expect(requireRole("admin", "/admin")).resolves.toBeDefined();
+    mocks.user = person({ roles: ["customer", "moderator"], isStaff: true });
+    await expect(requireStaff("/admin")).resolves.toBeDefined();
   });
 
   it("ask staff for a fresh code when the last one is older than 5 minutes", async () => {
@@ -59,7 +74,7 @@ describe("route guards", () => {
       lastSignInAt: Date.now() - 10 * 60_000,
     });
     await expect(requireFresh("admin", "/admin/settings")).rejects.toThrow(
-      "REDIRECT /sign-in?next=%2Fadmin%2Fsettings&reauth=1",
+      "REDIRECT /admin/login?next=%2Fadmin%2Fsettings&reauth=1",
     );
     mocks.user = person({ roles: ["customer", "admin"], isStaff: true, lastSignInAt: Date.now() - 60_000 });
     await expect(requireFresh("admin", "/admin/settings")).resolves.toBeDefined();

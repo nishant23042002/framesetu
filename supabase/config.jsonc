@@ -105,6 +105,11 @@
         "confirmation": {
           "subject": "Your FRAMESETU sign-in code",
           "content_path": "./supabase/templates/sign-in-code.html"
+        },
+        // A creator confirming the email address on their page types this code back (creator area).
+        "email_change": {
+          "subject": "Your FRAMESETU email confirmation code",
+          "content_path": "./supabase/templates/email-verify-code.html"
         }
       }
     },

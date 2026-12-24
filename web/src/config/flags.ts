@@ -20,7 +20,7 @@ export const features = {
   ourStory: true,
   shortlist: true,
   discover: false,
-  creatorSignup: false,
+  creatorSignup: true,
   enquiries: false,
   legalPages: false,
 } as const;

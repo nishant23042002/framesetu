@@ -1,0 +1,331 @@
+/*
+ * The working areas: the team console (/admin) and the creator area (/creator), and their sign-in pages.
+ * Prefix pt-. Phones: header, then a scrolling row of links, then the page. From 900px: a left rail.
+ */
+.pt {
+  min-height: 100dvh;
+  background: var(--surface);
+  color: var(--ink);
+}
+.pt-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: 0 1px 0 var(--line);
+}
+.pt-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  min-width: 0;
+}
+.pt-wm {
+  display: block;
+  width: 118px;
+  flex: none;
+}
+.pt-brand b {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font: 600 11px/1 var(--font-sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.pt[data-area="admin"] .pt-brand b {
+  background: var(--midnight);
+  color: var(--on-midnight);
+}
+.pt-me {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pt-who {
+  display: none;
+  text-align: right;
+  line-height: 1.25;
+}
+.pt-who b {
+  display: block;
+  font-size: 14px;
+}
+.pt-who small {
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (min-width: 640px) {
+  .pt-who {
+    display: block;
+  }
+}
+.pt-site {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 4px;
+  color: var(--muted);
+  font: 500 14px/1 var(--font-sans);
+  text-decoration: none;
+}
+.pt-site:hover {
+  color: var(--ink);
+}
+.pt-site:focus-visible {
+  outline: 3px solid var(--gh-2);
+  outline-offset: 2px;
+}
+.pt-out {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 14px/1 var(--font-sans);
+  box-shadow: inset 0 0 0 1.5px var(--field-border);
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+.pt-out:hover {
+  background: var(--surface-2);
+}
+.pt-out:focus-visible,
+.pt-nav a:focus-visible {
+  outline: 3px solid var(--gh-2);
+  outline-offset: 2px;
+}
+.pt-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+@media (min-width: 900px) {
+  .pt-body {
+    grid-template-columns: 232px minmax(0, 1fr);
+    gap: 24px;
+    padding: 0 24px;
+  }
+}
+.pt-nav {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 10px 12px;
+}
+.pt-nav::-webkit-scrollbar {
+  display: none;
+}
+.pt-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: var(--muted);
+  font: 500 14.5px/1 var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+.pt-nav a[aria-current="page"] {
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+}
+@media (hover: hover) {
+  .pt-nav a:not([aria-current]):hover {
+    background: var(--surface-2);
+    color: var(--ink);
+  }
+}
+.pt-nav em {
+  min-width: 20px;
+  padding: 3px 6px;
+  border-radius: 10px;
+  background: var(--golden-hour);
+  color: #0a1226;
+  font: 600 11px/1 var(--font-sans);
+  font-style: normal;
+  text-align: center;
+}
+@media (min-width: 900px) {
+  .pt-nav {
+    position: sticky;
+    top: 78px;
+    align-self: start;
+    flex-direction: column;
+    gap: 2px;
+    padding: 24px 0;
+  }
+  .pt-nav a {
+    border-radius: 14px;
+    justify-content: space-between;
+  }
+}
+.pt-main {
+  min-width: 0;
+  padding: 8px 16px 96px;
+}
+@media (min-width: 900px) {
+  .pt-main {
+    padding: 24px 0 96px;
+  }
+}
+.pt-page {
+  display: grid;
+  gap: 22px;
+  max-width: 980px;
+  color: var(--ink);
+}
+.pt-main > header + *,
+.pt-main > * + * {
+  margin-top: 22px;
+}
+.pt-lead {
+  margin: 8px 0 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.pt-wait {
+  min-height: 60dvh;
+}
+
+/* the overview cards */
+.pt-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+.pt-cards > * {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 20px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease;
+}
+a.pt-cards > *,
+.pt-cards > a:hover {
+  box-shadow: 0 0 0 1px var(--ink);
+}
+.pt-cards > [data-hot] {
+  box-shadow: inset 0 0 0 1.5px var(--gh-2);
+}
+.pt-cards b {
+  font: 600 2.2rem/1 var(--font-display);
+  letter-spacing: -0.04em;
+}
+.pt-cards span {
+  font-weight: 500;
+}
+.pt-cards small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.pt-log {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pt-log li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pt-log span,
+.pt-log time {
+  color: var(--muted);
+  font-size: 13px;
+}
+.pt-log time {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+}
+
+/* the sign-in pages */
+.pt-login {
+  display: grid;
+  min-height: 100dvh;
+  place-content: center;
+  gap: 18px;
+  padding: 24px 16px;
+  background:
+    radial-gradient(60% 40% at 80% 0%, rgb(242 166 90 / 0.18), transparent 70%),
+    var(--surface);
+}
+.pt-login-card {
+  width: min(100%, 460px);
+  margin: 0 auto;
+  padding: 26px 22px 24px;
+  border-radius: 32px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 40px 80px -40px rgb(10 18 36 / 0.45);
+}
+@media (min-width: 520px) {
+  .pt-login-card {
+    padding: 34px 36px 30px;
+  }
+}
+.pt-login-brand {
+  display: block;
+  width: 150px;
+  margin-bottom: 18px;
+  color: var(--ink);
+}
+.si-main-flat {
+  padding: 0;
+  overflow: visible;
+}
+.pt-login-aside {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+.pt-login-aside a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pt-login-note {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.pt-login .si-title {
+  padding-right: 0;
+}

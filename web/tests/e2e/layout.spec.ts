@@ -56,7 +56,7 @@ test.describe("shell layout", () => {
     const hrefs = await links.evaluateAll((els) =>
       els.map((e) => (e as HTMLAnchorElement).getAttribute("href")),
     );
-    expect(hrefs.every((h) => h?.startsWith("/#") || h === "/" || h === "/about" || h === "/sign-in")).toBe(
+    expect(hrefs.every((h) => h?.startsWith("/#") || h === "/" || h === "/about" || h === "/sign-in" || h === "/join")).toBe(
       true,
     );
     expect(hrefs).toContain("/about");

@@ -177,3 +177,94 @@ export async function enterCode(page: Page, code: string): Promise<void> {
   // The page shows "Checking…" until the answer has been drawn; the form is reset at the same moment.
   await expect(page.getByRole("button", { name: "Checking…" })).toHaveCount(0);
 }
+
+/**
+ * A draft creator profile for an existing sign-in account, with a category, a service, a place and the
+ * public details already filled in, so a test can go straight to email, photos and approval.
+ */
+export async function createCreatorProfile(userId: string, business: string): Promise<{ id: string; slug: string }> {
+  const slug = `${business.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Math.random().toString(36).slice(2, 6)}`;
+  const made = await rest("creators?select=id", {
+    method: "POST",
+    headers: { prefer: "return=representation" },
+    body: JSON.stringify({
+      user_id: userId,
+      type: "individual",
+      business_name: business,
+      slug,
+      tagline: "Candid weddings",
+      about: "A test creator page.",
+      public_details: { bases: ["Alibag"], areas: ["D:Raigad"], since: "2020", price: { text: "10k", unit: "per event", quoteOnly: false } },
+      private_details: { owner: "Test Owner", phones: [{ number: "9000000009", call: true, whatsapp: true }] },
+    }),
+  });
+  const [row] = (await made.json()) as Array<{ id: string }>;
+  if (!made.ok || !row) throw new Error(`Could not create the test creator: ${made.status}`);
+  const one = async (table: string, query: string) => ((await (await rest(`${table}?${query}&select=id`)).json()) as Array<{ id: string }>)[0]!.id;
+  const cat = await one("categories", "slug=eq.photography");
+  const svc = await one("services", "slug=eq.wedding-photography");
+  const loc = await one("locations", "slug=eq.alibag");
+  await rest("creator_categories", { method: "POST", body: JSON.stringify({ creator_id: row.id, category_id: cat }) });
+  await rest("creator_services", { method: "POST", body: JSON.stringify({ creator_id: row.id, service_id: svc }) });
+  await rest("creator_areas", { method: "POST", body: JSON.stringify({ creator_id: row.id, location_id: loc, is_primary: true }) });
+  return { id: row.id, slug };
+}
+
+/** Removes a test creator (and, by cascade, their categories, places and photo rows) so tests leave the local site as they found it. */
+export async function deleteCreatorProfile(creatorId: string): Promise<void> {
+  await rest(`creators?id=eq.${creatorId}`, { method: "DELETE" });
+}
+
+/** Removes every application of one person (a test cleaning up its own). */
+export async function deleteApplicationsOf(userId: string): Promise<void> {
+  await rest(`creator_applications?user_id=eq.${userId}`, { method: "DELETE" });
+}
+
+/** Removes the applications a test made (they hold the sample phone number), so the local review queue stays clean. */
+export async function deleteSampleApplications(): Promise<void> {
+  await rest("creator_applications?contact_phone=eq.%2B919000000001", { method: "DELETE" });
+}
+
+/** An application already decided (declined, say), for a person who exists. Remove it afterwards with deleteApplicationsOf(). */
+export async function createApplication(userId: string, status: "declined" | "submitted" | "changes_requested", note: string | null): Promise<void> {
+  const made = await rest("creator_applications", {
+    method: "POST",
+    body: JSON.stringify({
+      user_id: userId,
+      status,
+      business_name: "Sample Studio",
+      contact_name: "Sample Owner",
+      crafts: ["photography"],
+      // Its own number, so the shared sample-number cleanup of other tests (they run in parallel) never deletes it.
+      contact_phone: `+9190001${String(Math.floor(Math.random() * 100000)).padStart(5, "0")}`,
+      payload: {},
+      rights_declared_at: new Date().toISOString(),
+      decision_note: note,
+    }),
+  });
+  if (!made.ok) throw new Error(`Could not create the test application: ${made.status} ${await made.text()}`);
+}
+
+/** Sign in on the team's own page (/admin/login): number, code, and the page opens the console by itself. */
+export async function signInAt(page: Page, path: string, phone: string): Promise<void> {
+  const before = Date.now() - 1000;
+  await page.goto(path);
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Mobile number").fill(phone);
+  await page.getByRole("button", { name: "Send code" }).click();
+  await expect(page.getByLabel("6-digit code")).toBeVisible({ timeout: 20_000 });
+  await enterCode(page, await latestCode(phone, before));
+}
+
+/** A new team or customer account on a number nobody has used (tries again if a random number was already taken). */
+export async function freshAccount(roles: string[]): Promise<{ phone: string; id: string }> {
+  for (let i = 0; i < 6; i++) {
+    const phone = randomDemoNumber();
+    try {
+      return { phone, id: await createStaffUser(phone, roles) };
+    } catch (e) {
+      if (!String(e).includes("already registered")) throw e;
+    }
+  }
+  throw new Error("Could not find a free test number");
+}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from "react";
+import { audienceOf, useSession } from "@/lib/auth/use-session";
 import { BookmarkIcon, HomeIcon, PaletteIcon, SearchIcon, UserIcon } from "@/components/ui/icons";
 import { useShortlist } from "@/lib/shortlist/store";
 
@@ -47,11 +48,17 @@ export function TabDock({
   items,
   label,
   badgeTemplate,
+  accountLabel,
+  studio,
   inline,
 }: {
   items: DockItem[];
   label: string;
   badgeTemplate: string;
+  /** What the "Sign in" tab says once someone is signed in (it then opens their account). */
+  accountLabel: string;
+  /** Where the same tab goes for a creator or a team member: their own area, not a sign-in. */
+  studio: { creator: { href: string; label: string }; team: { href: string; label: string } };
   inline: boolean;
 }) {
   const path = clean(usePathname() ?? "/");
@@ -67,6 +74,9 @@ export function TabDock({
     () => false,
   );
 
+  // The sign-in tab follows the person: Account for a customer, their own area for a creator or a team member.
+  const audience = audienceOf(useSession().user);
+
   useEffect(() => {
     const read = () => setHash(window.location.hash);
     read();
@@ -75,6 +85,17 @@ export function TabDock({
   }, []);
   // A tap counts until the page or section changes (then the path decides again).
   const tapped = tap && tap.at === `${path}${hash}` ? tap.id : null;
+
+  const own = audience === "creator" ? studio.creator : audience === "team" ? studio.team : null;
+  items = items.map((item) =>
+    item.icon !== "signin"
+      ? item
+      : own
+        ? { ...item, href: own.href, label: own.label }
+        : audience === "member"
+          ? { ...item, label: accountLabel }
+          : item,
+  );
 
   const frag = (item: DockItem) => item.href.split("#")[1];
   const onPath = (item: DockItem) => clean(item.href.split("#")[0] || "/") === path;

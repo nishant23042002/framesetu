@@ -219,7 +219,7 @@ test("the enquiry preview guides a visitor from choosing a service to a review, 
   await expect(eq.locator(".eq-ticket")).toContainText("Alibag");
   await expect(eq.locator(".eq-ticket")).toContainText("+91 9876543210");
   await expect(eq.locator(".eq-ticket")).toContainText("Candid shots and a short film");
-  await expect(eq.locator(".eq-ticket")).toContainText("Sample creator 01");
+  await expect(eq.locator(".eq-ticket")).toContainText("Sahyadri Frames");
   // Nothing can be sent yet: the button is switched off and says so.
   await expect(eq.getByRole("button", { name: /Send enquiry \(not available yet\)/ })).toBeDisabled();
   // Any answer can be changed from the review.
@@ -280,13 +280,16 @@ test("popular locations: the coast map follows the chosen place, at every breakp
     const sec = page.locator("#locations");
     await sec.scrollIntoViewIfNeeded();
     const tabs = sec.locator(".pl-tab");
-    await expect(tabs).toHaveCount(2);
-    await expect(sec.locator(".pl-pin")).toHaveCount(2);
+    // Every town that has enough creators gets a tab and a pin on the map (how many depends on the data).
+    const count = await tabs.count();
+    expect(count).toBeGreaterThanOrEqual(2);
+    await expect(sec.locator(".pl-pin")).toHaveCount(count);
     await expect(sec.locator(".pl-name")).toHaveText("Alibag");
     await tabs.nth(1).click();
     await expect(tabs.nth(1)).toHaveAttribute("aria-pressed", "true");
-    await expect(sec.locator(".pl-name")).toHaveText("Panvel");
-    await expect(sec.locator(".pl-pin.on .pl-tag")).toHaveText("Panvel");
+    const second = (await sec.locator(".pl-name").textContent())!.trim();
+    expect(second).not.toBe("Alibag");
+    await expect(sec.locator(".pl-pin.on .pl-tag")).toHaveText(second);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });

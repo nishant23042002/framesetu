@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { JoinGate } from "@/components/layout/JoinGate";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { localizedPath, type Locale } from "@/i18n/config";
 import type { Translate } from "@/i18n/translator";
@@ -49,12 +50,14 @@ export function Footer({
           </h2>
           <div className="ft-hero-side">
             {joinItem ? (
-              <Link href={localizedPath(locale, joinItem.href)} className="ft-cta">
-                <span>{t(joinItem.labelKey)}</span>
-                <span className="ft-cta-ico" aria-hidden="true">
-                  <ArrowUpRightIcon width={18} height={18} />
-                </span>
-              </Link>
+              <JoinGate>
+                <Link href={localizedPath(locale, joinItem.href)} className="ft-cta">
+                  <span>{t(joinItem.labelKey)}</span>
+                  <span className="ft-cta-ico" aria-hidden="true">
+                    <ArrowUpRightIcon width={18} height={18} />
+                  </span>
+                </Link>
+              </JoinGate>
             ) : null}
             <BackToTop label={t("footer.backToTop")} />
           </div>
@@ -78,7 +81,8 @@ export function Footer({
             </ul>
           </div>
 
-          {columns.map((column) => (
+          {/* The Join link is the big button above; it is not listed a second time in a column. */}
+          {columns.map((column) => ({ ...column, items: column.items.filter((i) => i !== joinItem) })).filter((c) => c.items.length > 0).map((column) => (
             <nav key={column.id} aria-label={`${t(column.headingKey)}${labelSuffix}`} className="ft-col">
               <h3 className="type-eyebrow">{t(column.headingKey)}</h3>
               <ul>

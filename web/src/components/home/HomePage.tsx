@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
+import { JoinGate } from "@/components/layout/JoinGate";
 import Link from "next/link";
-import { ButtonLink, buttonClass } from "@/components/ui/Button";
 import {
   ArrowRightIcon,
   BrushIcon,
@@ -319,7 +319,7 @@ export async function HomePage({ variant }: { variant: number }) {
             </div>
             <CreatorCards
               creators={data.creators}
-              hrefFor={discover ? (slug) => path(`/creators/${slug}`) : undefined}
+              hrefFor={(c) => path(`/creators/${c.areaSlug ?? "raigad"}/${c.slug}`)}
             />
           </div>
         </section>
@@ -354,7 +354,6 @@ export async function HomePage({ variant }: { variant: number }) {
                 notListed={t("home.places.notListed")}
                 notListedText={t("home.places.notListedText")}
                 seaLabel={t("home.places.sea")}
-                joinHref={joinHref}
               />
             </div>
           </div>
@@ -482,32 +481,77 @@ export async function HomePage({ variant }: { variant: number }) {
 
       {/* ---------------- Join as a Creator (built now, shown when /join exists in M3a) ---------------- */}
       {joinHref ? (
+        <JoinGate>
         <section id="join" aria-labelledby="join-h" className="join">
-          <div className="jg wrap">
-            <div data-reveal>
+          <span className="jn-glow" aria-hidden="true" />
+          <div className="jn wrap">
+            <div className="jn-copy" data-reveal>
               <p className="type-eyebrow">{t("home.join.eyebrow")}</p>
               <h2 id="join-h" className="type-h2">
                 {t("home.join.titleBefore")} <em>{t("home.join.titleEm")}</em>.
               </h2>
-              <div className="jb">
-                <ButtonLink href={joinHref} className="btn-plat">
+              <ol className="jn-list">
+                {(["b1", "b2", "b3"] as const).map((k, i) => (
+                  <li key={k}>
+                    <span className="jn-n" aria-hidden="true">
+                      {i + 1}
+                    </span>
+                    {t(`home.join.${k}`)}
+                  </li>
+                ))}
+              </ol>
+              <div className="jn-cta">
+                <Link href={joinHref} className="jn-btn">
                   {t("home.join.cta")}
-                </ButtonLink>
-                <Link href={path("/#trust")} className={buttonClass("outline", "btn-on")}>
+                  <span aria-hidden="true">
+                    <ArrowRightIcon />
+                  </span>
+                </Link>
+                <Link href={path("/#trust")} className="jn-how">
                   {t("home.join.how")}
                 </Link>
               </div>
             </div>
-            <ul className="jl" data-reveal>
-              {(["b1", "b2", "b3"] as const).map((k) => (
-                <li key={k}>
-                  <CheckIcon aria-hidden="true" />
-                  {t(`home.join.${k}`)}
-                </li>
-              ))}
-            </ul>
+
+            {/* A picture of what a creator gets: their profile page, and an enquiry arriving. Decoration only. */}
+            <div className="jn-art" aria-hidden="true" data-reveal>
+              <div className="jn-card">
+                <div className="jn-top">
+                  <span className="jn-av" />
+                  <span className="jn-who">
+                    <b>{t("home.join.mockName")}</b>
+                    <small>{t("home.join.mockRole")}</small>
+                  </span>
+                  <span className="jn-ok">
+                    <CheckIcon />
+                    {t("home.join.mockVerified")}
+                  </span>
+                </div>
+                <div className="jn-works">
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </div>
+                <div className="jn-tags">
+                  <span>{t("home.join.mockTagA")}</span>
+                  <span>{t("home.join.mockTagB")}</span>
+                  <span>{t("home.join.mockTagC")}</span>
+                </div>
+              </div>
+              <div className="jn-note">
+                <span className="jn-ping" />
+                <span>
+                  <b>{t("home.join.mockNew")}</b>
+                  <small>{t("home.join.mockNewText")}</small>
+                </span>
+              </div>
+            </div>
           </div>
         </section>
+        </JoinGate>
       ) : null}
     </ExploreProvider>
   );

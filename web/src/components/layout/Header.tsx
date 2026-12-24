@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Fragment, useId, type CSSProperties } from "react";
 import { Wordmark } from "@/components/brand/Wordmark";
 import type { SearchSuggestion } from "@/components/home/HeroSearch";
+import { AccountMenu } from "./AccountMenu";
 import { ArrowRightIcon, ArrowUpRightIcon, ChevronDownIcon, SearchIcon } from "@/components/ui/icons";
 import { localizedPath, type Locale } from "@/i18n/config";
 import type { MessageKey, Translate } from "@/i18n/translator";
@@ -163,37 +164,35 @@ export function Header({
   // "Sign in" opens the sign-in modal (the modal listens for clicks on links to /sign-in), so it works
   // without leaving the page. The same link is a real page address if scripts have not loaded.
   const signInHref = on.homeSections ? localizedPath(locale, "/sign-in") : null;
-  const cta = (
-    <>
-      {signInHref ? (
-        <Link href={signInHref} className="hdr-signin" data-signin="" aria-label={copy.signIn}>
-          <svg
-            viewBox="0 0 24 24"
-            width="20"
-            height="20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <circle cx="12" cy="8.2" r="3.6" />
-            <path d="M4.8 20c.6-3.6 3.6-5.6 7.2-5.6s6.6 2 7.2 5.6" />
-          </svg>
-          <span className="lbl">{copy.signIn}</span>
-        </Link>
-      ) : null}
-      {joinHref ? (
-        <Link href={joinHref} className="hdr-cta">
-          <span className="lbl">{copy.join}</span>
-          <span className="arr" aria-hidden="true">
-            <ArrowRightIcon width={16} height={16} strokeWidth={1.7} />
-          </span>
-        </Link>
-      ) : null}
-    </>
+  const joinLink = joinHref ? (
+    <Link href={joinHref} className="hdr-cta">
+      <span className="lbl">{copy.join}</span>
+      <span className="arr" aria-hidden="true">
+        <ArrowRightIcon width={16} height={16} strokeWidth={1.7} />
+      </span>
+    </Link>
+  ) : null;
+  // The account menu also owns the call to action: it follows where a signed-in person is on the way to being a
+  // creator (become a creator, your application, creator area). Everyone else sees "Join as a Creator".
+  const cta = signInHref ? (
+    <AccountMenu
+      href={signInHref}
+      adminHref={localizedPath(locale, "/admin")}
+      creatorHref={localizedPath(locale, "/creator")}
+      joinHref={joinHref}
+      labels={{
+        signIn: copy.signIn,
+        account: t("header.account"),
+        admin: t("header.adminConsole"),
+        creator: t("header.creatorArea"),
+        becomeCreator: t("header.becomeCreator"),
+        application: t("header.yourApplication"),
+        signOut: t("header.signOut"),
+        join: copy.join,
+      }}
+    />
+  ) : (
+    joinLink
   );
 
   const mega =
@@ -256,6 +255,10 @@ export function Header({
         cta={cta}
         searchIcon={<SearchIcon strokeWidth={1.5} />}
         joinHref={joinHref}
+        ownAreas={{
+          creator: { href: localizedPath(locale, "/creator"), label: t("header.creatorArea") },
+          team: { href: localizedPath(locale, "/admin"), label: t("header.adminConsole") },
+        }}
         signInHref={signInHref}
         craftHref={categories?.href ?? null}
         copy={copy}

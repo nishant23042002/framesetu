@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
-for (const path of ["/", "/about", "/dev/styleguide", "/does-not-exist", "/dev/outbox"]) {
+for (const path of ["/", "/about", "/dev/styleguide", "/does-not-exist", "/join", "/dev/outbox"]) {
   for (const theme of ["light", "dark"] as const) {
     test(`axe finds no violations on ${path} in ${theme} mode`, async ({ page, isMobile }) => {
       if (isMobile) await page.setViewportSize({ width: 375, height: 812 });

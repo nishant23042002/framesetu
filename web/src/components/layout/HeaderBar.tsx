@@ -22,6 +22,8 @@ import { DISCOVER_IDS } from "@/config/nav-groups";
 
 export type HeaderLink = { id: string; label: string; href: string };
 
+export type OwnAreas = { creator: { href: string; label: string }; team: { href: string; label: string } };
+
 export type HeaderCopy = {
   home: string;
   wordmark: string;
@@ -73,6 +75,8 @@ type Props = {
   searchIcon: ReactNode;
   links: HeaderLink[];
   joinHref: string | null;
+  /** Where a signed-in creator or team member goes instead of "Join" (their own area). */
+  ownAreas?: OwnAreas;
   /** Where "Sign in" points (it opens the modal); null when sign-in is not offered. */
   signInHref: string | null;
   /** Where the phone menu's craft tiles go (the Categories section), or null to leave them out. */
@@ -127,6 +131,7 @@ export function HeaderBar({
   searchIcon,
   links,
   joinHref,
+  ownAreas,
   signInHref,
   craftHref,
   copy,
@@ -636,6 +641,7 @@ export function HeaderBar({
             current={current}
             copy={copy}
             joinHref={joinHref}
+            ownAreas={ownAreas}
             signInHref={signInHref}
             craftHref={craftHref}
             onNavigate={() => closeMenu(false)}

@@ -28,7 +28,7 @@ const schema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(20).optional(),
   SEND_SMS_HOOK_SECRET: z.string().min(20).optional(),
   /** Which SmsProvider delivers sign-in codes. See src/lib/otp/registry.ts. */
-  SMS_PROVIDER: z.enum(["dev-outbox", "email-code", "none"]).optional(),
+  SMS_PROVIDER: z.enum(["dev-outbox", "email-code", "twilio", "gateway", "none"]).optional(),
 });
 
 export type AppEnv = z.infer<typeof schema>["APP_ENV"];

@@ -1,0 +1,186 @@
+/* The development helper (never on the real site). Small, out of the way, and in front of everything,
+   including the sign-in window (it moves inside that dialog while it is open). */
+.dt {
+  position: fixed;
+  /* To the right of Next.js's own round development badge, which sits in the bottom-left corner. */
+  left: 64px;
+  bottom: 14px;
+  z-index: 90;
+  font: 400 13px/1.4 var(--font-sans);
+  color: var(--ink);
+}
+@media (max-width: 700px) {
+  /* On a phone the header, the tab bar and the sign-in sheet fill the screen: sit just under the header on the right,
+     and keep the open card short so the sheet underneath stays in view. */
+  .dt {
+    top: 62px;
+    right: 8px;
+    bottom: auto;
+    left: auto;
+  }
+  .dt-card {
+    max-height: 44dvh;
+    transform-origin: right top;
+  }
+}
+.dt button {
+  font: inherit;
+  cursor: pointer;
+}
+.dt-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 0 12px 0 10px;
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 86%, transparent);
+  color: var(--muted);
+  font-size: 12px;
+  backdrop-filter: blur(6px);
+  transition:
+    transform 160ms ease,
+    color 160ms ease;
+}
+.dt-pill:hover {
+  color: var(--ink);
+}
+.dt-pill:active {
+  transform: scale(0.96);
+}
+.dt-pill i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--muted) 60%, transparent);
+}
+.dt-pill[data-fresh] i {
+  background: #1f9d55;
+  box-shadow: 0 0 0 4px color-mix(in srgb, #1f9d55 25%, transparent);
+}
+.dt-card {
+  width: min(300px, calc(100vw - 16px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: 14px 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: 0 18px 50px -20px rgb(10 18 36 / 0.45);
+  animation: dt-in 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+  transform-origin: left bottom;
+}
+@keyframes dt-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(6px);
+  }
+}
+.dt-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.dt-x {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+}
+.dt-x:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.dt-sub,
+.dt-empty,
+.dt-note {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.dt-note {
+  min-height: 1.4em;
+  margin-top: 8px;
+}
+.dt-card h3 {
+  margin: 12px 0 6px;
+  color: var(--muted);
+  font: 600 11px/1 var(--font-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.dt-msgs {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dt-msgs li {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+.dt-msgs li[data-fresh] {
+  background: color-mix(in srgb, var(--gh-2) 16%, transparent);
+  outline: 1.5px solid var(--gh-2);
+}
+.dt-msgs small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+}
+.dt-msgs b {
+  margin-right: 8px;
+  font: 600 20px/1.3 var(--font-display);
+  letter-spacing: 0.16em;
+  font-variant-numeric: tabular-nums;
+}
+.dt-msgs span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.dt-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+.dt-wrap {
+  flex-wrap: wrap;
+  margin-top: 0;
+}
+.dt-row button {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--ink);
+  transition:
+    background-color 160ms ease,
+    transform 160ms ease;
+}
+.dt-row button:hover:not(:disabled) {
+  background: var(--golden-hour);
+  color: #0a1226;
+}
+.dt-row button:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.dt-row button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+.dt button:focus-visible {
+  outline: 3px solid var(--gh-2);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dt-card {
+    animation: none;
+  }
+}

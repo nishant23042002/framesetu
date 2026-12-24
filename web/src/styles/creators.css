@@ -69,6 +69,8 @@
 /* ---- the picture and what is stacked over it ---- */
 .cr-pic {
   position: relative;
+  /* Always its own layer, above the whole-card link, so the save button stays clickable while the picture lifts on hover. */
+  z-index: 5;
   aspect-ratio: 4 / 5;
   border-radius: 26px;
   background-color: #1b2748;
@@ -76,6 +78,16 @@
   transition:
     transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
     box-shadow 520ms ease;
+}
+/* The picture is part of the card link too (this sits over the art and under the labels and the save button). */
+.cr-picgo {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+}
+.cr-pic > :not(.save):not(.cr-picgo) {
+  pointer-events: none;
 }
 .cr-main {
   position: absolute;

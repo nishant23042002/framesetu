@@ -1,5 +1,5 @@
 import type { Translate } from "@/i18n/translator";
-import type { SignInErrorCode } from "@/app/[lang]/sign-in/state";
+import type { SignInErrorCode } from "@/app/[lang]/(site)/sign-in/state";
 
 export type SignInLabels = {
   welcome: string;
@@ -41,10 +41,11 @@ export type SignInLabels = {
   roles: string;
   demoNotice: string;
   continue: string;
+  openAdmin: string;
+  openCreator: string;
+  applyCreator: string;
+  viewApplication: string;
   signOut: string;
-  devHelp: string;
-  devHelpText: string;
-  devInbox: string;
   errors: Record<SignInErrorCode, string>;
 };
 
@@ -57,6 +58,8 @@ const ERROR_CODES: SignInErrorCode[] = [
   "codeInvalid",
   "codeWrong",
   "tooManyTries",
+  "useStaffPortal",
+  "notStaff",
   "generic",
 ];
 
@@ -96,10 +99,11 @@ export function buildSignInLabels(t: Translate): SignInLabels {
     roles: t("signIn.roles", { roles: "{roles}" }),
     demoNotice: t("signIn.demoNotice"),
     continue: t("signIn.continue"),
+    openAdmin: t("signIn.openAdmin"),
+    openCreator: t("signIn.openCreator"),
+    applyCreator: t("signIn.applyCreator"),
+    viewApplication: t("signIn.viewApplication"),
     signOut: t("signIn.signOut"),
-    devHelp: t("signIn.devHelp"),
-    devHelpText: t("signIn.devHelpText"),
-    devInbox: t("signIn.devInbox"),
     errors: Object.fromEntries(ERROR_CODES.map((code) => [code, t(`signIn.errors.${code}`)])) as Record<
       SignInErrorCode,
       string

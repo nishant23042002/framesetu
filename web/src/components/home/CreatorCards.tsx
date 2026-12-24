@@ -16,7 +16,7 @@ export async function CreatorCards({
   hrefFor,
 }: {
   creators: CreatorCard[];
-  hrefFor?: (slug: string) => string;
+  hrefFor?: (creator: CreatorCard) => string;
 }) {
   const { t } = await getTranslator();
   return (
@@ -33,6 +33,7 @@ export async function CreatorCards({
             <div className="cr-main">
               <span className="cr-art" style={{ background: c.art[0] }} />
             </div>
+            {hrefFor ? <Link className="cr-picgo" href={hrefFor(c)} prefetch={false} tabIndex={-1} aria-hidden="true" /> : null}
             <span className="cr-role">{c.role}</span>
             {c.isDemo ? <span className="demo-tag cr-demo">{t("home.demoLabel")}</span> : null}
             <SaveButton
@@ -74,7 +75,7 @@ export async function CreatorCards({
                 <span className="cr-new">{t("home.creators.new")}</span>
               )}
               {hrefFor ? (
-                <Link className="cr-go" href={hrefFor(c.slug)}>
+                <Link className="cr-go" href={hrefFor(c)} prefetch={false}>
                   {t("home.creators.view")}
                   <ArrowRightIcon aria-hidden="true" />
                 </Link>

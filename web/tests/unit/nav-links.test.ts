@@ -49,6 +49,9 @@ describe("links never point at a page that does not exist", () => {
     expect(pages.has("/sign-in")).toBe(true);
     expect(pages.has("/dev/outbox")).toBe(true);
     expect(pages.has("/about")).toBe(true);
+    // The Join as a Creator application and the admin review queue.
+    expect(pages.has("/join")).toBe(true);
+    expect(pages.has("/admin/applications")).toBe(true);
   });
 
   it("shows only links whose page exists, with the switches as they are now", () => {
@@ -62,13 +65,13 @@ describe("links never point at a page that does not exist", () => {
     }
   });
 
-  it("enables only the M2a features", () => {
+  it("enables the M2a features and the Join as a Creator application", () => {
     expect(features).toEqual({
       homeSections: true,
       ourStory: true,
       shortlist: true,
       discover: false,
-      creatorSignup: false,
+      creatorSignup: true,
       enquiries: false,
       legalPages: false,
     });

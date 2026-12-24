@@ -31,7 +31,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     // Never reuse a running dev server: the tests need the production build.
     reuseExistingServer: process.env.PLAYWRIGHT_REUSE === "1",
-    env: { APP_ENV: "local" },
+    env: { APP_ENV: "local", OTP_LIMITS: "on" },
     timeout: 120_000,
   },
 });

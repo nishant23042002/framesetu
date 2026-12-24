@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Webhook } from "standardwebhooks";
 import { env } from "@/config/env";
 import { recordOtpIssue } from "@/lib/otp/issues";
+import { otpLimitsOn } from "@/lib/otp/limits";
 import { getSmsProvider } from "@/lib/otp/registry";
 import { handleSendSmsHook } from "@/lib/otp/send-sms-hook";
 import { createAdminSupabase } from "@/lib/supabase/admin";
@@ -32,6 +33,7 @@ export async function POST(request: Request) {
     {
       verify: (payload, hdrs) => webhook.verify(payload, hdrs),
       rateLimit: async (bucket, max, windowSeconds) => {
+        if (!otpLimitsOn) return true;
         const { data, error } = await admin.rpc("check_rate_limit", {
           p_bucket: bucket,
           p_max: max,

@@ -650,27 +650,6 @@ dialog.si[data-closing="true"] .si-card {
   margin-top: 26px;
 }
 
-/* ---- developer help (not on the real site) ---- */
-.si-dev {
-  margin-top: 22px;
-  padding-top: 14px;
-  border-top: 1.5px dashed var(--line);
-  color: var(--muted);
-  font-size: 12.5px;
-}
-.si-dev summary {
-  cursor: pointer;
-  min-height: 32px;
-}
-.si-dev ul {
-  margin: 8px 0;
-  padding-left: 18px;
-}
-.si-dev a {
-  color: var(--ink);
-  text-decoration: underline;
-}
-
 @media (prefers-reduced-motion: reduce) {
   dialog.si::backdrop,
   .si-card,

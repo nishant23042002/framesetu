@@ -9,6 +9,7 @@ import { maskEmail, maskPhone, normalizePhone } from "@/lib/auth/phone";
 import { safeNextPath } from "@/lib/auth/next-path";
 import { endSession, startSession } from "@/lib/auth/session";
 import { availableChannels } from "@/lib/otp/channels";
+import { otpLimitsOn } from "@/lib/otp/limits";
 import { hasLiveOtp, recordOtpIssue } from "@/lib/otp/issues";
 import { OTP_RULES, buckets, cleanCode, isValidCodeShape } from "@/lib/otp/rules";
 import { createAdminSupabase } from "@/lib/supabase/admin";
@@ -17,6 +18,10 @@ import { requireSupabaseEnv } from "@/config/env";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { getCurrentUser } from "@/lib/auth/user";
+import { creatorStatusFor } from "@/lib/creators/application-status";
+import { createServerSupabase } from "@/lib/supabase/server";
+import { destinationAfterSignIn, readPortal, roleHome } from "@/lib/auth/role-home";
+import { isStaff } from "@/lib/otp/rules";
 import {
   initialSignInState,
   type SignInChannel,
@@ -41,6 +46,7 @@ async function ipHash(): Promise<string> {
 }
 
 async function withinLimit(bucket: string, max: number, windowSeconds: number): Promise<boolean> {
+  if (!otpLimitsOn) return true;
   const { data, error } = await createAdminSupabase().rpc("check_rate_limit", {
     p_bucket: bucket,
     p_max: max,
@@ -177,11 +183,20 @@ async function verifyCode(prev: SignInState, formData: FormData): Promise<SignIn
     global: { headers: { Authorization: `Bearer ${data.session.access_token}` } },
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
+  const portal = readPortal(formData.get("portal"));
   const [{ data: roleRows }, { data: profile }] = await Promise.all([
     asUser.from("user_roles").select("role").eq("user_id", data.user.id),
     asUser.from("profiles").select("full_name, is_demo").eq("id", data.user.id).maybeSingle(),
   ]);
   const roles = (roleRows ?? []).map((r) => r.role);
+
+  // Each door admits only its own people. This is checked before any session is written, so the wrong door
+  // never leaves a signed-in browser behind. The team has one dedicated door; everyone else uses the website's.
+  const here = { ...prev, step: "code" as const, channel, target };
+  if (portal === "public" && isStaff(roles)) return fail(here, "useStaffPortal");
+  if (portal === "staff" && !isStaff(roles)) return fail(here, "notStaff");
+
+  const creator = await creatorStatusFor(asUser, data.user.id, roles);
 
   const started = await startSession(
     { access_token: data.session.access_token, refresh_token: data.session.refresh_token },
@@ -192,6 +207,11 @@ async function verifyCode(prev: SignInState, formData: FormData): Promise<SignIn
   // The session cookies are set. The modal shows a short "you are in" view and a Continue button, which
   // opens the page the person was heading for with a fresh request, so the page sees the new session.
   const locale = readLocale(formData);
+  const requested = safeNextPath(String(formData.get("next") ?? ""), "/");
+  if (isStaff(roles)) {
+    // Every team sign-in is written to the audit log (who and when; never the code or the number).
+    await createAdminSupabase().from("audit_log").insert({ actor_id: data.user.id, action: "staff sign-in", target_type: "session", after: { roles, portal } });
+  }
   return {
     ...prev,
     step: "done",
@@ -202,12 +222,14 @@ async function verifyCode(prev: SignInState, formData: FormData): Promise<SignIn
     signedIn: {
       who: profile?.full_name ?? (channel === "phone" ? maskPhone(target) : maskEmail(target)),
       roles,
+      home: roleHome(roles),
+      creator,
       isDemo: Boolean(profile?.is_demo),
       phone:
         channel === "phone" ? target.replace(/^\+91/, "") : onlyDigits10(String(formData.get("phone") ?? "")),
       email: channel === "email" ? target : optionalEmail(String(formData.get("email") ?? "")),
     },
-    goTo: localizedPath(locale, safeNextPath(String(formData.get("next") ?? ""), "/")),
+    goTo: localizedPath(locale, destinationAfterSignIn(roles, requested)),
     tick: prev.tick + 1,
   };
 }
@@ -236,9 +258,12 @@ export async function signOutAction(): Promise<void> {
 export async function currentUserAction(): Promise<SignedInInfo | null> {
   const user = await getCurrentUser();
   if (!user) return null;
+  const creator = await creatorStatusFor(await createServerSupabase(), user.id, user.roles);
   return {
     who: user.fullName ?? (user.phone ? maskPhone(user.phone) : user.email ? maskEmail(user.email) : ""),
     roles: user.roles,
+    home: roleHome(user.roles),
+    creator,
     isDemo: user.isDemo,
     phone: user.phone ? user.phone.replace(/^\+91/, "") : "",
     email: user.email ?? "",

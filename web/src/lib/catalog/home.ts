@@ -125,6 +125,10 @@ export function buildHome(
   const region = raigad ? nm(raigad.name) : null;
 
   // ---- creators ----
+  const areaSlugOf = (creatorId: string): string | null => {
+    const primary = raw.creatorAreas.find((a) => a.creator_id === creatorId && a.is_primary);
+    return (primary ? locationById.get(primary.location_id)?.slug : undefined) ?? null;
+  };
   const townOf = (creatorId: string): string | null => {
     const areas = raw.creatorAreas.filter((a) => a.creator_id === creatorId);
     const primary = areas.find((a) => a.is_primary) ?? null;
@@ -178,6 +182,7 @@ export function buildHome(
       categorySlug: c.slug,
       categoryShort: shortNameOf(c.slug, nm(c.name)),
       town: townOf(pick.id),
+      areaSlug: areaSlugOf(pick.id),
       services: servicesOf(pick.id),
       verified: pick.verification_level === "verified",
       badge: badgeOf(pick.verification_level),

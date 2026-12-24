@@ -1,16 +1,18 @@
 "use client";
 
 import { useActionState, useCallback, useEffect, useRef, useState } from "react";
-import { currentUserAction, signInAction, signOutAction } from "@/app/[lang]/sign-in/actions";
+import { currentUserAction, signInAction, signOutAction } from "@/app/[lang]/(site)/sign-in/actions";
 import {
   initialSignInState,
   type SignInChannel,
   type SignInState,
   type SignedInInfo,
-} from "@/app/[lang]/sign-in/state";
+} from "@/app/[lang]/(site)/sign-in/state";
 import { ArrowRightIcon, CheckIcon, CloseIcon } from "@/components/ui/icons";
 import { safeNextPath } from "@/lib/auth/next-path";
 import { rememberContact } from "@/lib/contact-memory";
+import { defaultLocale, isLocale, localizedPath } from "@/i18n/config";
+import { destinationAfterSignIn, type Portal } from "@/lib/auth/role-home";
 import type { SignInLabels } from "./sign-in-labels";
 
 type Context = { next: string; reauth: boolean };
@@ -25,22 +27,18 @@ const isSignInPath = (pathname: string) => /^(\/[a-z]{2})?\/sign-in\/?$/.test(pa
  * ?signin=1 (the old /sign-in page and the "please sign in" redirects send people there, with ?next= for
  * where to go afterwards and &reauth=1 when a fresh code is needed), and (c) on the event
  * "framesetu:signin". It is a real <dialog>, so the page behind it is inert, Escape closes it and focus
- * returns to the link that opened it. Customers never need it: it is for creators and the FRAMESETU team.
+ * returns to the link that opened it. It is the one sign-in for everyone who is not on the team: a customer, an
+ * applicant and a creator all sign in the same way (a creator is simply someone whose application was approved).
+ * Nobody picks a role here. The FRAMESETU team has its own, unlinked page.
  */
 export function SignInModal({
   labels,
   lang,
   channels,
-  dev,
-  demo,
-  outboxHref,
 }: {
   labels: SignInLabels;
   lang: string;
   channels: { phone: boolean; email: boolean };
-  dev: boolean;
-  demo: readonly (readonly [string, string])[];
-  outboxHref: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [opened, setOpened] = useState<Context | null>(null);
@@ -214,9 +212,6 @@ export function SignInModal({
               lang={lang}
               channels={channels}
               ctx={ctx}
-              dev={dev}
-              demo={demo}
-              outboxHref={outboxHref}
             />
           </div>
         </div>
@@ -230,17 +225,11 @@ function Body({
   lang,
   channels,
   ctx,
-  dev,
-  demo,
-  outboxHref,
 }: {
   labels: SignInLabels;
   lang: string;
   channels: { phone: boolean; email: boolean };
   ctx: Context;
-  dev: boolean;
-  demo: readonly (readonly [string, string])[];
-  outboxHref: string;
 }) {
   const [user, setUser] = useState<SignedInInfo | null>(null);
   const [formKey, setFormKey] = useState(0);
@@ -262,11 +251,12 @@ function Body({
       <SignedIn
         labels={labels}
         info={user}
-        goTo={ctx.next === "/sign-in" ? "/" : ctx.next}
+        goTo={destinationAfterSignIn(user.roles, ctx.next === "/sign-in" ? "/" : ctx.next)}
         lang={lang}
         onSignOut={async () => {
           await signOutAction();
           rememberContact(null);
+          window.dispatchEvent(new Event("framesetu:session"));
           setUser(null);
           setFormKey((k) => k + 1);
         }}
@@ -276,23 +266,7 @@ function Body({
 
   return (
     <>
-      <Form key={formKey} labels={labels} lang={lang} channels={channels} ctx={ctx} />
-      {dev ? (
-        <details className="si-dev">
-          <summary>{labels.devHelp}</summary>
-          <p>{labels.devHelpText}</p>
-          <ul>
-            {demo.map(([who, number]) => (
-              <li key={who}>
-                {who}: <b>{number}</b>
-              </li>
-            ))}
-          </ul>
-          <a href={outboxHref} target="_blank" rel="noreferrer">
-            {labels.devInbox}
-          </a>
-        </details>
-      ) : null}
+      <Form key={formKey} labels={labels} lang={lang} channels={channels} ctx={ctx} portal="public" />
     </>
   );
 }
@@ -310,10 +284,13 @@ function SignedIn({
   lang: string;
   onSignOut: () => void | Promise<void>;
 }) {
-  void lang;
+  const locale = isLocale(lang) ? lang : defaultLocale;
+  const creatorHref = localizedPath(locale, "/creator");
+  const joinHref = localizedPath(locale, "/join");
   // What they gave is kept in this browser so the enquiry form can fill itself in.
   useEffect(() => {
     rememberContact({ phone: info.phone, email: info.email });
+    window.dispatchEvent(new Event("framesetu:session"));
   }, [info]);
   return (
     <div className="si-done" data-testid="signed-in">
@@ -330,15 +307,36 @@ function SignedIn({
       {info.isDemo ? <p className="si-note">{labels.demoNotice}</p> : null}
       <div className="si-actions">
         <a className="si-btn" href={goTo}>
-          {labels.continue}
+          {info.home === "/admin" ? labels.openAdmin : labels.continue}
           <ArrowRightIcon aria-hidden="true" />
         </a>
-        <button type="button" className="si-link" onClick={() => void onSignOut()}>
-          {labels.signOut}
-        </button>
+        {info.creator === "creator" ? (
+          <a className="si-link" href={creatorHref}>
+            {labels.openCreator}
+          </a>
+        ) : info.creator === "none" && info.home !== "/admin" ? (
+          <a className="si-link" href={joinHref}>
+            {labels.applyCreator}
+          </a>
+        ) : info.creator !== "none" && info.home !== "/admin" ? (
+          <a className="si-link" href={joinHref}>
+            {labels.viewApplication}
+          </a>
+        ) : null}
+        {/* A creator signs out inside their Creator Studio, and the team inside the console: one place each. */}
+        {info.creator !== "creator" && info.home !== "/admin" ? (
+          <button type="button" className="si-link" onClick={() => void onSignOut()}>
+            {labels.signOut}
+          </button>
+        ) : null}
       </div>
     </div>
   );
+}
+
+/** The sign-in form itself, used by the public window and by the staff and creator pages. */
+export function SignInForm({ portal, ...rest }: { labels: SignInLabels; lang: string; channels: { phone: boolean; email: boolean }; ctx: Context; portal: Portal; title?: string; lead?: string }) {
+  return <Form {...rest} portal={portal} redirectOnDone={portal !== "public"} />;
 }
 
 function Form({
@@ -346,11 +344,20 @@ function Form({
   lang,
   channels,
   ctx,
+  portal,
+  redirectOnDone = false,
+  title,
+  lead,
 }: {
   labels: SignInLabels;
   lang: string;
   channels: { phone: boolean; email: boolean };
   ctx: Context;
+  portal: Portal;
+  /** The team's page opens the console as soon as the code is right, instead of showing the "You are in" view. */
+  redirectOnDone?: boolean;
+  title?: string;
+  lead?: string;
 }) {
   const [initialState] = useState<SignInState>(() => ({
     ...initialSignInState,
@@ -363,6 +370,7 @@ function Form({
   const [now, setNow] = useState<number | null>(null);
   const code = typed.tick === state.tick ? typed.value : "";
   const codeRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const firstRef = useRef<HTMLInputElement>(null);
 
   const codeStep = state.step === "code";
@@ -384,7 +392,6 @@ function Form({
     };
   }, [codeStep, state.sentCount]);
 
-  // After every answer from the server: move the cursor to where the person types next.
   const lastState = useRef(initialState);
   useEffect(() => {
     if (state === lastState.current) return;
@@ -395,6 +402,10 @@ function Form({
 
   const secondsLeft = now === null ? 0 : Math.max(0, Math.ceil((state.resendAt - now) / 1000));
 
+  if (state.step === "done" && state.signedIn && redirectOnDone) {
+    // A full page load, so the server sees the new session cookie from the first request.
+    return <OpenNext goTo={state.goTo} label={labels.successTitle} />;
+  }
   if (state.step === "done" && state.signedIn) {
     return (
       <SignedIn
@@ -414,9 +425,10 @@ function Form({
   }
 
   return (
-    <form action={action} className="si-form" noValidate>
+    <form ref={formRef} action={action} className="si-form" noValidate>
       <input type="hidden" name="next" value={ctx.next} />
       <input type="hidden" name="lang" value={lang} />
+      <input type="hidden" name="portal" value={portal} />
       <input type="hidden" name="channel" value={channel} />
       {codeStep ? (
         <>
@@ -438,9 +450,9 @@ function Form({
       </div>
       <p className="si-eyebrow">{labels.stepOf.replace("{n}", codeStep ? "2" : "1")}</p>
       <h2 id="si-title" className="si-title">
-        {labels.title}
+        {title ?? labels.title}
       </h2>
-      <p className="si-lead">{labels.lead}</p>
+      <p className="si-lead">{lead ?? labels.lead}</p>
       {ctx.reauth ? (
         <p role="status" className="si-note si-reauth">
           {labels.reauthNotice}
@@ -544,6 +556,8 @@ function Form({
             ) : null}
           </div>
 
+          {/* The optional email is for enquiries: not asked on the team's page (unless the code must go to it). */}
+          {portal === "public" || !channels.phone ? (
           <div className="si-field">
             <label htmlFor="email">{channels.phone ? labels.emailOptLabel : labels.emailLabel}</label>
             <input
@@ -568,6 +582,7 @@ function Form({
               </p>
             ) : null}
           </div>
+          ) : null}
 
           <button type="submit" name="intent" value="send" disabled={pending} className="si-btn">
             {pending ? labels.sending : labels.sendCode}
@@ -581,5 +596,16 @@ function Form({
         </div>
       )}
     </form>
+  );
+}
+
+function OpenNext({ goTo, label }: { goTo: string; label: string }) {
+  useEffect(() => {
+    window.location.assign(goTo);
+  }, [goTo]);
+  return (
+    <div className="si-done" role="status">
+      <h2 id="si-title" className="si-title">{label}</h2>
+    </div>
   );
 }

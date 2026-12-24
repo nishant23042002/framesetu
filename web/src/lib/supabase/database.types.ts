@@ -526,6 +526,96 @@ export type Database = {
         };
         Relationships: [];
       };
+      creator_applications: {
+        Row: {
+          business_name: string;
+          contact_email: string | null;
+          contact_name: string;
+          contact_phone: string;
+          crafts: string[];
+          created_at: string;
+          creator_id: string | null;
+          decision_note: string | null;
+          id: string;
+          payload: NonNullable<Json>;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          rights_declared_at: string;
+          status: string;
+          submitted_at: string;
+          updated_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          business_name: string;
+          contact_email?: string | null;
+          contact_name: string;
+          contact_phone: string;
+          crafts: string[];
+          created_at?: string;
+          creator_id?: string | null;
+          decision_note?: string | null;
+          id?: string;
+          payload: NonNullable<Json>;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          rights_declared_at: string;
+          status?: string;
+          submitted_at?: string;
+          updated_at?: string;
+          user_id: string;
+        };
+        Update: {
+          business_name?: string;
+          contact_email?: string | null;
+          contact_name?: string;
+          contact_phone?: string;
+          crafts?: string[];
+          created_at?: string;
+          creator_id?: string | null;
+          decision_note?: string | null;
+          id?: string;
+          payload?: NonNullable<Json>;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          rights_declared_at?: string;
+          status?: string;
+          submitted_at?: string;
+          updated_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "creator_applications_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creators";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "creator_applications_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "public_creators";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "creator_applications_reviewed_by_fkey";
+            columns: ["reviewed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "creator_applications_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       creator_areas: {
         Row: {
           creator_id: string;
@@ -676,6 +766,8 @@ export type Database = {
           is_demo: boolean;
           lang: string;
           languages: string[];
+          private_details: NonNullable<Json>;
+          public_details: NonNullable<Json>;
           rights_declared_at: string | null;
           rights_text_version: string | null;
           slug: string;
@@ -705,6 +797,8 @@ export type Database = {
           is_demo?: boolean;
           lang?: string;
           languages?: string[];
+          private_details?: NonNullable<Json>;
+          public_details?: NonNullable<Json>;
           rights_declared_at?: string | null;
           rights_text_version?: string | null;
           slug: string;
@@ -733,6 +827,8 @@ export type Database = {
           is_demo?: boolean;
           lang?: string;
           languages?: string[];
+          private_details?: NonNullable<Json>;
+          public_details?: NonNullable<Json>;
           rights_declared_at?: string | null;
           rights_text_version?: string | null;
           slug?: string;
@@ -2242,6 +2338,7 @@ export type Database = {
           is_demo: boolean;
           lang: string;
           languages: string[];
+          public_details: NonNullable<Json>;
           slug: string;
           tagline: string | null;
           type: Database["public"]["Enums"]["creator_type"];
@@ -2259,6 +2356,7 @@ export type Database = {
           is_demo?: boolean | null;
           lang?: string | null;
           languages?: string[] | null;
+          public_details?: Json | null;
           slug?: string | null;
           tagline?: string | null;
           type?: Database["public"]["Enums"]["creator_type"] | null;
@@ -2275,6 +2373,7 @@ export type Database = {
           is_demo?: boolean | null;
           lang?: string | null;
           languages?: string[] | null;
+          public_details?: Json | null;
           slug?: string | null;
           tagline?: string | null;
           type?: Database["public"]["Enums"]["creator_type"] | null;

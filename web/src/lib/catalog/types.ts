@@ -86,6 +86,8 @@ export type CreatorCard = {
   categoryShort: string;
   /** Visible town name, or null when the town is below the visibility threshold. */
   town: string | null;
+  /** The primary place's address part ("alibag"), for the profile address; null when the town is hidden. */
+  areaSlug: string | null;
   /** Real service names this creator offers (at most two are shown). */
   services: string[];
   verified: boolean;

@@ -1,7 +1,8 @@
 import "server-only";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { localizedPath, type Locale } from "@/i18n/config";
-import { isFreshSignIn, type Role } from "@/lib/otp/rules";
+import { isFreshSignIn, isStaff, STAFF_ROLES, type Role } from "@/lib/otp/rules";
+import { loginPathFor } from "./role-home";
 import { getCurrentUser, type CurrentUser } from "./user";
 
 /**
@@ -18,7 +19,8 @@ import { getCurrentUser, type CurrentUser } from "./user";
 function signInUrl(locale: Locale, next: string, reauth = false): string {
   const query = new URLSearchParams({ next });
   if (reauth) query.set("reauth", "1");
-  return `${localizedPath(locale, "/sign-in")}?${query}`;
+  // Each area has its own sign-in page: /admin and /creator use theirs, everything else the website's window.
+  return `${localizedPath(locale, loginPathFor(next))}?${query}`;
 }
 
 export async function requireUser(next: string, locale: Locale = "en"): Promise<CurrentUser> {
@@ -29,7 +31,26 @@ export async function requireUser(next: string, locale: Locale = "en"): Promise<
 
 export async function requireRole(role: Role, next: string, locale: Locale = "en"): Promise<CurrentUser> {
   const user = await requireUser(next, locale);
-  if (!user.roles.includes(role)) redirect(localizedPath(locale, "/"));
+  if (!user.roles.includes(role)) {
+    // The team's console does not admit it exists to anyone else: a plain 404. A signed-in person who is not a
+    // creator is pointed to the application. Anything else goes home.
+    if ((STAFF_ROLES as readonly string[]).includes(role)) notFound();
+    redirect(localizedPath(locale, role === "creator" ? "/join" : "/"));
+  }
+  return user;
+}
+
+/** Any team member (admin, moderator or verifier), or a plain 404. Use for the console as a whole. */
+export async function requireStaff(next: string, locale: Locale = "en"): Promise<CurrentUser> {
+  const user = await requireUser(next, locale);
+  if (!isStaff(user.roles)) notFound();
+  return user;
+}
+
+/** A signed-in team member who holds at least one of these roles, or a plain 404. */
+export async function requireAnyRole(roles: readonly Role[], next: string, locale: Locale = "en"): Promise<CurrentUser> {
+  const user = await requireUser(next, locale);
+  if (!roles.some((r) => user.roles.includes(r))) notFound();
   return user;
 }
 

@@ -15,6 +15,7 @@ import {
   profileByPhone,
   randomDemoNumber,
   setRateLimitCount,
+  signInAt,
 } from "./support/supabase";
 
 /**
@@ -203,11 +204,10 @@ test.describe("signing in", () => {
     test.skip(isMobile, "one staff sign-in is enough; the phone project covers the form");
     const phone = randomDemoNumber();
     await createStaffUser(phone, ["admin", "verifier"]);
-    const before = Date.now() - 1000;
-    await askForCode(page, phone);
-    await enterCode(page, await latestCode(phone, before));
-    await expect(page.getByTestId("signed-in")).toBeVisible();
-    await expect(page.getByText(/Roles: .*admin/)).toBeVisible();
+    // The team signs in on its own page, and lands in the console.
+    await signInAt(page, "/admin/login", phone);
+    await expect(page).toHaveURL(/\/admin$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Good (morning|afternoon|evening)/);
 
     const cookie = await authCookie(page);
     const lifetime = cookie!.expires - Date.now() / 1000;
@@ -215,7 +215,7 @@ test.describe("signing in", () => {
     expect(lifetime).toBeLessThanOrEqual(12 * 3600 + 5);
 
     // "Fresh code" mode: the form shows again, with a reason, even though a session exists.
-    await openSignIn(page, "/sign-in?reauth=1");
+    await page.goto("/admin/login?reauth=1");
     await expect(page.getByText("For your safety, enter a new code to continue.")).toBeVisible();
     await expect(page.getByLabel("Mobile number")).toBeVisible();
   });
@@ -240,7 +240,8 @@ test.describe("signing in", () => {
     await enterCode(page, await latestCode(other, before2));
     await expect(page.getByTestId("signed-in")).toBeVisible();
     await page.getByRole("link", { name: "Continue" }).click();
-    await expect(page).toHaveURL(/localhost:3000\/$/);
+    // An outside address is never followed: it ends on this site's home page, whichever port the test runs on.
+    await expect(page).toHaveURL(/^http:\/\/localhost:\d+\/$/);
   });
 
   test("signing out ends the session", async ({ page }) => {

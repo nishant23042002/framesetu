@@ -1,6 +1,8 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isProduction } from "@/config/env";
 import { HOME_VARIANTS } from "@/config/home";
+import { loginForPrivatePath, securityHeaders } from "@/lib/security/headers";
 import { defaultLocale, locales } from "@/i18n/config";
 import {
   SESSION_UNTIL_COOKIE,
@@ -90,6 +92,20 @@ export async function proxy(request: NextRequest) {
 
   const sessionCookies = await refreshSession(request);
 
+  // The team's console and the creator area need a session before anything is even rendered. (Each page then
+  // checks the person's role; this only turns a signed-out visitor away early, to the area's own sign-in page.)
+  const bare = first && (locales as readonly string[]).includes(first) ? pathname.slice(first.length + 1) || "/" : pathname;
+  const login = loginForPrivatePath(bare);
+  if (login && !request.cookies.getAll().some((c) => isSupabaseAuthCookie(c.name))) {
+    const url = request.nextUrl.clone();
+    url.pathname = login;
+    url.search = `?next=${encodeURIComponent(bare + request.nextUrl.search)}`;
+    const redirect = NextResponse.redirect(url, 307);
+    for (const [k, v] of Object.entries(securityHeaders({ production: isProduction, pathname: bare }))) redirect.headers.set(k, v);
+    for (const { name, value, options } of sessionCookies) redirect.cookies.set(name, value, options);
+    return redirect;
+  }
+
   let response: NextResponse;
   if (first && (locales as readonly string[]).includes(first)) {
     response = NextResponse.next({ request });
@@ -105,6 +121,7 @@ export async function proxy(request: NextRequest) {
   }
 
   for (const { name, value, options } of sessionCookies) response.cookies.set(name, value, options);
+  for (const [k, v] of Object.entries(securityHeaders({ production: isProduction, pathname: bare }))) response.headers.set(k, v);
   return response;
 }
 

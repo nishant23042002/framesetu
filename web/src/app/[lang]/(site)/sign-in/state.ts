@@ -2,6 +2,8 @@
  * Shared by the sign-in action (server) and the form (browser). Kept free of server code so the form
  * can import its types and starting state.
  */
+import type { CreatorStatus } from "@/lib/auth/role-home";
+
 export type SignInChannel = "phone" | "email";
 
 export type SignInErrorCode =
@@ -13,12 +15,18 @@ export type SignInErrorCode =
   | "codeInvalid"
   | "codeWrong"
   | "tooManyTries"
+  | "useStaffPortal"
+  | "notStaff"
   | "generic";
 
 /** Who has just signed in (or is already signed in), for the confirmation view. Nothing private: the contact is masked. */
 export type SignedInInfo = {
   who: string;
   roles: string[];
+  /** Where this person's own area is ("/admin", "/creator" or "/"), so the window can offer the right next step. */
+  home: string;
+  /** Where this person is on the way to being a creator (never chosen at sign-in): none, applied, or a creator. */
+  creator: CreatorStatus;
   isDemo: boolean;
   /** The person's own details, handed back to them so the enquiry form can fill itself in. "" when not given. */
   phone: string;

@@ -239,7 +239,7 @@ export default async function StyleGuidePage() {
           </div>
           <div>
             <p className="mb-2 type-label text-muted">type-h3-card</p>
-            <p className="type-h3-card">Sample creator 01</p>
+            <p className="type-h3-card">Sahyadri Frames</p>
           </div>
           <div className="max-w-2xl">
             <p className="mb-2 type-label text-muted">type-body-lg (16px phone, 17px wider) and type-small</p>

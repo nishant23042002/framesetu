@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { useAudience } from "@/lib/auth/use-session";
 import { Fragment, useEffect, useId, useRef, type CSSProperties } from "react";
 import { ArrowRightIcon, SearchIcon } from "@/components/ui/icons";
-import type { HeaderCopy, HeaderLink } from "./HeaderBar";
+import type { HeaderCopy, HeaderLink, OwnAreas } from "./HeaderBar";
 import { CRAFT_ICONS, NAV_ICONS } from "./nav-icons";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -45,6 +46,7 @@ export function MenuSheet({
   current,
   copy,
   joinHref,
+  ownAreas,
   signInHref,
   craftHref,
   onNavigate,
@@ -56,6 +58,7 @@ export function MenuSheet({
   current: Record<string, "page" | "location">;
   copy: HeaderCopy;
   joinHref: string | null;
+  ownAreas?: OwnAreas;
   signInHref: string | null;
   craftHref: string | null;
   onNavigate: () => void;
@@ -63,6 +66,8 @@ export function MenuSheet({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const uid = useId();
+  const audience = useAudience();
+  const own = audience === "creator" ? ownAreas?.creator : audience === "team" ? ownAreas?.team : null;
 
   // The attribute is written straight to the element: the closed state is painted first, so even the very
   // first opening animates, and no extra render is needed.
@@ -142,19 +147,19 @@ export function MenuSheet({
         <div className="hdr-sheet-side">
           {joinHref ? (
             <Link
-              href={joinHref}
+              href={own ? own.href : joinHref}
               className="hdr-sheet-cta"
               onClick={onNavigate}
               style={{ "--i": after + 1 } as CSSProperties}
             >
-              <span>{copy.join}</span>
+              <span>{own ? own.label : copy.join}</span>
               <span className="arr" aria-hidden="true">
                 <ArrowRightIcon width={18} height={18} strokeWidth={1.7} />
               </span>
             </Link>
           ) : null}
 
-          {signInHref ? (
+          {signInHref && audience === "visitor" ? (
             <Link
               href={signInHref}
               className="hdr-sheet-signin"

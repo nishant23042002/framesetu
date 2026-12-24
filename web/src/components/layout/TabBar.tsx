@@ -43,6 +43,11 @@ export function TabBar({
       inline={inline}
       label={`${t("a11y.tabNavigation")}${labelSuffix}`}
       badgeTemplate={t("shortlist.badge", { n: "{n}" })}
+      accountLabel={t("tabs.account")}
+      studio={{
+        creator: { href: localizedPath(locale, "/creator"), label: t("tabs.studio") },
+        team: { href: localizedPath(locale, "/admin"), label: t("tabs.console") },
+      }}
       items={items.map((item) => ({
         id: item.id,
         // A page that is not built yet is a static tab: it points at its section on the home page instead.
