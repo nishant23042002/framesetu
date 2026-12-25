@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { isDevLike } from "@/config/env";
+import { devToolsOn } from "@/config/env";
 import { allFeaturesOn } from "@/config/flags";
 import { site } from "@/config/site";
 import { getTranslator } from "@/i18n/messages";
@@ -117,7 +117,7 @@ function ContrastTable({ rows, caption }: { rows: CheckResult[]; caption: string
 
 /** Developer-only reference page: tokens, type, controls and the full header and footer. Not in production. */
 export default async function StyleGuidePage() {
-  if (!isDevLike) notFound();
+  if (!devToolsOn) notFound();
   const { t, locale } = await getTranslator();
   const css = readFileSync(join(process.cwd(), "src", "styles", "tokens.css"), "utf8");
   const report = contrastReport(css);

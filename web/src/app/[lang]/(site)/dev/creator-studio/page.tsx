@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { CreatorStudio } from "@/components/studio/CreatorStudio";
-import { isDevLike } from "@/config/env";
+import { devToolsOn } from "@/config/env";
 import "@/styles/studio.css";
 
 export const metadata: Metadata = {
@@ -16,7 +16,7 @@ export const metadata: Metadata = {
  * other. Nothing is saved. Returns 404 in production.
  */
 export default function CreatorStudioPage() {
-  if (!isDevLike) notFound();
+  if (!devToolsOn) notFound();
   return (
     <Suspense fallback={null}>
       <Studio />

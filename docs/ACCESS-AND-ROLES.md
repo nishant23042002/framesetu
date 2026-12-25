@@ -86,6 +86,8 @@ The aim: what you click in development is exactly what customers will click. **T
 | Test numbers (`+91 00000 000xx`) | Accepted | Refused |
 | `/dev/*` pages | Available | 404 |
 
+**Developer tools are for a developer's computer only** (`APP_ENV=local`). The **Dev** button, its test accounts and sample answers, and the `/dev/*` pages are off on staging too (changed 2026-12-25), because staging is a public address. The other rows above apply to staging as written.
+
 Everything else (the doors, the roles, who lands where, sessions, the application, approvals, photos, the audit log) is identical in both.
 
 ## 9. What is still open

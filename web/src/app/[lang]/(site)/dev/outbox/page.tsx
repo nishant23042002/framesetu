@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { env, isDevLike } from "@/config/env";
+import { env, devToolsOn } from "@/config/env";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { AutoRefresh } from "./AutoRefresh";
 import { CopyButton } from "./CopyButton";
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
  */
 export default function OutboxPage() {
   // This page has no real content in production: notFound() runs before any data is read.
-  if (!isDevLike) notFound();
+  if (!devToolsOn) notFound();
 
   return (
     <div className="wrap py-12 sm:py-16">

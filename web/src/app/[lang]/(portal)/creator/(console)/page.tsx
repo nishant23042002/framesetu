@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { ShareButton, ShowPageButton } from "@/components/creator/home/PageActions";
 import { EmailVerify, SubmitPage } from "@/components/creator/GoLive";
 import { SUBSCRIPTION } from "@/config/billing";
-import { env, isDevLike } from "@/config/env";
+import { devToolsOn, env } from "@/config/env";
 import { features } from "@/config/flags";
 import { localizedPath } from "@/i18n/config";
 import { getLocale } from "@/i18n/messages";
@@ -97,7 +97,7 @@ async function Body() {
 
   const verify = (
     <div id="email">
-      <EmailVerify current={user.email ?? p.email} dev={isDevLike} />
+      <EmailVerify current={user.email ?? p.email} dev={devToolsOn} />
     </div>
   );
   const go = (href: string, label: string) => (

@@ -5,8 +5,8 @@
  * Every variable is documented in .env.example.
  *
  * APP_ENV decides what is allowed:
- *   local       developer machine: style guide, dev inbox, demo data allowed
- *   staging     the client demo: style guide, dev inbox and demo data allowed, every page noindex
+ *   local       developer machine: style guide, dev inbox, Dev button, demo data allowed
+ *   staging     the client demo, a public address: demo data allowed, every page noindex, no developer tools
  *   production  the real site: no style guide, no dev inbox, no demo data, indexable
  * When APP_ENV is missing, a production build defaults to "production" (the safe side).
  *
@@ -50,8 +50,13 @@ const parsed = schema.parse({
 
 export const env = parsed;
 export const isProduction = parsed.APP_ENV === "production";
-/** True where developer-only pages (style guide, dev inbox) and demo data are allowed. */
+/** True where demo data and test numbers are allowed: a developer's computer and staging. */
 export const isDevLike = !isProduction;
+/**
+ * Developer tools (the Dev button and its test accounts, the /dev pages) are for a developer's own computer only.
+ * Staging is reachable by anyone, so it does not get them.
+ */
+export const devToolsOn = parsed.APP_ENV === "local";
 
 /** The Supabase address and public key. Throws a plain message when they are not set. */
 export function requireSupabaseEnv(): { url: string; anonKey: string } {

@@ -3,7 +3,7 @@ import { formatMoney } from "@/lib/money/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { isDevLike } from "@/config/env";
+import { devToolsOn } from "@/config/env";
 import { site } from "@/config/site";
 import { ApplicationSummary } from "@/components/creator/ApplicationSummary";
 import { WithdrawApplication } from "@/components/creator/WithdrawApplication";
@@ -239,7 +239,7 @@ async function JoinBody({ searchParams }: { searchParams: PageProps<"/[lang]/joi
       <ApplyForm
         initial={initial}
         year={new Date().getFullYear()}
-        sample={isDevLike}
+        sample={devToolsOn}
         userId={user.id}
         version={app ? `${app.id}:${app.revision_count}:${app.status}` : "new"}
         labels={buildApplyLabels(t)}

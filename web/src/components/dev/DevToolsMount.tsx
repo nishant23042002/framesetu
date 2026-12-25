@@ -1,4 +1,4 @@
-import { isDevLike } from "@/config/env";
+import { devToolsOn } from "@/config/env";
 import { DevTools, type DevAccount } from "./DevTools";
 
 /** Test accounts that exist only in the local database's demo data. */
@@ -12,10 +12,10 @@ const ACCOUNTS: DevAccount[] = [
 ];
 
 /**
- * Puts the development helper on the page, in development and staging only. On the real site this renders nothing
+ * Puts the development helper on the page, on a developer's computer only. On any public address this renders nothing
  * and the helper never appears (its small client reference is all the build keeps).
  */
 export function DevToolsMount() {
-  if (!isDevLike) return null;
+  if (!devToolsOn) return null;
   return <DevTools accounts={ACCOUNTS} />;
 }
