@@ -16,6 +16,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/lib/auth/user", () => ({ getCurrentUser: async () => mocks.user }));
 
+import { staffForSensitive } from "@/lib/auth/fresh";
 import { requireFresh, requireRole, requireStaff, requireUser } from "@/lib/auth/guards";
 
 function person(overrides: Partial<CurrentUser> = {}): CurrentUser {
@@ -24,6 +25,10 @@ function person(overrides: Partial<CurrentUser> = {}): CurrentUser {
     phone: "+919876543210",
     phoneVerified: true,
     email: null,
+    emailVerified: false,
+    contactPhone: null,
+    locale: "en",
+    createdAt: new Date(0).toISOString(),
     fullName: null,
     roles: ["customer"],
     isStaff: false,
@@ -78,6 +83,20 @@ describe("route guards", () => {
     );
     mocks.user = person({ roles: ["customer", "admin"], isStaff: true, lastSignInAt: Date.now() - 60_000 });
     await expect(requireFresh("admin", "/admin/settings")).resolves.toBeDefined();
+  });
+
+  it("tell an action a fresh code is needed without sending the person away, so nothing typed is lost", async () => {
+    mocks.user = person({ roles: ["customer", "admin"], isStaff: true, lastSignInAt: Date.now() - 10 * 60_000 });
+    await expect(staffForSensitive("admin", "/admin/applications")).resolves.toMatchObject({ fresh: false });
+    expect(mocks.redirect).not.toHaveBeenCalled();
+    mocks.user = person({ roles: ["customer", "admin"], isStaff: true, lastSignInAt: Date.now() - 60_000 });
+    await expect(staffForSensitive("admin", "/admin/applications")).resolves.toMatchObject({ fresh: true });
+    mocks.user = person({ roles: ["customer"] });
+    await expect(staffForSensitive("admin", "/admin/applications")).rejects.toThrow("NOT FOUND");
+  });
+
+  it("keep the account page for signed-in people, through the website's sign-in", async () => {
+    await expect(requireUser("/account")).rejects.toThrow("REDIRECT /sign-in?next=%2Faccount");
   });
 
   it("use no language prefix for English", async () => {

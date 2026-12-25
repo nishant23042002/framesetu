@@ -44,6 +44,8 @@ export function TabBar({
       label={`${t("a11y.tabNavigation")}${labelSuffix}`}
       badgeTemplate={t("shortlist.badge", { n: "{n}" })}
       accountLabel={t("tabs.account")}
+      accountHref={localizedPath(locale, "/account")}
+      unreadTemplate={t("tabs.unread", { n: "{n}" })}
       studio={{
         creator: { href: localizedPath(locale, "/creator"), label: t("tabs.studio") },
         team: { href: localizedPath(locale, "/admin"), label: t("tabs.console") },

@@ -1,7 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useAudience } from "@/lib/auth/use-session";
+import { signOutAction } from "@/app/[lang]/(site)/sign-in/actions";
+import { openNotices } from "@/components/notifications/NoticeCenter";
+import { initialsOf } from "@/lib/auth/person";
+import { announceSessionChange, audienceOf, useSession } from "@/lib/auth/use-session";
+import { rememberContact } from "@/lib/contact-memory";
 import { Fragment, useEffect, useId, useRef, type CSSProperties } from "react";
 import { ArrowRightIcon, SearchIcon } from "@/components/ui/icons";
 import type { HeaderCopy, HeaderLink, OwnAreas } from "./HeaderBar";
@@ -48,7 +52,10 @@ export function MenuSheet({
   joinHref,
   ownAreas,
   signInHref,
+  accountHref,
+  adminAccountHref,
   craftHref,
+  craftBase,
   onNavigate,
   onSearch,
 }: {
@@ -60,13 +67,18 @@ export function MenuSheet({
   joinHref: string | null;
   ownAreas?: OwnAreas;
   signInHref: string | null;
+  accountHref: string;
+  adminAccountHref: string;
   craftHref: string | null;
+  /** The category pages' address ("/c"), when they exist. */
+  craftBase: string | null;
   onNavigate: () => void;
   onSearch: () => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const uid = useId();
-  const audience = useAudience();
+  const { user } = useSession();
+  const audience = audienceOf(user);
   const own = audience === "creator" ? ownAreas?.creator : audience === "team" ? ownAreas?.team : null;
 
   // The attribute is written straight to the element: the closed state is painted first, so even the very
@@ -84,10 +96,10 @@ export function MenuSheet({
   }, [open]);
 
   const crafts = [
-    { key: "photo", label: copy.craftPhoto, Icon: CRAFT_ICONS.photo },
-    { key: "film", label: copy.craftFilm, Icon: CRAFT_ICONS.film },
-    { key: "beauty", label: copy.craftBeauty, Icon: CRAFT_ICONS.beauty },
-    { key: "salon", label: copy.craftSalon, Icon: CRAFT_ICONS.salon },
+    { key: "photo", slug: "photography", label: copy.craftPhoto, Icon: CRAFT_ICONS.photo },
+    { key: "film", slug: "films-and-videography", label: copy.craftFilm, Icon: CRAFT_ICONS.film },
+    { key: "beauty", slug: "beauty-and-makeup", label: copy.craftBeauty, Icon: CRAFT_ICONS.beauty },
+    { key: "salon", slug: "salon-and-beauty", label: copy.craftSalon, Icon: CRAFT_ICONS.salon },
   ];
   const size = sizes(links.length);
   // Pieces animate in one after another; the count carries on past the frames into the side column.
@@ -145,6 +157,42 @@ export function MenuSheet({
         </nav>
 
         <div className="hdr-sheet-side">
+          {user ? (
+            <div className="hdr-sheet-me" style={{ "--i": after + 1 } as CSSProperties}>
+              <p>
+                <span aria-hidden="true">{initialsOf(user.name) || "·"}</span>
+                <b>{user.name ?? user.who}</b>
+              </p>
+              <div>
+                <a href={audience === "team" ? adminAccountHref : accountHref} onClick={onNavigate}>
+                  {copy.myAccount}
+                </a>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onNavigate();
+                    openNotices();
+                  }}
+                >
+                  {copy.notifications}
+                  {user.unread > 0 ? <em>{user.unread > 9 ? "9+" : user.unread}</em> : null}
+                </button>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await signOutAction();
+                    rememberContact(null);
+                    announceSessionChange();
+                    // A full reload on purpose: nothing from the signed-in page stays behind.
+                    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+                    window.location.assign("/");
+                  }}
+                >
+                  {copy.signOut}
+                </button>
+              </div>
+            </div>
+          ) : null}
           {joinHref ? (
             <Link
               href={own ? own.href : joinHref}
@@ -179,9 +227,9 @@ export function MenuSheet({
             >
               <p aria-hidden="true">{copy.craftsTitle}</p>
               <ul>
-                {crafts.map(({ key, label, Icon }) => (
+                {crafts.map(({ key, slug, label, Icon }) => (
                   <li key={key}>
-                    <Link href={craftHref} className="hdr-craft" onClick={onNavigate}>
+                    <Link href={craftBase ? `${craftBase}/${slug}` : craftHref} className="hdr-craft" onClick={onNavigate}>
                       <Icon width={22} height={22} strokeWidth={1.4} aria-hidden="true" />
                       <span>{label}</span>
                     </Link>

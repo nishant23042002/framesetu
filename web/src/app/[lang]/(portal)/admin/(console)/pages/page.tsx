@@ -1,16 +1,21 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
+import { CreatorDecision } from "@/components/admin/CreatorDecision";
+import { Readiness } from "@/components/admin/Readiness";
+import { Chip, Empty, PageHead, StatusChip, Tabs } from "@/components/admin/ui";
 import { groupAreas } from "@/config/creator-studio";
-import { env } from "@/config/env";
 import { localizedPath } from "@/i18n/config";
 import { getLocale } from "@/i18n/messages";
+import { creatorFacts, minPortfolioItems, publicImage } from "@/lib/admin/creator-facts";
+import { CREATOR_STATUS, one } from "@/lib/admin/labels";
 import { requireRole } from "@/lib/auth/guards";
 import type { PublicDetails } from "@/lib/creators/profile-rows";
-import { createServerSupabase } from "@/lib/supabase/server";
-import { decidePageAction } from "./actions";
-import "@/styles/studio.css";
+import { createAdminSupabase } from "@/lib/supabase/admin";
 
 export const metadata: Metadata = { title: "Pages to approve", robots: { index: false, follow: false } };
+
+const TABS = ["pending", "approved", "rejected", "suspended"] as const;
 
 export default function PagesQueue({ searchParams }: PageProps<"/[lang]/admin/pages">) {
   return (
@@ -26,65 +31,90 @@ async function List({ searchParams }: { searchParams: PageProps<"/[lang]/admin/p
   const locale = await getLocale();
   await requireRole("admin", localizedPath(locale, "/admin/pages"), locale);
   const q = await searchParams;
-  const done = Array.isArray(q.done) ? q.done[0] : q.done;
-  const error = Array.isArray(q.error) ? q.error[0] : q.error;
+  const tab = TABS.find((t) => t === one(q.tab)) ?? "pending";
 
-  const supabase = await createServerSupabase();
-  const { data: creators } = await supabase
-    .from("creators")
-    .select("id, slug, business_name, tagline, about, public_details, is_demo, updated_at")
-    .eq("status", "pending")
-    .order("updated_at", { ascending: true });
-  const ids = (creators ?? []).map((c) => c.id);
-  const { data: items } = ids.length
-    ? await supabase.from("portfolio_items").select("creator_id, moderation_status, variants").in("creator_id", ids)
-    : { data: [] };
-  const base = `${env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/portfolio-public/`;
+  const db = createAdminSupabase();
+  const [{ data: creators }, { data: statuses }, minPhotos] = await Promise.all([
+    db
+      .from("creators")
+      .select("id, user_id, slug, business_name, tagline, about, status, status_reason, public_details, is_demo, rights_declared_at, phone_confirmed_at, paused_at")
+      .eq("status", tab)
+      .order("updated_at", { ascending: tab === "pending" })
+      .limit(30),
+    db.from("creators").select("status").limit(2000),
+    minPortfolioItems(),
+  ]);
+  const facts = await creatorFacts(creators ?? []);
+  const count = (s: string) => (statuses ?? []).filter((r) => r.status === s).length;
 
   return (
     <>
-      <header>
-        <p className="type-eyebrow">Admin</p>
-        <h1 className="type-h2">Pages to approve</h1>
-        <p className="cs-join-lead">{creators?.length ?? 0} waiting. Approving puts the page on the website. Photos are approved one by one under Photos to check.</p>
-        {done ? <p className="cs-saved" role="status">Done: {done}.</p> : null}
-        {error ? <p className="cs-error" role="alert">{error === "note" ? "Write a note for the creator first." : "That did not work. Check the page is still waiting and try again."}</p> : null}
-      </header>
-      {(creators ?? []).length === 0 ? <p className="cs-empty">Nothing is waiting.</p> : null}
+      <PageHead title="Pages to approve">
+        {count("pending")} waiting. Approving puts the page on the website. Photos are approved one by one under Photos to check.
+      </PageHead>
+      <Tabs
+        label="Page status"
+        current={tab}
+        tabs={TABS.map((t) => ({ id: t, label: t === "pending" ? "Pending" : CREATOR_STATUS[t]!.label, n: count(t), href: `${localizedPath(locale, "/admin/pages")}?tab=${t}` }))}
+      />
+      {(creators ?? []).length === 0 ? <Empty>{tab === "pending" ? "Nothing is waiting." : "Nothing here."}</Empty> : null}
       {(creators ?? []).map((c) => {
         const d = (c.public_details ?? {}) as Partial<PublicDetails>;
-        const mine = (items ?? []).filter((i) => i.creator_id === c.id);
-        const approved = mine.filter((i) => i.moderation_status === "approved");
-        const waiting = mine.filter((i) => i.moderation_status === "pending").length;
+        const f = facts.get(c.id);
+        const live = c.status === "approved" && !c.paused_at && (c.is_demo || Boolean(f?.paidUntil));
         return (
-          <section key={c.id} className="cs-panel">
-            <h2>{c.business_name}{c.is_demo ? " (placeholder)" : ""}</h2>
-            <p className="cs-lead">{c.tagline}</p>
-            <dl className="pv-facts cs-review">
-              <dt>Based in</dt><dd>{(d.bases ?? []).join(" and ") || "Not given"}</dd>
-              <dt>Works in</dt><dd className="pv-areas">{groupAreas(d.areas ?? []).map((l) => <span key={l}>{l}</span>)}</dd>
-              <dt>About</dt><dd>{c.about ?? "Nothing written"}</dd>
-              <dt>Photos</dt><dd>{approved.length} approved, {waiting} waiting for a check</dd>
+          <section key={c.id} className="pt-card" aria-label={c.business_name}>
+            <div className="pt-head">
+              <h2>
+                {c.business_name}
+                {c.is_demo ? " (placeholder)" : ""}
+              </h2>
+              <StatusChip map={CREATOR_STATUS} status={c.status} />
+              {c.paused_at ? <Chip>Hidden by the creator</Chip> : null}
+            </div>
+            {c.tagline ? <p className="pt-muted">{c.tagline}</p> : null}
+            <Readiness facts={f} minPhotos={minPhotos} rightsDeclared={Boolean(c.rights_declared_at)} phoneConfirmed={Boolean(c.phone_confirmed_at)} isDemo={c.is_demo} />
+            <dl className="pt-facts">
+              <div>
+                <dt>Based in</dt>
+                <dd>{(d.bases ?? []).join(" and ") || "Not given"}</dd>
+              </div>
+              <div>
+                <dt>Works in</dt>
+                <dd>{groupAreas(d.areas ?? []).join("; ") || "Not given"}</dd>
+              </div>
+              <div>
+                <dt>About</dt>
+                <dd>{c.about ?? "Nothing written"}</dd>
+              </div>
+              {c.status_reason ? (
+                <div>
+                  <dt>Reason given</dt>
+                  <dd>{c.status_reason}</dd>
+                </div>
+              ) : null}
             </dl>
-            {approved.length > 0 ? (
-              <div className="cs-strip">
-                {approved.slice(0, 8).map((i, k) => {
-                  const t = (i.variants as Record<string, string> | null)?.thumb;
-                  // eslint-disable-next-line @next/next/no-img-element
-                  return t ? <img key={k} src={base + t} alt="" loading="lazy" /> : null;
-                })}
-              </div>
+            {f && f.thumbs.length > 0 ? (
+              <ul className="pt-strip" aria-label="Approved photos">
+                {f.thumbs.map((t) => (
+                  <li key={t}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={publicImage(t)} alt="" loading="lazy" />
+                  </li>
+                ))}
+              </ul>
             ) : null}
-            <form action={decidePageAction} className="cs-decide">
-              <input type="hidden" name="id" value={c.id} />
-              <input type="hidden" name="lang" value={locale} />
-              <label className="cs-f"><span>Note to the creator (needed to send it back)</span><textarea name="note" rows={2} maxLength={500} /></label>
-              <div className="cs-row">
-                <button type="submit" name="decision" value="approve" className="cs-go">Approve and put it on the website</button>
-                <button type="submit" name="decision" value="reject" className="cs-go cs-go-ghost">Send back</button>
-              </div>
-              <p className="cs-note">A fresh sign-in code is needed to decide.</p>
-            </form>
+            <div className="pt-row">
+              <Link className="pt-link" href={localizedPath(locale, `/admin/creators/${c.id}`)}>
+                Open the creator
+              </Link>
+              {live ? (
+                <a className="pt-link" href={localizedPath(locale, `/creators/${f?.areaSlug ?? "raigad"}/${c.slug}`)}>
+                  Open the public page
+                </a>
+              ) : null}
+            </div>
+            <CreatorDecision id={c.id} status={c.status} name={c.business_name} />
           </section>
         );
       })}

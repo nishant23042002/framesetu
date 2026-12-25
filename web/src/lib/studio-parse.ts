@@ -28,7 +28,7 @@ export function guessUnit(text: string): PriceUnit | null {
   return null;
 }
 
-export const rupees = (n: number | null) => (n ? `Rs ${n.toLocaleString("en-IN")}` : "");
+export const rupees = (n: number | null) => (n ? `₹${n.toLocaleString("en-IN")}` : "");
 
 /** Years since a starting year; never negative, never absurd. */
 export function yearsSince(year: string, now: number): number | null {

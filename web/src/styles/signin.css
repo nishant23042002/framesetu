@@ -1,7 +1,7 @@
 /*
- * Sign in, as a modal. A real <dialog>: the page behind it is inert and Escape closes it.
- * Phone: a bottom sheet that slides up. From 720px: a centred card with a dark welcome panel beside the form.
- * Only opacity and transform move. Reduced motion shows everything at once.
+ * Sign in: the window (a real <dialog>) and the same form on the team's page. Loaded only when needed.
+ * Deliberately plain: type, space and one accent line that fills as you type. No pictures, no blur.
+ * Phone: a sheet from the bottom. From 600px: a small card in the middle. Reduced motion shows it at once.
  */
 
 dialog.si {
@@ -28,14 +28,13 @@ dialog.si[open] {
   align-items: flex-end;
   justify-content: center;
 }
+/* A plain dim, on purpose: a blurred layer that fades in flickers on some screens. */
 dialog.si::backdrop {
-  background: rgb(8 12 26 / 0.6);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  animation: si-fade 280ms ease both;
+  background: rgb(5 9 20 / 0.68);
+  animation: si-fade 200ms ease both;
 }
 dialog.si[data-closing="true"]::backdrop {
-  animation: si-fade-out 240ms ease both;
+  animation: si-fade-out 200ms ease both;
 }
 @keyframes si-fade {
   from {
@@ -49,32 +48,17 @@ dialog.si[data-closing="true"]::backdrop {
 }
 
 .si-card {
-  position: relative;
-  display: block;
   width: 100%;
-  max-height: min(calc(var(--si-h, 100dvh) * 0.96), 780px);
+  max-height: calc(var(--si-h, 100dvh) * 0.96);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: 30px 30px 0 0;
+  border-radius: 24px 24px 0 0;
   background: var(--card);
-  box-shadow: 0 -20px 60px -20px rgb(0 0 0 / 0.5);
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  animation: si-sheet 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.si-card::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 9px;
-  z-index: 2;
-  width: 44px;
-  height: 5px;
-  margin-left: -22px;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--ink) 20%, transparent);
+  animation: si-sheet 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 dialog.si[data-closing="true"] .si-card {
-  animation: si-sheet-out 240ms cubic-bezier(0.5, 0, 0.9, 0.4) both;
+  animation: si-sheet-out 200ms ease-in both;
 }
 @keyframes si-sheet {
   from {
@@ -86,195 +70,93 @@ dialog.si[data-closing="true"] .si-card {
     transform: translateY(100%);
   }
 }
-.si-side {
-  display: none;
-}
 
-@media (min-width: 720px) {
-  dialog.si[open] {
-    align-items: center;
-    padding: 24px;
-  }
-  .si-card {
-    display: grid;
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-    max-width: 900px;
-    max-height: min(calc(var(--si-h, 100dvh) * 0.92), 680px);
-    overflow: hidden;
-    border-radius: 32px;
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent),
-      0 50px 120px -30px rgb(0 0 0 / 0.65);
-    animation: si-pop 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .si-card::before {
-    display: none;
-  }
-  dialog.si[data-closing="true"] .si-card {
-    animation: si-pop-out 240ms ease both;
-  }
-  @keyframes si-pop {
-    from {
-      opacity: 0;
-      transform: translateY(18px) scale(0.965);
-    }
-  }
-  @keyframes si-pop-out {
-    to {
-      opacity: 0;
-      transform: translateY(10px) scale(0.98);
-    }
-  }
-  .si-side {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    overflow: hidden;
-    padding: 38px 36px;
-    background:
-      radial-gradient(80% 55% at 100% 0%, rgb(242 166 90 / 0.34), transparent 70%),
-      radial-gradient(70% 55% at 0% 100%, rgb(232 112 138 / 0.22), transparent 70%),
-      linear-gradient(165deg, #131f42, #0a1226);
-    color: #fff;
-  }
-}
-
-/* ---- the welcome panel ---- */
-.si-orb {
-  position: absolute;
-  border-radius: 50%;
-  pointer-events: none;
-}
-.si-orb-a {
-  right: -90px;
-  top: 110px;
-  width: 260px;
-  height: 260px;
-  border: 1.5px solid rgb(255 255 255 / 0.14);
-  box-shadow:
-    inset 0 0 0 28px rgb(255 255 255 / 0.03),
-    inset 0 0 0 29px rgb(255 255 255 / 0.1);
-  animation: si-drift 9s ease-in-out infinite alternate;
-}
-.si-orb-b {
-  left: -60px;
-  bottom: 90px;
-  width: 170px;
-  height: 170px;
-  background: radial-gradient(circle, rgb(242 166 90 / 0.35), transparent 68%);
-  animation: si-drift 11s ease-in-out -4s infinite alternate;
-}
-@keyframes si-drift {
-  to {
-    transform: translate3d(-14px, 16px, 0);
-  }
-}
-.si-brand {
-  position: relative;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 13px;
-  letter-spacing: 0.42em;
-}
-.si-side-text {
-  position: relative;
-}
-.si-welcome {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 2.7rem;
-  line-height: 0.98;
-  letter-spacing: -0.04em;
-}
-.si-side-lead {
-  margin: 16px 0 0;
-  max-width: 30ch;
-  color: rgb(255 255 255 / 0.78);
-  font-size: 15px;
-  line-height: 1.5;
-}
-.si-side ul {
-  display: grid;
-  gap: 11px;
-  margin: 26px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.si-side li {
+.si-bar {
   display: flex;
   align-items: center;
-  gap: 11px;
-  font-size: 14px;
-  color: rgb(255 255 255 / 0.92);
+  justify-content: space-between;
+  padding: 10px 10px 0 24px;
 }
-.si-side li span {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--golden-hour);
-  color: #0a1226;
-}
-.si-side li svg {
-  width: 12px;
-  height: 12px;
-}
-
-/* ---- the form side ---- */
-.si-main {
-  position: relative;
-  min-width: 0;
-  padding: 34px 22px 28px;
-  overflow-y: auto;
-}
-@media (min-width: 720px) {
-  .si-main {
-    padding: 48px 44px 36px;
-  }
+.si-mark {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--muted);
 }
 .si-x {
-  position: absolute;
-  right: 12px;
-  top: 12px;
-  z-index: 3;
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  border-radius: 12px;
+  background: transparent;
   color: var(--ink);
   cursor: pointer;
-  transition:
-    background-color 200ms ease,
-    transform 200ms ease;
-}
-.si-x svg {
-  width: 18px;
-  height: 18px;
 }
 .si-x:hover {
-  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
 }
-.si-x:active {
-  transform: scale(0.92);
+.si-x svg {
+  width: 20px;
+  height: 20px;
 }
+.si-main {
+  min-width: 0;
+  padding: 8px 24px 28px;
+}
+
+@media (min-width: 600px) {
+  dialog.si[open] {
+    align-items: center;
+    padding: 20px;
+  }
+  .si-card {
+    max-width: 440px;
+    max-height: calc(var(--si-h, 100dvh) - 32px);
+    border-radius: 20px;
+    padding-bottom: 0;
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent),
+      0 40px 90px -40px rgb(0 0 0 / 0.7);
+    animation: si-pop 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  dialog.si[data-closing="true"] .si-card {
+    animation: si-pop-out 200ms ease both;
+  }
+  .si-bar {
+    padding: 14px 14px 0 36px;
+  }
+  .si-main {
+    padding: 10px 36px 34px;
+  }
+}
+@keyframes si-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+@keyframes si-pop-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.99);
+  }
+}
+
+/* ---- the form ---- */
 .si-x:focus-visible,
 .si-link:focus-visible,
 .si-btn:focus-visible,
-.si-dev summary:focus-visible,
-.si-seg button:focus-visible {
+.wc-tiles a:focus-visible {
   outline: 3px solid var(--gh-2);
   outline-offset: 2px;
 }
+/* The columns never grow past the window: a field's own natural width must not push a narrow phone sideways. */
 .si-form {
   display: grid;
-  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
 }
 .si-trap {
   position: absolute;
@@ -283,152 +165,140 @@ dialog.si[data-closing="true"] .si-card {
   height: 1px;
   overflow: hidden;
 }
-.si-steps {
-  display: flex;
-  gap: 6px;
-  width: 112px;
-  margin-bottom: 14px;
-}
-.si-steps i {
-  position: relative;
-  flex: 1;
-  height: 4px;
-  overflow: hidden;
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--ink) 12%, transparent);
-}
-.si-steps i::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--golden-hour);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.si-steps i.on::after {
-  transform: none;
-}
-.si-eyebrow {
-  margin: 0;
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
 .si-title {
-  margin: 8px 0 0;
-  padding-right: 40px;
+  margin: 0;
   font-family: var(--font-display);
+  font-size: 1.75rem;
   font-weight: 600;
-  font-size: clamp(1.7rem, 6vw, 2.1rem);
-  line-height: 1.05;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
   text-wrap: balance;
 }
 .si-title:focus {
   outline: none;
 }
 .si-lead {
-  margin: 10px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.5;
 }
 .si-note {
   margin: 14px 0 0;
   padding: 10px 14px;
-  border-radius: 14px;
+  border-radius: 10px;
   background: var(--surface-2);
   font-size: 13.5px;
 }
 .si-step {
   display: grid;
-  gap: 18px;
-  margin-top: 24px;
-  animation: si-step 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 22px;
+  animation: si-step 220ms ease both;
+}
+.si-step > .si-note {
+  margin: 0;
 }
 @keyframes si-step {
   from {
     opacity: 0;
-    transform: translateX(14px);
+    transform: translateX(8px);
   }
 }
-.si-field {
-  display: grid;
-  gap: 8px;
-}
-.si-field > label {
-  font-size: 13.5px;
-  font-weight: 500;
-}
 .si-hint {
-  margin: 0;
+  margin: -4px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.45;
 }
 .si-error {
   margin: 0;
-  color: var(--danger, #b3261e);
+  color: var(--danger);
   font-size: 13.5px;
   font-weight: 500;
 }
 
-.si-phone,
-.si-in {
+/* One box, one row for each field, the name of the field inside its row. */
+.si-group {
   border: 1.5px solid var(--field-border);
-  border-radius: 16px;
-  background: var(--surface);
-  transition:
-    border-color 200ms ease,
-    box-shadow 200ms ease;
+  border-radius: 14px;
+  background: var(--card);
 }
-.si-phone {
-  display: flex;
-  align-items: stretch;
-  min-height: 56px;
-  overflow: hidden;
+.si-cell {
+  position: relative;
+  padding: 10px 16px 8px;
 }
-.si-phone span {
+.si-cell + .si-cell {
+  border-top: 1.5px solid var(--line);
+}
+.si-cell:first-child {
+  border-radius: 13px 13px 0 0;
+}
+.si-cell:last-child {
+  border-radius: 0 0 13px 13px;
+}
+.si-cell:only-child {
+  border-radius: 13px;
+}
+.si-cell:focus-within {
+  box-shadow: 0 0 0 2px var(--ink);
+  z-index: 1;
+}
+.si-cell[data-invalid="true"] {
+  box-shadow: 0 0 0 2px var(--danger);
+  z-index: 1;
+}
+.si-cell label {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.si-cell > div {
   display: flex;
   align-items: center;
-  padding: 0 14px;
+  gap: 10px;
+}
+.si-cell > div > span {
+  padding-right: 10px;
   border-right: 1.5px solid var(--line);
-  background: var(--surface-2);
   color: var(--muted);
-  font-size: 16px;
+  font-size: 17px;
+  line-height: 1.2;
 }
-.si-phone input,
-.si-in {
-  min-width: 0;
-  color: var(--ink);
-  font: inherit;
-  font-size: 18px;
-}
-.si-phone input {
+.si-cell input {
   flex: 1;
-  padding: 0 16px;
+  min-width: 0;
+  width: 100%;
+  height: 32px;
+  padding: 0;
   border: 0;
   background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
   outline: none;
-  letter-spacing: 0.02em;
 }
-.si-in {
-  min-height: 56px;
-  padding: 0 16px;
+/* A tick once the field is complete. */
+.si-cell[data-ok]::after {
+  content: "";
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  width: 6px;
+  height: 11px;
+  margin-top: -9px;
+  border: solid var(--ok);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
 }
-.si-phone:focus-within,
-.si-in:focus-visible {
-  outline: 3px solid var(--gh-2);
-  outline-offset: 1px;
-}
-.si-phone[data-invalid="true"],
-.si-in[data-invalid="true"] {
-  border-color: var(--danger, #b3261e);
+.si-cell[data-ok] input {
+  padding-right: 24px;
 }
 
-/* The code: six boxes drawn for the eye; one real field over them takes typing, paste and the phone's suggestion. */
+/* The code: six cells, with one real field over them that takes typing, paste and the phone's suggestion. */
 .si-code {
   position: relative;
 }
@@ -437,45 +307,40 @@ dialog.si[data-closing="true"] .si-card {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
 }
-.si-code[data-invalid="true"] .si-boxes {
-  animation: si-shake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+.si-boxes span {
+  display: grid;
+  place-items: center;
+  height: 58px;
+  border: 1.5px solid var(--field-border);
+  border-radius: 12px;
+  background: var(--card);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.si-boxes span.has {
+  border-color: var(--ink);
+}
+.si-code:focus-within .si-boxes span.on {
+  border-color: var(--ink);
+  box-shadow: inset 0 -3px 0 var(--gh-2);
+}
+.si-code[data-invalid="true"] {
+  animation: si-shake 360ms ease both;
+}
+.si-code[data-invalid="true"] .si-boxes span {
+  border-color: var(--danger);
 }
 @keyframes si-shake {
   20%,
   60% {
-    transform: translateX(-6px);
+    transform: translateX(-5px);
   }
   40%,
   80% {
-    transform: translateX(6px);
+    transform: translateX(5px);
   }
-}
-.si-boxes span {
-  display: grid;
-  place-items: center;
-  height: 60px;
-  border: 1.5px solid var(--field-border);
-  border-radius: 16px;
-  background: var(--surface);
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 1.7rem;
-  font-variant-numeric: tabular-nums;
-  transition:
-    border-color 160ms ease,
-    box-shadow 160ms ease,
-    transform 160ms ease;
-}
-.si-boxes span.has {
-  border-color: var(--ink);
-  transform: translateY(-1px);
-}
-.si-code:focus-within .si-boxes span.on {
-  border-color: var(--ink);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gh-2) 55%, transparent);
-}
-.si-code[data-invalid="true"] .si-boxes span {
-  border-color: var(--danger, #b3261e);
 }
 .si-code input {
   position: absolute;
@@ -492,102 +357,91 @@ dialog.si[data-closing="true"] .si-card {
   opacity: 0.01;
   cursor: text;
 }
-
-/* ---- the way to get the code ---- */
-.si-seg {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  padding: 5px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
-}
-.si-thumb {
-  position: absolute;
-  left: 5px;
-  top: 5px;
-  bottom: 5px;
-  width: calc(50% - 5px);
-  border-radius: 999px;
-  background: var(--card);
-  box-shadow: var(--shadow-card);
-  transform: translateX(calc(var(--on, 0) * 100%));
-  transition: transform 460ms cubic-bezier(0.34, 1.2, 0.5, 1);
-}
-.si-seg button {
-  position: relative;
-  z-index: 1;
-  min-height: 44px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  font: inherit;
-  font-size: 14.5px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: color 240ms ease;
-}
-.si-seg button[aria-pressed="true"] {
-  color: var(--ink);
+.si-code:has(input:focus-visible) .si-boxes {
+  border-radius: 12px;
+  outline: 3px solid color-mix(in srgb, var(--gh-2) 55%, transparent);
+  outline-offset: 3px;
 }
 
 /* ---- buttons ---- */
 .si-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 10px;
   width: 100%;
-  min-height: 58px;
-  padding: 0 9px 0 26px;
+  min-height: 52px;
+  overflow: hidden;
+  padding: 0 20px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 14px;
   background: var(--btn-bg);
   color: var(--btn-fg);
   font: inherit;
-  font-size: 16px;
-  font-weight: 500;
-  cursor: pointer;
+  font-size: 15.5px;
+  font-weight: 600;
+  text-align: center;
   text-decoration: none;
-  transition:
-    transform 180ms ease,
-    opacity 200ms ease;
+  cursor: pointer;
+  transition: transform 140ms ease;
 }
-.si-btn svg {
-  box-sizing: content-box;
-  width: 18px;
-  height: 18px;
-  padding: 10px;
-  border-radius: 50%;
+/* How far along this step is: the line fills as you type. */
+.si-btn::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
   background: var(--golden-hour);
-  color: #0a1226;
-  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: scaleX(var(--fill, 0));
+  transform-origin: left;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 .si-btn:not(:disabled):active {
-  transform: scale(0.98);
+  transform: scale(0.985);
 }
 .si-btn:disabled {
-  opacity: 0.65;
+  opacity: 0.75;
   cursor: progress;
 }
-@media (hover: hover) and (pointer: fine) {
-  .si-btn:not(:disabled):hover svg {
-    transform: translateX(3px);
+.si-btn-quiet {
+  border: 1.5px solid var(--field-border);
+  background: transparent;
+  color: var(--ink);
+}
+.si-spin {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  border: 2.5px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: si-spin 700ms linear infinite;
+}
+@keyframes si-spin {
+  to {
+    transform: rotate(1turn);
   }
 }
 .si-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 22px;
+  justify-content: space-between;
+  gap: 0 20px;
 }
 .si-link {
+  display: inline-flex;
+  align-items: center;
   min-height: 44px;
   padding: 0;
   border: 0;
   background: none;
   color: var(--ink);
   font: inherit;
-  font-size: 14px;
+  font-size: 13.5px;
+  font-weight: 500;
   text-align: left;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -595,96 +449,226 @@ dialog.si[data-closing="true"] .si-card {
 }
 .si-link:disabled {
   color: var(--muted);
+  font-variant-numeric: tabular-nums;
   text-decoration: none;
   cursor: not-allowed;
 }
 
 /* ---- signed in ---- */
+/* One column that can never grow past the window: without this a long line pushes it off a narrow phone. */
 .si-done {
   display: grid;
-  justify-items: start;
-  gap: 0;
-  padding-top: 6px;
+  grid-template-columns: minmax(0, 1fr);
 }
-.si-check {
+.si-opening {
+  justify-items: center;
+  gap: 16px;
+  padding: 24px 0;
+  text-align: center;
+}
+.si-opening .si-spin {
+  width: 30px;
+  height: 30px;
+}
+.wc {
+  justify-items: center;
+  text-align: center;
+}
+.wc > * {
+  max-width: 100%;
+}
+.wc-avatar {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 72px;
-  height: 72px;
-  margin-bottom: 18px;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 14px;
   border-radius: 50%;
-  background: linear-gradient(145deg, #4fcf86, #17894b);
-  box-shadow: 0 18px 36px -14px rgb(47 174 107 / 0.8);
-  animation: si-bounce 600ms cubic-bezier(0.34, 1.6, 0.64, 1) both;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
 }
-.si-check svg {
-  width: 34px;
-  height: 34px;
-  fill: none;
-  stroke: #fff;
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 26;
-  stroke-dashoffset: 26;
-  animation: si-draw 520ms ease 320ms forwards;
+.wc-avatar > svg {
+  width: 26px;
+  height: 26px;
 }
-@keyframes si-bounce {
-  from {
-    opacity: 0;
-    transform: scale(0.5);
-  }
-}
-@keyframes si-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-.si-roles {
-  margin-top: 2px;
-}
-.si-actions {
+.wc-avatar i {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
   display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--card);
+  border-radius: 50%;
+  background: var(--ok);
+  color: var(--card);
+  animation: wc-tick 320ms 120ms cubic-bezier(0.34, 1.5, 0.64, 1) both;
+}
+.wc-avatar i svg {
+  width: 12px;
+  height: 12px;
+}
+@keyframes wc-tick {
+  from {
+    transform: scale(0);
+  }
+}
+.wc-line {
+  margin: 8px 0 0;
+  font-size: 14.5px;
+  font-weight: 500;
+}
+.wc-line[data-state="changes_requested"] {
+  color: var(--warn);
+}
+.wc-line[data-state="declined"] {
+  color: var(--danger);
+}
+.wc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.wc-badge {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  color: var(--ok);
+  font-size: 12px;
+  font-weight: 600;
+}
+.wc .si-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-self: stretch;
+  gap: 8px;
+  margin-top: 20px;
+}
+.wc-name {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-self: stretch;
+  gap: 8px;
+  margin-top: 18px;
+  text-align: left;
+}
+.wc-name .si-hint {
+  margin: 0;
+}
+.wc-name .si-cell button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.wc-name .si-cell button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.wc-named {
+  margin: 16px 0 0;
+  color: var(--ok);
+  font-size: 14px;
+  font-weight: 600;
+}
+.wc-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-self: stretch;
+  gap: 8px;
+  margin-top: 18px;
+}
+.wc-tiles a {
+  display: grid;
+  justify-items: center;
+  align-content: start;
   gap: 4px;
-  width: 100%;
-  margin-top: 26px;
+  padding: 12px 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color 140ms ease,
+    transform 140ms ease;
+}
+.wc-tiles a:hover {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+.wc-tiles svg {
+  width: 20px;
+  height: 20px;
+}
+.wc-tiles b {
+  font-size: 13px;
+  font-weight: 600;
+}
+.wc-tiles small {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+.wc-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 24px;
+  margin-top: 8px;
+}
+.wc-demo {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+/* With the keyboard up there is little room: keep only what is needed to type. */
+dialog.si[data-kb] .si-mark,
+dialog.si[data-kb] .si-lead,
+dialog.si[data-kb] .si-hint {
+  display: none;
+}
+dialog.si[data-kb] .si-bar {
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+dialog.si[data-kb] .si-main {
+  padding-top: 0;
+  padding-bottom: 14px;
+}
+dialog.si[data-kb] .si-step {
+  margin-top: 12px;
+  gap: 10px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   dialog.si::backdrop,
   .si-card,
   .si-step,
-  .si-orb,
-  .si-check,
-  .si-check svg,
-  .si-code[data-invalid="true"] .si-boxes {
+  .si-code[data-invalid="true"],
+  .wc-avatar i {
     animation: none !important;
   }
-  .si-check svg {
-    stroke-dashoffset: 0;
-  }
-  .si-thumb,
-  .si-steps i::after,
-  .si-boxes span {
+  .si-btn,
+  .si-btn::after,
+  .wc-tiles a {
     transition: none !important;
   }
-}
-
-/* With the keyboard up there is little room: keep only what is needed to type. */
-dialog.si[data-kb] .si-lead:not(.si-roles),
-dialog.si[data-kb] .si-eyebrow,
-dialog.si[data-kb] .si-dev,
-dialog.si[data-kb] .si-card::before {
-  display: none;
-}
-dialog.si[data-kb] .si-main {
-  padding-top: 22px;
-  padding-bottom: 16px;
-}
-dialog.si[data-kb] .si-step {
-  margin-top: 14px;
-  gap: 12px;
-}
-dialog.si[data-kb] .si-card {
-  scroll-padding-bottom: 12px;
 }

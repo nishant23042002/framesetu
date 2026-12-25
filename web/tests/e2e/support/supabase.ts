@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page } from "@playwright/test";
@@ -61,6 +62,37 @@ export const authDigits = (e164: string) => e164.replace(/^\+/, "");
 /** Forget the sign-in limits (codes per number, tries, codes per network address) for this local database. */
 export async function resetOtpLimits(): Promise<void> {
   await rest("rate_limits?bucket=like.otp:*", { method: "DELETE" });
+}
+
+/** The id of a creator by the address of their page. */
+export async function creatorIdBySlug(slug: string): Promise<string> {
+  const rows = (await (await rest(`creators?slug=eq.${encodeURIComponent(slug)}&select=id`)).json()) as { id: string }[];
+  if (!rows[0]) throw new Error(`No creator called ${slug}; load the demo data`);
+  return rows[0].id;
+}
+
+/** One approved photo on a creator's page (no picture file: only the row the page is built from). */
+export async function addApprovedPhoto(creatorId: string): Promise<string> {
+  const res = await rest("portfolio_items", {
+    method: "POST",
+    headers: { prefer: "return=representation" },
+    body: JSON.stringify({ creator_id: creatorId, moderation_status: "approved", alt_text: "E2E reported photo" }),
+  });
+  if (!res.ok) throw new Error(`Could not add the test photo: ${res.status} ${await res.text()}`);
+  return ((await res.json()) as { id: string }[])[0]!.id;
+}
+
+export async function deletePhoto(id: string): Promise<void> {
+  await rest(`portfolio_items?id=eq.${id}`, { method: "DELETE" });
+}
+
+export async function reportsAbout(targetId: string): Promise<{ reason: string; details: string | null; reporter_contact: string | null; status: string }[]> {
+  return (await rest(`reports?target_id=eq.${targetId}&select=reason,details,reporter_contact,status`)).json();
+}
+
+/** Forgets the count of reports about one page or photo, so repeated test runs start clean. */
+export async function resetReportLimit(targetId: string): Promise<void> {
+  await rest(`rate_limits?bucket=eq.report:target:${targetId}`, { method: "DELETE" });
 }
 
 export async function setRateLimitCount(bucket: string, count: number): Promise<void> {
@@ -158,24 +190,38 @@ export async function openSignIn(page: Page, url = "/sign-in"): Promise<void> {
   await expect(page.getByRole("dialog")).toBeVisible();
 }
 
-/** Fill the first step of the sign-in form and press Send code. */
+/** Runs in the page: a style that is not part of the document, so nothing the app renders is touched. */
+function hideHelperNow() {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync("aside.dt { display: none !important; }");
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+}
+
+/** Keeps the development helper out of the way on every page of a long journey. */
+export async function hideDevHelper(page: Page): Promise<void> {
+  await page.addInitScript(hideHelperNow);
+}
+
+/** Fill the first step of the sign-in form and press Get code. */
 export async function askForCode(page: Page, phoneInput: string): Promise<void> {
   await openSignIn(page);
   await page.getByLabel("Mobile number").fill(phoneInput);
-  await page.getByRole("button", { name: "Send code" }).click();
+  await page.getByRole("button", { name: "Get code" }).click();
   await expect(page.getByLabel("6-digit code")).toBeVisible({ timeout: 20_000 });
 }
 
-/** Type the code and press Sign in, then wait for the server's answer (a form reset can wipe a fast second try). */
+/** Type the code (a full one is sent by itself), then wait for the server's answer. */
 export async function enterCode(page: Page, code: string): Promise<void> {
-  await page.getByLabel("6-digit code").fill(code);
+  // The development helper pops open when any test's code arrives, and on a narrow phone it covers the form.
+  // Hidden only until the next page load; tests that use the helper open it on a later page.
+  await page.evaluate(hideHelperNow);
   const answered = page.waitForResponse(
     (r) => r.request().method() === "POST" && r.request().headers()["next-action"] !== undefined,
   );
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByLabel("6-digit code").fill(code);
   await answered;
-  // The page shows "Checking…" until the answer has been drawn; the form is reset at the same moment.
-  await expect(page.getByRole("button", { name: "Checking…" })).toHaveCount(0);
+  // The page shows "Verifying…" until the answer has been drawn; the form is reset at the same moment.
+  await expect(page.getByRole("button", { name: "Verifying…" })).toHaveCount(0);
 }
 
 /**
@@ -251,7 +297,7 @@ export async function signInAt(page: Page, path: string, phone: string): Promise
   await page.goto(path);
   await page.waitForLoadState("networkidle");
   await page.getByLabel("Mobile number").fill(phone);
-  await page.getByRole("button", { name: "Send code" }).click();
+  await page.getByRole("button", { name: "Get code" }).click();
   await expect(page.getByLabel("6-digit code")).toBeVisible({ timeout: 20_000 });
   await enterCode(page, await latestCode(phone, before));
 }
@@ -267,4 +313,57 @@ export async function freshAccount(roles: string[]): Promise<{ phone: string; id
     }
   }
   throw new Error("Could not find a free test number");
+}
+
+/** Sets a test creator's status directly (the server key is not bound by the status steps people must follow). */
+export async function setCreatorStatus(creatorId: string, status: "draft" | "pending" | "approved"): Promise<void> {
+  const res = await rest(`creators?id=eq.${creatorId}`, { method: "PATCH", body: JSON.stringify({ status }) });
+  if (!res.ok) throw new Error(`Could not set the creator's status: ${res.status} ${await res.text()}`);
+}
+
+export async function creatorIdOfUser(userId: string): Promise<string | null> {
+  const res = await rest(`creators?user_id=eq.${userId}&select=id`);
+  return ((await res.json()) as Array<{ id: string }>)[0]?.id ?? null;
+}
+
+/** A complaint about a test creator's page. The website has no report form yet, so the test writes the row. */
+export async function createReport(creatorId: string, reason: string): Promise<void> {
+  const res = await rest("reports", { method: "POST", body: JSON.stringify({ target_type: "creator", target_id: creatorId, reason }) });
+  if (!res.ok) throw new Error(`Could not create the test report: ${res.status} ${await res.text()}`);
+}
+
+export async function deleteReportsAbout(creatorId: string): Promise<void> {
+  await rest(`reports?target_id=eq.${creatorId}`, { method: "DELETE" });
+}
+
+export async function deleteStylesNamedLike(prefix: string): Promise<void> {
+  await rest(`styles?name->>en=like.${encodeURIComponent(prefix)}*`, { method: "DELETE" });
+}
+
+/**
+ * Makes a person's sign-in look this many minutes old, so the team console asks for a new code without the test
+ * having to wait. Only the local database's container, and only an id this run made.
+ */
+export function ageSignIn(userId: string, minutes: number): void {
+  assertLocalStack();
+  if (!/^[0-9a-f-]{36}$/.test(userId) || !Number.isInteger(minutes)) throw new Error("Unexpected id or age");
+  const sql = `update auth.users set last_sign_in_at = now() - interval '${minutes} minutes' where id = '${userId}'`;
+  execFileSync("docker", ["exec", "supabase_db_framesetu", "psql", "-U", "postgres", "-d", "postgres", "-c", sql], { stdio: "ignore" });
+}
+
+/** A team account that has only an email address (the way in while text messages are off). */
+export async function createEmailStaff(email: string, roles: string[]): Promise<string> {
+  assertLocalStack();
+  const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/users`, {
+    method: "POST",
+    headers: { apikey: SERVICE_KEY, authorization: `Bearer ${SERVICE_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({ email, email_confirm: true }),
+  });
+  const body = (await res.json()) as { id?: string; msg?: string };
+  if (!res.ok || !body.id) throw new Error(`Could not create the test team member: ${res.status} ${body.msg ?? ""}`);
+  for (const role of roles) {
+    const r = await rest("user_roles", { method: "POST", body: JSON.stringify({ user_id: body.id, role }) });
+    if (!r.ok) throw new Error(`Could not give the role ${role}: ${await r.text()}`);
+  }
+  return body.id;
 }

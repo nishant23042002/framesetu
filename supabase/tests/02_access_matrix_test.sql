@@ -44,6 +44,14 @@ values
   ('ca000000-0000-4000-8000-00000000000d', 'dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'individual', 'Test Creator D', 'test-d', 'approved', null, null, null, now()),
   ('ca000000-0000-4000-8000-0000000000e0', 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', 'individual', 'Test Creator P', 'test-p', 'pending',  null, null, null, null);
 
+-- The four approved creators have a paid month (an approved creator without one is not public).
+insert into public.subscription_payments (id, creator_id, amount_minor, provider, status, paid_at, receipt_no)
+select gen_random_uuid(), id, 99900, 'test', 'paid', now(), 'FS-TEST-' || right(id::text, 6)
+from public.creators where slug in ('test-a', 'test-b', 'test-c', 'test-d');
+insert into public.creator_subscriptions (creator_id, payment_id, starts_at, ends_at)
+select p.creator_id, p.id, now() - interval '1 day', now() + interval '30 days' from public.subscription_payments p
+where p.receipt_no like 'FS-TEST-%';  -- only this test's rows: a used local database has payments of its own
+
 -- A's work: an album, one approved photo, one pending photo, a package (active and hidden), an area
 insert into public.albums (id, creator_id, title) values
   ('a1000000-0000-4000-8000-000000000001', 'ca000000-0000-4000-8000-00000000000a', 'Album A1');

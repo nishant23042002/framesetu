@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { BLANK, SAMPLE } from "@/config/creator-studio";
-import { applicationSchema, areaSlug, slugify, toRow } from "@/lib/creators/application";
+import { applicationSchema, areaSlug, hasPublicWork, isPublicLink, looksLikeAadhaar, slugify, submissionSchema, toRow } from "@/lib/creators/application";
 
 const good = () => ({
   profile: { ...SAMPLE.profile, email: "" },
@@ -48,6 +48,49 @@ describe("the creator application", () => {
     expect(row.crafts).toEqual(["photography", "videography"]);
     expect(row.contact_email).toBeNull();
     expect(row.business_name).toContain("Sahyadri");
+  });
+
+  const sending = () => ({ ...good(), type: "individual" as const, deliveryModes: ["on_location" as const] });
+
+  it("still reads an application saved before the newer questions", () => {
+    const old = applicationSchema.parse(good());
+    expect(old.deliveryModes).toEqual([]);
+    expect(old.proof).toEqual({ idType: "", idLast4: "", businessRef: "" });
+    expect(old.type).toBeUndefined();
+  });
+
+  it("asks a new application for the kind of business, where the work is done and something to look at", () => {
+    expect(submissionSchema.safeParse(sending()).success).toBe(true);
+    expect(submissionSchema.safeParse(good()).success).toBe(false);
+    const p = sending();
+    const noWork = { ...p, workLinks: [], profile: { ...p.profile, instagram: "", youtube: "", facebook: "" } };
+    expect(submissionSchema.safeParse(noWork).success).toBe(false);
+    expect(submissionSchema.safeParse({ ...noWork, workLinks: ["example.com/portfolio"] }).success).toBe(true);
+    expect(submissionSchema.safeParse({ ...p, workLinks: ["not a link"] }).success).toBe(false);
+  });
+
+  it("accepts a salon", () => {
+    const p = sending();
+    const salon = { ...p, type: "salon_parlour" as const, services: ["Hair treatments"], profile: { ...p.profile, crafts: ["salon" as const] } };
+    expect(submissionSchema.safeParse(salon).success).toBe(true);
+    expect(toRow(submissionSchema.parse(salon)).crafts).toEqual(["salon"]);
+  });
+
+  it("takes an ID type only with its last 4, and never an Aadhaar number", () => {
+    const p = sending();
+    expect(submissionSchema.safeParse({ ...p, proof: { idType: "passport", idLast4: "", businessRef: "" } }).success).toBe(false);
+    expect(submissionSchema.safeParse({ ...p, proof: { idType: "passport", idLast4: "4411", businessRef: "Shop Act 22/114" } }).success).toBe(true);
+    expect(submissionSchema.safeParse({ ...p, proof: { idType: "aadhaar", idLast4: "4411", businessRef: "" } }).success).toBe(false);
+    expect(submissionSchema.safeParse({ ...p, note: "my number is 1234 5678 9012" }).success).toBe(false);
+    expect(looksLikeAadhaar("123456789012")).toBe(true);
+    expect(looksLikeAadhaar("2110200310123456")).toBe(false);
+  });
+
+  it("knows a public link from anything else", () => {
+    for (const ok of ["https://instagram.com/x", "youtu.be/abc", "www.studio.in"]) expect(isPublicLink(ok), ok).toBe(true);
+    for (const bad of ["", "hello", "javascript:alert(1)", "http://127.0.0.1", "ftp://a.b", "a b.com", "https://user@evil.example"]) expect(isPublicLink(bad), bad).toBe(false);
+    expect(hasPublicWork({ instagram: "@asha.frames", youtube: "", facebook: "" }, [])).toBe(true);
+    expect(hasPublicWork({ instagram: "", youtube: "", facebook: "" }, [])).toBe(false);
   });
 
   it("makes slugs the database accepts", () => {

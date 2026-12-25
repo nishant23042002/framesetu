@@ -102,6 +102,9 @@ const copy: HeaderCopy = {
   kbdNavigate: "Navigate",
   kbdSelect: "Select",
   kbdClose: "Close",
+  notifications: "Notifications",
+  myAccount: "My account",
+  signOut: "Sign out",
 };
 const links = [
   { id: "inspiration", label: "Inspiration", href: "/#feed" },
@@ -169,6 +172,8 @@ function bar(props: Partial<React.ComponentProps<typeof HeaderBar>> = {}) {
       joinHref="/join"
       signInHref={null}
       craftHref={null}
+      searchHref={null}
+      craftBase={null}
       copy={copy}
       suggestions={suggestions}
       popular={["Wedding in Alibag"]}

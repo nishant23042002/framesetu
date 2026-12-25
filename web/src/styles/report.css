@@ -1,0 +1,149 @@
+/* Report a page or a photo (cs-rep). No sign-in is needed. */
+/* Sits on the dark photo viewer. */
+.cs-rep-photo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+  font: 500 13.5px/1 var(--font-sans);
+  cursor: pointer;
+}
+.cs-rep-photo svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cs-rep-link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13.5px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+dialog.cs-rep {
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--card);
+  color: var(--ink);
+}
+dialog.cs-rep::backdrop {
+  background: rgb(10 18 36 / 0.55);
+}
+.cs-rep-in {
+  padding: 22px;
+}
+.cs-rep form,
+.cs-rep-done {
+  display: grid;
+  gap: 14px;
+}
+.cs-rep.cs-rep h2 {
+  margin: 0;
+  color: var(--ink);
+  font: 700 19px/1.3 var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.cs-rep.cs-rep p {
+  margin: 0;
+  line-height: 1.5;
+}
+.cs-rep-intro,
+.cs-rep small {
+  color: var(--muted);
+}
+.cs-rep small {
+  font-size: 12.5px;
+}
+.cs-rep label {
+  display: grid;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.cs-rep-field {
+  display: grid;
+  gap: 6px;
+}
+.cs-rep-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.cs-rep-error {
+  color: var(--danger);
+  font-weight: 600;
+}
+.cs-rep-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.cs-rep-actions button {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1.5px solid var(--field-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cs-rep-actions button[type="submit"] {
+  border-color: var(--btn-bg);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+}
+.cs-rep-actions button:disabled {
+  opacity: 0.6;
+}
+.cs-rep :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--field-border);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 400;
+}
+.cs-rep textarea {
+  padding-block: 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.cs-rep-trap input {
+  width: 1px;
+}
+.cs-rep-link:focus-visible,
+.cs-rep-photo:focus-visible,
+.cs-rep :focus-visible {
+  outline: 3px solid var(--gh-2);
+  outline-offset: 2px;
+}

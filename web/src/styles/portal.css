@@ -1,6 +1,6 @@
 /*
  * The working areas: the team console (/admin) and the creator area (/creator), and their sign-in pages.
- * Prefix pt-. Phones: header, then a scrolling row of links, then the page. From 900px: a left rail.
+ * Prefix pt-. Phones: header, then a scrolling row of links, then the page. From 960px: a left rail.
  */
 .pt {
   min-height: 100dvh;
@@ -113,7 +113,7 @@
   max-width: 1320px;
   margin: 0 auto;
 }
-@media (min-width: 900px) {
+@media (min-width: 960px) {
   .pt-body {
     grid-template-columns: 232px minmax(0, 1fr);
     gap: 24px;
@@ -166,7 +166,7 @@
   font-style: normal;
   text-align: center;
 }
-@media (min-width: 900px) {
+@media (min-width: 960px) {
   .pt-nav {
     position: sticky;
     top: 78px;
@@ -184,7 +184,7 @@
   min-width: 0;
   padding: 8px 16px 96px;
 }
-@media (min-width: 900px) {
+@media (min-width: 960px) {
   .pt-main {
     padding: 24px 0 96px;
   }
@@ -304,7 +304,8 @@ a.pt-cards > *,
   margin-bottom: 18px;
   color: var(--ink);
 }
-.si-main-flat {
+/* Two classes, so it still wins over the form's own stylesheet, which loads after this one. */
+.pt-login .si-main-flat {
   padding: 0;
   overflow: visible;
 }
@@ -328,4 +329,31 @@ a.pt-cards > *,
 }
 .pt-login .si-title {
   padding-right: 0;
+}
+
+/* Narrow phones: the header must not crowd. The website link returns at 480px. */
+.pt-out {
+  white-space: nowrap;
+}
+@media (max-width: 479px) {
+  .pt-top {
+    padding: 10px 12px;
+  }
+  .pt-brand {
+    gap: 8px;
+  }
+  .pt-wm {
+    width: 96px;
+  }
+  .pt-brand b {
+    padding: 5px 8px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+  .pt-site {
+    display: none;
+  }
+  .pt-out {
+    padding: 0 14px;
+  }
 }

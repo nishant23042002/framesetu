@@ -1,17 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { PhotoManager, type PhotoItem } from "@/components/creator/PhotoManager";
+import { Portfolio, type Item } from "@/components/creator/portfolio/Portfolio";
 import { env } from "@/config/env";
 import { localizedPath } from "@/i18n/config";
 import { getLocale } from "@/i18n/messages";
 import { requireRole } from "@/lib/auth/guards";
+import { canonicalVideoUrl, type VideoProvider } from "@/lib/creators/video-link";
 import { loadWorkspace } from "@/lib/creators/workspace";
 import { createServerSupabase } from "@/lib/supabase/server";
+import "@/styles/studio-mypage.css";
+import "@/styles/studio-portfolio.css";
 
-export const metadata: Metadata = { title: "Photos" };
+export const metadata: Metadata = { title: "Portfolio" };
 
-export default function PhotosPage() {
+export default function PortfolioPage() {
   return (
     <Suspense fallback={null}>
       <Body />
@@ -25,28 +28,36 @@ async function Body() {
   const w = await loadWorkspace(user.id);
   if (!w.creator) {
     return (
-      <section className="cs-panel">
-        <h2>Your photos</h2>
-        <p className="cs-lead">There is no creator page for you yet.</p>
-        <Link href={localizedPath(locale, "/join")} className="cs-go cs-join-cta">Go to your application</Link>
+      <section className="sx-card sf-none">
+        <p>
+          <b>There is no creator page for you yet</b>
+          Start with your application.
+        </p>
+        <Link href={localizedPath(locale, "/join")} className="sx-btn sx-primary">
+          Go to your application
+        </Link>
       </section>
     );
   }
   const supabase = await createServerSupabase();
   const { data } = await supabase
     .from("portfolio_items")
-    .select("id, moderation_status, alt_text, variants, reject_reason, sort")
+    .select("id, kind, moderation_status, alt_text, variants, reject_reason, video_provider, video_id, sort")
     .eq("creator_id", w.creator.id)
-    .neq("kind", "video")
     .order("sort", { ascending: true });
   const base = `${env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/portfolio-public/`;
-  const items: PhotoItem[] = (data ?? []).map((i) => {
-    const thumb = (i.variants as Record<string, string> | null)?.thumb;
-    return { id: i.id, status: i.moderation_status, alt: i.alt_text ?? "", thumb: thumb ? base + thumb : null, reason: i.reject_reason };
+  const items: Item[] = (data ?? []).map((i) => {
+    const v = (i.variants ?? {}) as Record<string, string>;
+    const picture = v.thumb ?? v.medium;
+    const provider = i.video_provider as VideoProvider | null;
+    return {
+      id: i.id,
+      video: i.kind === "video" && provider && i.video_id ? { provider, url: canonicalVideoUrl(provider, i.video_id) } : null,
+      status: i.moderation_status,
+      title: i.alt_text ?? "",
+      picture: picture ? base + picture : null,
+      reason: i.reject_reason,
+    };
   });
-  return (
-    <>
-      <PhotoManager items={items} min={w.minItems} />
-    </>
-  );
+  return <Portfolio items={items} coverId={w.creator.coverId} min={w.minItems} />;
 }

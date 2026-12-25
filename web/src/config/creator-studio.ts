@@ -5,7 +5,7 @@
  * Real saving, uploads and review arrive with the creator area (M3a) and the enquiry core (E1).
  */
 
-export type Craft = "photography" | "videography" | "makeup";
+export type Craft = "photography" | "videography" | "makeup" | "salon";
 /** Which set of package and album questions to use. A mix that includes makeup and anything else uses the photographer set. */
 export type CreatorType = "photographer" | "makeup";
 
@@ -13,16 +13,18 @@ export const CRAFTS: { id: Craft; label: string; hint: string }[] = [
   { id: "photography", label: "Photography", hint: "Stills of people, events and products" },
   { id: "videography", label: "Videography", hint: "Films, reels and highlights" },
   { id: "makeup", label: "Makeup and hair", hint: "Makeup, hairstyling, saree draping" },
+  { id: "salon", label: "Salon and parlour", hint: "Skin, hair, nails and spa" },
 ];
 export const CRAFT_LABEL: Record<Craft, string> = {
   photography: "Photographer",
   videography: "Videographer",
   makeup: "Makeup artist",
+  salon: "Salon",
 };
 export const TYPE_LABEL: Record<CreatorType, string> = { photographer: "Photographer", makeup: "Makeup artist" };
 
 export function kindOf(crafts: Craft[]): CreatorType {
-  return crafts.includes("makeup") && !crafts.includes("photography") && !crafts.includes("videography")
+  return (crafts.includes("makeup") || crafts.includes("salon")) && !crafts.includes("photography") && !crafts.includes("videography")
     ? "makeup"
     : "photographer";
 }
@@ -59,12 +61,25 @@ const MAKEUP_SERVICES = [
   "Saree draping and pre-pleating",
   "Groom makeup",
 ];
+// The first four are the services the website already lists; the rest are added by the team when they are common.
+const SALON_SERVICES = [
+  "Skin care",
+  "Hair treatments",
+  "Nail art",
+  "Spa services",
+  "Haircut and styling",
+  "Hair colour",
+  "Facial",
+  "Waxing and threading",
+  "Manicure and pedicure",
+];
 /** What you shoot or do. None is chosen for you. A creator can also type their own. */
 export function servicesFor(crafts: Craft[]): string[] {
   const out: string[] = [];
   if (crafts.includes("photography")) out.push(...PHOTO_SERVICES);
   if (crafts.includes("videography")) out.push(...FILM_SERVICES);
   if (crafts.includes("makeup")) out.push(...MAKEUP_SERVICES);
+  if (crafts.includes("salon")) out.push(...SALON_SERVICES);
   return Array.from(new Set(out));
 }
 /** How you work: the look and feel, separate from the event. */
@@ -80,6 +95,7 @@ export function albumCategoriesFor(crafts: Craft[]): string[] {
   if (crafts.includes("photography")) out.push("Wedding", "Pre-wedding", "Candid", "Engagement", "Baby and maternity", "Events", "Portraits", "Product");
   if (crafts.includes("videography")) out.push("Films", "Reels");
   if (crafts.includes("makeup")) out.push("Bridal", "HD makeup", "Airbrush", "Party", "Traditional", "Hairstyling");
+  if (crafts.includes("salon")) out.push("Hair", "Skin", "Nails", "Spa");
   return Array.from(new Set(out));
 }
 
@@ -102,7 +118,7 @@ export const PLACES: Record<string, string[]> = {
  * whole district (see AreaPicker); the town is still its own choice under its district.
  */
 export const ALL_PLACES = [...new Set(Object.entries(PLACES).flatMap(([d, towns]) => [d, ...towns]))];
-const TOWN_DISTRICT: Record<string, string> = Object.fromEntries(
+export const TOWN_DISTRICT: Record<string, string> = Object.fromEntries(
   Object.entries(PLACES).flatMap(([d, towns]) => towns.map((t) => [t, d] as const)),
 );
 
@@ -156,7 +172,7 @@ export function extrasFor(crafts: Craft[]): FieldDef[] {
     out.push({ id: "studio", label: "Studio address", kind: "text", placeholder: "Optional" });
     out.push({ id: "travel", label: "Travels to the customer", kind: "toggle" });
   }
-  if (crafts.includes("makeup")) {
+  if (crafts.includes("makeup") || crafts.includes("salon")) {
     out.push({ id: "training", label: "Training or certificate", kind: "text", placeholder: "Optional. A claim can be checked." });
     out.push({ id: "brands", label: "Products and brands you use", kind: "text", placeholder: "Optional" });
     out.push({ id: "home", label: "Home service", kind: "toggle" });

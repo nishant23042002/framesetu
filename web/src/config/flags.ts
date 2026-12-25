@@ -19,10 +19,10 @@ export const features = {
   homeSections: true,
   ourStory: true,
   shortlist: true,
-  discover: false,
+  discover: true,
   creatorSignup: true,
   enquiries: false,
-  legalPages: false,
+  legalPages: true,
 } as const;
 
 export type FeatureKey = keyof typeof features;

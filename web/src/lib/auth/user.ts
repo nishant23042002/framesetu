@@ -9,6 +9,12 @@ export type CurrentUser = {
   phone: string | null;
   phoneVerified: boolean;
   email: string | null;
+  emailVerified: boolean;
+  /** A number typed while signing in by email: a way to reach them, not proof of anything. */
+  contactPhone: string | null;
+  locale: string;
+  /** When the account was made (ISO). */
+  createdAt: string;
   fullName: string | null;
   roles: Role[];
   isStaff: boolean;
@@ -36,7 +42,7 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     supabase.from("user_roles").select("role").eq("user_id", user.id),
     supabase
       .from("profiles")
-      .select("phone_e164, phone_verified_at, email, full_name, is_demo")
+      .select("phone_e164, phone_verified_at, email, email_verified_at, contact_phone_e164, locale, full_name, is_demo")
       .eq("id", user.id)
       .maybeSingle(),
   ]);
@@ -50,6 +56,10 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     phone: profile?.phone_e164 ?? null,
     phoneVerified: Boolean(profile?.phone_verified_at),
     email: profile?.email ?? null,
+    emailVerified: Boolean(profile?.email_verified_at),
+    contactPhone: profile?.contact_phone_e164 ?? null,
+    locale: profile?.locale ?? "en",
+    createdAt: user.created_at,
     fullName: profile?.full_name ?? null,
     roles,
     isStaff: isStaff(roles),

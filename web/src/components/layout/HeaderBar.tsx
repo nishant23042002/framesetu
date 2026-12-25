@@ -62,6 +62,9 @@ export type HeaderCopy = {
   kbdNavigate: string;
   kbdSelect: string;
   kbdClose: string;
+  notifications: string;
+  myAccount: string;
+  signOut: string;
 };
 
 type Props = {
@@ -75,12 +78,18 @@ type Props = {
   searchIcon: ReactNode;
   links: HeaderLink[];
   joinHref: string | null;
+  /** The account pages the phone menu links to once someone is signed in. */
+  accountHref?: string;
+  adminAccountHref?: string;
   /** Where a signed-in creator or team member goes instead of "Join" (their own area). */
   ownAreas?: OwnAreas;
   /** Where "Sign in" points (it opens the modal); null when sign-in is not offered. */
   signInHref: string | null;
   /** Where the phone menu's craft tiles go (the Categories section), or null to leave them out. */
   craftHref: string | null;
+  /** The creator list's and the category pages' addresses, when the browsing pages exist. */
+  searchHref: string | null;
+  craftBase: string | null;
   copy: HeaderCopy;
   suggestions: SearchSuggestion[];
   popular: string[];
@@ -131,9 +140,13 @@ export function HeaderBar({
   searchIcon,
   links,
   joinHref,
+  accountHref = "/account",
+  adminAccountHref = "/admin/account",
   ownAreas,
   signInHref,
   craftHref,
+  searchHref,
+  craftBase,
   copy,
   suggestions,
   popular,
@@ -641,9 +654,12 @@ export function HeaderBar({
             current={current}
             copy={copy}
             joinHref={joinHref}
+            accountHref={accountHref}
+            adminAccountHref={adminAccountHref}
             ownAreas={ownAreas}
             signInHref={signInHref}
             craftHref={craftHref}
+            craftBase={craftBase}
             onNavigate={() => closeMenu(false)}
             onSearch={() => openPalette(false, menuButtonRef.current)}
           />
@@ -657,6 +673,7 @@ export function HeaderBar({
             suggestions={suggestions}
             popular={popular}
             jump={jump}
+            searchHref={searchHref}
             onClose={closePalette}
           />
         ) : null}

@@ -40,10 +40,9 @@ const KIND_ICONS: Record<Exclude<Kind, "jump">, IconComponent> = {
 /**
  * The search palette (Ctrl or Cmd K, "/" or the search button). It is a native modal dialog, so the
  * browser handles the focus trap, Escape and the inert page behind it. It offers the same real service,
- * style and place names as the home search and, like it, says plainly that results arrive in the next
- * update. Until then it is also a quick way to jump to any section or page. An example search cycles
- * inside the empty box. Opened from the keyboard it appears at once (no animation for something used
- * many times a day).
+ * style and place names as the home search; choosing one, or typing and pressing Enter, opens the creator
+ * list. It is also a quick way to jump to any section or page. An example search cycles inside the empty
+ * box. Opened from the keyboard it appears at once (no animation for something used many times a day).
  */
 export function SearchPalette({
   instant,
@@ -52,6 +51,7 @@ export function SearchPalette({
   suggestions,
   popular,
   jump,
+  searchHref,
   onClose,
 }: {
   instant: boolean;
@@ -60,6 +60,8 @@ export function SearchPalette({
   suggestions: SearchSuggestion[];
   popular: string[];
   jump: JumpLink[];
+  /** The page that lists search results; null while it is not built. */
+  searchHref: string | null;
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -115,6 +117,8 @@ export function SearchPalette({
         kind: "jump",
         iconId: j.id,
       }));
+    const results = (text: string) =>
+      searchHref ? `${searchHref}?q=${encodeURIComponent(text)}` : undefined;
     if (!q) {
       return [
         ...jumps,
@@ -123,6 +127,7 @@ export function SearchPalette({
           group: copy.groupPopular,
           label,
           kind: "popular",
+          href: results(label),
         })),
       ];
     }
@@ -130,14 +135,19 @@ export function SearchPalette({
       suggestions
         .filter((s) => s.group === group && s.label.toLowerCase().includes(q))
         .slice(0, 4)
-        .map((s) => ({ key: `${group}-${s.label}`, group: title, label: s.label, kind: group }));
+        .map((s) => ({ key: `${group}-${s.label}`, group: title, label: s.label, kind: group, href: results(s.label) }));
+    // What was typed comes first, so Enter searches for exactly that.
+    const typed: Row[] = searchHref
+      ? [{ key: "typed", group: copy.search, label: query.trim(), kind: "popular", href: results(query.trim()) }]
+      : [];
     return [
+      ...typed,
       ...jumps,
       ...pick("services", copy.groupServices),
       ...pick("styles", copy.groupStyles),
       ...pick("places", copy.groupPlaces),
     ];
-  }, [query, jump, popular, suggestions, copy]);
+  }, [query, jump, popular, suggestions, copy, searchHref]);
 
   const selected = Math.min(active, Math.max(rows.length - 1, 0));
 

@@ -10,6 +10,8 @@ import { SkipLink } from "@/components/layout/SkipLink";
 import { TabBar, tabCount } from "@/components/layout/TabBar";
 import { features } from "@/config/flags";
 import { DevToolsMount } from "@/components/dev/DevToolsMount";
+import { NoticeCenter } from "@/components/notifications/NoticeCenter";
+import { buildNoticeLabels } from "@/components/notifications/labels";
 import { localizedPath } from "@/i18n/config";
 import { getTranslator } from "@/i18n/messages";
 import { getHomeData } from "@/lib/catalog";
@@ -78,6 +80,8 @@ export default async function SiteLayout({ children }: LayoutProps<"/[lang]">) {
           lang={locale}
           channels={availableChannels()}
         />
+        {/* The notification drawer, opened from the header menu or the phone menu. */}
+        <NoticeCenter labels={buildNoticeLabels(t)} />
         <MotionInit />
         {/* Development only: plays the part of the phone that receives the sign-in code. Renders nothing on the real site. */}
         <DevToolsMount />

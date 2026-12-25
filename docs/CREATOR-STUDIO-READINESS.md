@@ -170,3 +170,63 @@ The full path was run end to end on this computer: an approved applicant verifie
 - **Public page**: it is correct and complete but plain. The final visual design is the next step.
 - **A missing creator page answers 200** with a "not found" message, not 404, because the page streams. It is marked "do not index". Fixing it properly means pre-building the approved pages, which comes with the final design.
 - **Marathi** screens, **analytics**, **reviews**, **enquiries (E1 to E5)**, **legal pages**: as in section 4.1.
+
+---
+
+## 8. Update: the creator subscription and the redesigned Creator Studio (2026-12-25)
+
+Written for the owner. The request was a self-registration and creator-dashboard system with a free sign-up, a Rs 999 monthly subscription, admin approval, and creator and admin areas fully apart from the customer site. This table is the audit: what already existed, what was missing, what was built.
+
+| Requirement | Before this pass | Now |
+|---|---|---|
+| Register on the website, verify mobile with a code | Built (`/join`, one sign-in) | Same |
+| Name, business name, category, services, experience, areas, Instagram and social links | Built (profile editor, 8 steps) | Same |
+| **Profile photo or business logo** | Missing | **Built**: upload in Profile, shrunk on the phone, re-encoded on the server, shown on the public page |
+| **Service packages and prices** | Only a "starting price"; the packages table was unused | **Built**: Packages screen (add, edit, hide, remove; price, hours, inclusions, travel charge). Shows on the public page at once |
+| Portfolio photos | Built, with team check | Same |
+| Portfolio videos | A YouTube link field only | Unchanged (see open list) |
+| **View customer enquiries** | Missing | A screen with an honest empty state. The real inbox is pass E3 (architecture approved, not built; the enquiry database is untouched, as agreed) |
+| **Subscription status and validity** | Missing | **Built**: status, valid until, days left, ending-soon warning, number on the menu when it needs attention |
+| **Renew manually** | Missing | **Built**: Pay / Renew button. A renewal starts after the current month ends, so nothing is lost |
+| **Registration free, Rs 999 a month** | Not stated | **Built and stated plainly** on `/join` and the subscription screen, in the wording of your invitation letter (including the business-economics example and "does not guarantee a fixed number of enquiries") |
+| **Pay on the website** | Missing | **Built** with Razorpay (code written, **not run against a real account**) and a **test checkout** for development and staging that behaves the same and moves no money |
+| **Payment history and receipts** | Missing | **Built**: every payment recorded, receipt numbers `FS-2026-000001`, history in the creator's area |
+| **Pending approval, admin approves or rejects** | Built (application review, then page review) | Same. Registration free; the page is reviewed before anything is shown |
+| **Only approved and paid creators are public** | Approved only | **Built in the database**: every public view runs through one rule, so a lapsed creator disappears by itself with no job. Checked by database tests |
+| Admin: see who has paid, record a cash or UPI payment | Missing | **Built**: Subscriptions screen with counts, money received this month, and "record a payment" (needs a fresh sign-in code, keeps a note of who and why) |
+| Creator and admin areas apart from customers | Built (roles, two doors) | Same |
+| Simple, mobile friendly | Plain | **Redesigned**: dark welcome card with a four-step tracker (Build, Team approval, Subscribe, Live) and the one thing to do next; tiles for subscription, page strength, portfolio, packages and enquiries |
+
+### The path a creator walks now
+
+```
+Register (free) -> team approves the application -> build the page (profile, logo, packages, 8+ photos, email)
+-> send it -> team approves the page -> pay Rs 999 -> LIVE on the website
+                                          ^ renew each month; if it lapses the page is hidden, nothing is deleted
+```
+
+Payment comes **after** page approval on purpose: nobody pays before knowing they are accepted.
+
+### Decisions I took (change any of them)
+
+1. A month is a calendar month from the payment; renewing early adds a month after the current end.
+2. The fee is set in `web/src/config/billing.ts` (99,900 paise). Changing it affects future payments only; each payment stores its own amount.
+3. A lapsed creator is hidden from the website but keeps their profile, photos and packages.
+4. Placeholder creators count as subscribed outside production so the home page keeps its sample content.
+5. A logo change goes live without the team looking at it (photos are checked one by one; logos are not yet).
+
+### Checked in this pass
+
+Type check, lint, 273 unit tests, 261 database checks (13 new ones for subscriptions), the production build, and 32 browser tests including the whole story: a creator builds a page, the team approves it, **it is invisible until the creator pays**, then it appears with the package on it. Looked at by eye: overview, subscription, test checkout, packages on desktop and phone widths.
+
+**Not checked:** Razorpay with real money or even a test account; dark mode and Marathi on the new screens; the screens with a screen reader.
+
+### Still open
+
+- **You:** create the Razorpay account and give the test keys, then the live keys (`web/.env.example`). Razorpay needs business documents from you; I never create accounts. Until then production shows "Payments are not open yet".
+- **You:** push the new migration `20261225100000_creator_subscriptions.sql` to staging and production (`supabase db push`).
+- Before going live with real money, add Razorpay's webhook (so a payment still counts if the creator closes the browser right after paying). Today the browser confirms it. Not built.
+- Reminder emails or messages before a subscription ends and receipts by email: needs the email sender (open since the earlier pass).
+- Refunds, cancellation, invoices with GST: need your accountant's rules.
+- Logo moderation; a video-link list for the portfolio; availability and albums editors; the real enquiries inbox (E3).
+- Team management screen, subscription pause by the team, the final design of the public creator page.

@@ -62,7 +62,9 @@ test("an approved applicant goes live: email, photos, send, approve, public page
   const c = await mk(1);
   await signIn(c.page, creatorPhone);
   await c.page.goto("/creator");
-  await expect(c.page.getByRole("heading", { name: "Your page is a draft" })).toBeVisible();
+  await expect(c.page.getByRole("heading", { name: "Build your page" })).toBeVisible();
+  // Registration is free: nothing asks for money before the team has approved the page.
+  await expect(c.page.getByText(/free/i).first()).toBeVisible();
   await expect(c.page.getByText("Your profile is filled in")).toBeVisible();
 
   const email = `creator-${Date.now()}@test.example`;
@@ -71,13 +73,23 @@ test("an approved applicant goes live: email, photos, send, approve, public page
   await expect(c.page.getByLabel(/6-digit code we emailed/)).toBeVisible({ timeout: 20_000 });
   await c.page.getByLabel(/6-digit code we emailed/).fill(await latestEmailCode(email));
   await c.page.getByRole("button", { name: "Verify" }).click();
-  await expect(c.page.getByRole("heading", { name: "Verify your email" })).toHaveCount(0, { timeout: 20_000 });
+  await expect(c.page.getByText("Your email address is verified")).toBeVisible({ timeout: 20_000 });
+
+  // Packages and prices save to the database.
+  await c.page.goto("/creator/packages");
+  await c.page.waitForLoadState("networkidle");
+  await c.page.getByRole("button", { name: "Add a package" }).click();
+  await c.page.getByLabel("Package name").fill("Wedding day, 12 hours");
+  await c.page.getByLabel("Price (₹)").fill("45000");
+  await c.page.getByLabel("What is included").fill("2 photographers\n500 edited photos");
+  await c.page.getByRole("button", { name: "Save package" }).click();
+  await expect(c.page.getByText("Saved")).toBeVisible({ timeout: 20_000 });
 
   // The profile editor saves to the database and opens again with the same answers.
-  await c.page.goto("/creator/profile");
+  await c.page.goto("/creator/profile#experience");
   await c.page.waitForLoadState("networkidle");
   await c.page.getByLabel("Speciality").fill("Candid and traditional weddings");
-  await c.page.getByRole("button", { name: "Save my profile" }).click();
+  await c.page.getByRole("button", { name: "Save changes" }).click();
   await expect(c.page.getByText("Saved.")).toBeVisible({ timeout: 20_000 });
   await c.page.reload();
   await expect(c.page.getByLabel("Speciality")).toHaveValue("Candid and traditional weddings");
@@ -87,11 +99,11 @@ test("an approved applicant goes live: email, photos, send, approve, public page
   for (let i = 0; i < 8; i++) {
     await c.page.locator('input[type="file"]').setInputFiles({ name: `p${i}.png`, mimeType: "image/png", buffer: await photo(i) });
     await c.page.getByLabel("Describe it in a few words").fill(`Test photo number ${i + 1}`);
-    await c.page.getByRole("button", { name: "Add photo" }).click();
+    await c.page.getByRole("button", { name: "Upload photo" }).click();
     await expect(c.page.getByText("Added. The team will look at it soon.")).toBeVisible({ timeout: 30_000 });
-    await expect(c.page.locator(".cs-photos-grid li")).toHaveCount(i + 1, { timeout: 20_000 });
+    await expect(c.page.locator(".sf-grid li")).toHaveCount(i + 1, { timeout: 20_000 });
   }
-  await expect(c.page.getByText("Waiting for the team")).toHaveCount(8);
+  await expect(c.page.locator(".sf-badge", { hasText: "With the team" })).toHaveCount(8);
 
   await c.page.goto("/creator");
   await expect(c.page.getByText("At least 8 photos added (you have 8)")).toBeVisible();
@@ -111,20 +123,36 @@ test("an approved applicant goes live: email, photos, send, approve, public page
   for (let i = 0; i < 8; i++) {
     // Only this creator's photos (the queue can hold others').
     await a.page.locator("li", { hasText: business }).getByRole("button", { name: "Approve", exact: true }).first().click();
-    await expect(a.page.getByText("Done: approved.")).toBeVisible({ timeout: 20_000 });
+    await expect(a.page.getByText("Done: approved.").last()).toBeVisible({ timeout: 20_000 });
     await expect(a.page.locator("li", { hasText: business })).toHaveCount(7 - i, { timeout: 20_000 });
   }
   await a.page.goto("/admin/pages");
   await expect(a.page.getByRole("heading", { name: new RegExp(business) })).toBeVisible();
   await a.page.locator("section", { hasText: business }).getByRole("button", { name: "Approve and put it on the website" }).click();
-  await expect(a.page.getByText("Done: approved.")).toBeVisible({ timeout: 20_000 });
+  await expect(a.page.getByText("Done: approved.").last()).toBeVisible({ timeout: 20_000 });
 
-  // ---- the public page ----
+  // ---- approved, but not paid: still not on the website ----
   const visitor = await mk(3);
   await visitor.page.goto(`/creators/alibag/${slug}`);
+  await expect(visitor.page.getByText(business)).toHaveCount(0);
+
+  // ---- the creator subscribes (the test checkout moves no money) ----
+  await c.page.goto("/creator/subscription");
+  await expect(c.page.getByText("Not started")).toBeVisible();
+  await c.page.getByRole("button", { name: "Start subscription" }).click();
+  await expect(c.page.getByRole("heading", { name: /^Pay ₹999/ })).toBeVisible();
+  await c.page.getByRole("button", { name: /^Pay ₹999 \(test\)/ }).click();
+  await expect(c.page.locator(".ch-chip").first()).toHaveText("Active", { timeout: 20_000 });
+  await expect(c.page.getByText(/^FS-\d{4}-\d{6}$/)).toBeVisible();
+  await c.page.goto("/creator");
+  await expect(c.page.getByRole("heading", { name: "Your page is live" })).toBeVisible();
+
+  // ---- the public page ----
+  await visitor.page.goto(`/creators/alibag/${slug}`);
   await expect(visitor.page.getByRole("heading", { level: 1 })).toContainText(business);
+  await expect(visitor.page.getByText("Wedding day, 12 hours")).toBeVisible();
   await expect(visitor.page.locator(".cs-pub-grid img")).toHaveCount(8);
-  await expect(visitor.page.getByText("Wedding", { exact: true })).toBeVisible();
+  await expect(visitor.page.getByText("Wedding", { exact: true }).first()).toBeVisible();
   // A wrong area in the address goes to the right one.
   await visitor.page.goto(`/creators/panvel/${slug}`);
   await expect(visitor.page).toHaveURL(new RegExp(`/creators/alibag/${slug}$`));

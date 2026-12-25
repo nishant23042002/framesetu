@@ -116,15 +116,15 @@ export function Feed({
   chips,
   copy,
   discoverHref,
-  profileHref,
+  profileHrefs,
 }: {
   tiles: FeedTileData[];
   chips: { slug: string; label: string }[];
   copy: FeedCopy;
   /** Address of "See all work", or undefined while it does not exist. */
   discoverHref?: string;
-  /** Address of a creator's profile page, or undefined while it does not exist. */
-  profileHref?: (creatorId: string) => string;
+  /** Each creator's page address, by creator id. A plain object: it crosses from the server. */
+  profileHrefs?: Record<string, string>;
 }) {
   const { category: filter, setCategory: setFilter } = useExplore();
   const [peekId, setPeekId] = useState<string | null>(null);
@@ -430,8 +430,8 @@ export function Feed({
               {peek.badge}
             </p>
             <div className="peek-row">
-              {profileHref ? (
-                <Link className={buttonClass("primary")} href={profileHref(peek.creatorId)}>
+              {profileHrefs?.[peek.creatorId] ? (
+                <Link className={buttonClass("primary")} href={profileHrefs[peek.creatorId]!}>
                   {copy.viewProfile}
                 </Link>
               ) : null}

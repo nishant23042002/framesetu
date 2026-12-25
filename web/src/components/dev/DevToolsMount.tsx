@@ -1,20 +1,21 @@
 import { isDevLike } from "@/config/env";
-import type { DevAccount } from "./DevTools";
+import { DevTools, type DevAccount } from "./DevTools";
 
 /** Test accounts that exist only in the local database's demo data. */
 const ACCOUNTS: DevAccount[] = [
   { label: "Customer", number: "00000 00001" },
-  { label: "Creator", number: "00000 00101" },
+  { label: "Applicant (Pending)", number: "00000 00201", applicant: "pending" },
+  { label: "Applicant (Changes Requested)", number: "00000 00202", applicant: "changes" },
+  { label: "Creator (Approved)", number: "00000 00101" },
   { label: "Beauty creator", number: "00000 00107" },
   { label: "Team admin", number: "00000 00002", team: true },
 ];
 
 /**
  * Puts the development helper on the page, in development and staging only. On the real site this renders nothing
- * and the helper's code is never loaded.
+ * and the helper never appears (its small client reference is all the build keeps).
  */
-export async function DevToolsMount() {
+export function DevToolsMount() {
   if (!isDevLike) return null;
-  const { DevTools } = await import("./DevTools");
   return <DevTools accounts={ACCOUNTS} />;
 }

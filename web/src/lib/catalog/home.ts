@@ -11,6 +11,7 @@ import type {
   CreatorCard,
   FeedTile,
   HomeData,
+  Listing,
   LocalizedName,
   PlaceTile,
   RawCatalog,
@@ -48,18 +49,126 @@ export function localized(name: LocalizedName | undefined, locale = "en"): strin
   return name[locale] ?? name.en ?? Object.values(name)[0] ?? "";
 }
 
+/** The questions both the home page and the discovery pages ask about a creator. */
+function creatorTools(raw: RawCatalog, labels: HomeLabels, locale: string, photoBase = "") {
+  const nm = (n: LocalizedName) => localized(n, locale);
+  const categoriesSorted = [...raw.categories].sort((a, b) => a.sort - b.sort);
+  const locationById = new Map(raw.locations.map((l) => [l.id, l]));
+  const serviceById = new Map(raw.services.map((s) => [s.id, s]));
+  const shortNameOf = (slug: string, fallback: string) => labels.shortNames[slug] ?? fallback;
+
+  const areaSlugOf = (creatorId: string): string | null => {
+    const primary = raw.creatorAreas.find((a) => a.creator_id === creatorId && a.is_primary);
+    return (primary ? locationById.get(primary.location_id)?.slug : undefined) ?? null;
+  };
+  const townOf = (creatorId: string): string | null => {
+    const areas = raw.creatorAreas.filter((a) => a.creator_id === creatorId);
+    const primary = areas.find((a) => a.is_primary) ?? null;
+    const loc = primary ? locationById.get(primary.location_id) : undefined;
+    return loc ? nm(loc.name) : null;
+  };
+  const servicesOf = (creatorId: string): string[] =>
+    raw.creatorServices
+      .filter((cs) => cs.creator_id === creatorId)
+      .map((cs) => serviceById.get(cs.service_id))
+      .filter((s): s is NonNullable<typeof s> => Boolean(s))
+      .sort((a, b) => a.sort - b.sort)
+      .map((s) => nm(s.name));
+  const fromPriceOf = (creatorId: string): number | null => {
+    const prices = raw.creatorServices
+      .filter((cs) => cs.creator_id === creatorId && cs.from_price_minor !== null)
+      .map((cs) => cs.from_price_minor as number);
+    return prices.length ? Math.min(...prices) : null;
+  };
+  const categoriesOf = (creatorId: string) => {
+    const ids = raw.creatorCategories.filter((cc) => cc.creator_id === creatorId).map((cc) => cc.category_id);
+    return categoriesSorted.filter((c) => ids.includes(c.id));
+  };
+  const categoryOfCreator = (creatorId: string) => categoriesOf(creatorId)[0];
+  const roleOf = (slug: string | undefined) =>
+    slug ? (labels.roles[slug] ?? labels.fallbackRole) : labels.fallbackRole;
+  const badgeOf = (level: "listed" | "verified") =>
+    level === "verified" ? labels.badgeVerified : labels.badgeListed;
+  const rank = (a: RawCatalog["creators"][number], b: RawCatalog["creators"][number]) =>
+    Number(b.verification_level === "verified") - Number(a.verification_level === "verified") ||
+    (a.approved_at ?? "").localeCompare(b.approved_at ?? "") ||
+    a.business_name.localeCompare(b.business_name);
+
+  /** The creator's own photos (their chosen cover first); placeholder art where there are not three. */
+  const artOf = (c: RawCatalog["creators"][number]): [string, string, string] => {
+    const mine = (raw.photos ?? []).filter((p) => p.creator_id === c.id);
+    const cover = mine.find((p) => p.id === c.cover_item_id);
+    const ordered = cover ? [cover, ...mine.filter((p) => p !== cover)] : mine;
+    const keys = artKeysForCreator(c.slug);
+    return [0, 1, 2].map((i) =>
+      ordered[i] ? `url("${photoBase}${ordered[i]!.path}") center / cover no-repeat` : artForKey(keys[i]!),
+    ) as [string, string, string];
+  };
+
+  const card = (c: RawCatalog["creators"][number], category: RawCatalog["categories"][number], number: number): CreatorCard => ({
+    id: c.id,
+    slug: c.slug,
+    name: c.business_name,
+    number,
+    role: roleOf(category.slug),
+    categorySlug: category.slug,
+    categoryShort: shortNameOf(category.slug, nm(category.name)),
+    town: townOf(c.id),
+    areaSlug: areaSlugOf(c.id),
+    services: servicesOf(c.id),
+    verified: c.verification_level === "verified",
+    badge: badgeOf(c.verification_level),
+    fromPriceMinor: fromPriceOf(c.id),
+    isDemo: c.is_demo,
+    art: artOf(c),
+  });
+
+  return { townOf, servicesOf, categoriesOf, categoryOfCreator, roleOf, badgeOf, rank, card };
+}
+
+/** Every public creator as a card, with what the discovery pages filter and search on. */
+export function buildListings(raw: RawCatalog, labels: HomeLabels, options: { locale?: string; photoBase?: string } = {}): Listing[] {
+  const locale = options.locale ?? "en";
+  const { categoriesOf, servicesOf, rank, card } = creatorTools(raw, labels, locale, options.photoBase);
+  const parents = new Map((raw.locationTree ?? raw.locations).map((l) => [l.id, l.parent_id]));
+  const withParents = (ids: string[]) => {
+    const all = new Set<string>();
+    for (let id of ids) {
+      while (id && !all.has(id)) {
+        all.add(id);
+        id = parents.get(id) ?? "";
+      }
+    }
+    return [...all];
+  };
+
+  return [...raw.creators].sort(rank).flatMap((c, i) => {
+    const categories = categoriesOf(c.id);
+    const first = categories[0];
+    if (!first) return [];
+    return [
+      {
+        card: card(c, first, i + 1),
+        categories: categories.map((x) => x.slug),
+        areaIds: withParents(raw.creatorAreas.filter((a) => a.creator_id === c.id).map((a) => a.location_id)),
+        styles: c.styles ?? [],
+        tagline: c.tagline ?? null,
+        services: servicesOf(c.id),
+      },
+    ];
+  });
+}
+
 export function buildHome(
   raw: RawCatalog,
   labels: HomeLabels,
-  options: { isProduction: boolean; locale?: string },
+  options: { isProduction: boolean; locale?: string; photoBase?: string },
 ): HomeData {
   const locale = options.locale ?? "en";
   const nm = (n: LocalizedName) => localized(n, locale);
 
   const categoriesSorted = [...raw.categories].sort((a, b) => a.sort - b.sort);
   const categoryById = new Map(categoriesSorted.map((c) => [c.id, c]));
-  const locationById = new Map(raw.locations.map((l) => [l.id, l]));
-  const serviceById = new Map(raw.services.map((s) => [s.id, s]));
 
   const shortNameOf = (slug: string, fallback: string) => labels.shortNames[slug] ?? fallback;
 
@@ -125,44 +234,10 @@ export function buildHome(
   const region = raigad ? nm(raigad.name) : null;
 
   // ---- creators ----
-  const areaSlugOf = (creatorId: string): string | null => {
-    const primary = raw.creatorAreas.find((a) => a.creator_id === creatorId && a.is_primary);
-    return (primary ? locationById.get(primary.location_id)?.slug : undefined) ?? null;
-  };
-  const townOf = (creatorId: string): string | null => {
-    const areas = raw.creatorAreas.filter((a) => a.creator_id === creatorId);
-    const primary = areas.find((a) => a.is_primary) ?? null;
-    const loc = primary ? locationById.get(primary.location_id) : undefined;
-    return loc ? nm(loc.name) : null;
-  };
-  const servicesOf = (creatorId: string): string[] =>
-    raw.creatorServices
-      .filter((cs) => cs.creator_id === creatorId)
-      .map((cs) => serviceById.get(cs.service_id))
-      .filter((s): s is NonNullable<typeof s> => Boolean(s))
-      .sort((a, b) => a.sort - b.sort)
-      .map((s) => nm(s.name));
-  const fromPriceOf = (creatorId: string): number | null => {
-    const prices = raw.creatorServices
-      .filter((cs) => cs.creator_id === creatorId && cs.from_price_minor !== null)
-      .map((cs) => cs.from_price_minor as number);
-    return prices.length ? Math.min(...prices) : null;
-  };
-  const categoryOfCreator = (creatorId: string) => {
-    const ids = raw.creatorCategories.filter((cc) => cc.creator_id === creatorId).map((cc) => cc.category_id);
-    return categoriesSorted.find((c) => ids.includes(c.id));
-  };
-  const roleOf = (slug: string | undefined) =>
-    slug ? (labels.roles[slug] ?? labels.fallbackRole) : labels.fallbackRole;
-  const badgeOf = (level: "listed" | "verified") =>
-    level === "verified" ? labels.badgeVerified : labels.badgeListed;
+  const { townOf, servicesOf, categoryOfCreator, roleOf, badgeOf, rank, card } = creatorTools(raw, labels, locale, options.photoBase);
 
   // Featured creators: one per visible category, verified first, then earliest approval, then name.
   // No paid placement exists. A creator who is in two categories is featured only once.
-  const rank = (a: RawCatalog["creators"][number], b: RawCatalog["creators"][number]) =>
-    Number(b.verification_level === "verified") - Number(a.verification_level === "verified") ||
-    (a.approved_at ?? "").localeCompare(b.approved_at ?? "") ||
-    a.business_name.localeCompare(b.business_name);
   const used = new Set<string>();
   const creators: CreatorCard[] = [];
   for (const c of categoriesSorted) {
@@ -172,24 +247,7 @@ export function buildHome(
     const pick = raw.creators.filter((cr) => inCategory.has(cr.id) && !used.has(cr.id)).sort(rank)[0];
     if (!pick) continue;
     used.add(pick.id);
-    const keys = artKeysForCreator(pick.slug);
-    creators.push({
-      id: pick.id,
-      slug: pick.slug,
-      name: pick.business_name,
-      number: creators.length + 1,
-      role: roleOf(c.slug),
-      categorySlug: c.slug,
-      categoryShort: shortNameOf(c.slug, nm(c.name)),
-      town: townOf(pick.id),
-      areaSlug: areaSlugOf(pick.id),
-      services: servicesOf(pick.id),
-      verified: pick.verification_level === "verified",
-      badge: badgeOf(pick.verification_level),
-      fromPriceMinor: fromPriceOf(pick.id),
-      isDemo: pick.is_demo,
-      art: [artForKey(keys[0]), artForKey(keys[1]), artForKey(keys[2])],
-    });
+    creators.push(card(pick, c, creators.length + 1));
   }
 
   // ---- inspiration feed ----

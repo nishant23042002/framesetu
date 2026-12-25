@@ -49,14 +49,19 @@ export function TabDock({
   label,
   badgeTemplate,
   accountLabel,
+  accountHref,
+  unreadTemplate,
   studio,
   inline,
 }: {
   items: DockItem[];
   label: string;
   badgeTemplate: string;
-  /** What the "Sign in" tab says once someone is signed in (it then opens their account). */
+  /** What the "Sign in" tab says once someone is signed in, and the account page it then opens. */
   accountLabel: string;
+  accountHref: string;
+  /** Contains {n}: read out when there are unread notifications. */
+  unreadTemplate: string;
   /** Where the same tab goes for a creator or a team member: their own area, not a sign-in. */
   studio: { creator: { href: string; label: string }; team: { href: string; label: string } };
   inline: boolean;
@@ -75,7 +80,9 @@ export function TabDock({
   );
 
   // The sign-in tab follows the person: Account for a customer, their own area for a creator or a team member.
-  const audience = audienceOf(useSession().user);
+  const { user } = useSession();
+  const audience = audienceOf(user);
+  const unread = user?.unread ?? 0;
 
   useEffect(() => {
     const read = () => setHash(window.location.hash);
@@ -93,7 +100,7 @@ export function TabDock({
       : own
         ? { ...item, href: own.href, label: own.label }
         : audience === "member"
-          ? { ...item, label: accountLabel }
+          ? { ...item, href: accountHref, label: accountLabel }
           : item,
   );
 
@@ -163,6 +170,12 @@ export function TabDock({
             >
               <span className="dock-ico">
                 <Icon width={22} height={22} strokeWidth={1.5} />
+                {item.icon === "signin" && unread > 0 ? (
+                  <>
+                    <i className="dock-dot" aria-hidden="true" />
+                    <span className="sr-only">{unreadTemplate.replace("{n}", String(unread))}</span>
+                  </>
+                ) : null}
                 {item.icon === "shortlist" && showCount ? (
                   <>
                     {on ? null : (

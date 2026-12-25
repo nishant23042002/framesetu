@@ -540,11 +540,14 @@ export type Database = {
           payload: NonNullable<Json>;
           reviewed_at: string | null;
           reviewed_by: string | null;
+          revision_count: number;
           rights_declared_at: string;
+          section_feedback: NonNullable<Json>;
           status: string;
           submitted_at: string;
           updated_at: string;
           user_id: string;
+          verification_checks: NonNullable<Json>;
         };
         ComputedFields: never;
         Insert: {
@@ -560,11 +563,14 @@ export type Database = {
           payload: NonNullable<Json>;
           reviewed_at?: string | null;
           reviewed_by?: string | null;
+          revision_count?: number;
           rights_declared_at: string;
+          section_feedback?: NonNullable<Json>;
           status?: string;
           submitted_at?: string;
           updated_at?: string;
           user_id: string;
+          verification_checks?: NonNullable<Json>;
         };
         Update: {
           business_name?: string;
@@ -579,11 +585,14 @@ export type Database = {
           payload?: NonNullable<Json>;
           reviewed_at?: string | null;
           reviewed_by?: string | null;
+          revision_count?: number;
           rights_declared_at?: string;
+          section_feedback?: NonNullable<Json>;
           status?: string;
           submitted_at?: string;
           updated_at?: string;
           user_id?: string;
+          verification_checks?: NonNullable<Json>;
         };
         Relationships: [
           {
@@ -753,19 +762,77 @@ export type Database = {
           },
         ];
       };
+      creator_subscriptions: {
+        Row: {
+          created_at: string;
+          creator_id: string;
+          ends_at: string;
+          id: string;
+          payment_id: string;
+          starts_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          creator_id: string;
+          ends_at: string;
+          id?: string;
+          payment_id: string;
+          starts_at: string;
+        };
+        Update: {
+          created_at?: string;
+          creator_id?: string;
+          ends_at?: string;
+          id?: string;
+          payment_id?: string;
+          starts_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "creator_subscriptions_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creators";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "creator_subscriptions_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "public_creators";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "creator_subscriptions_payment_id_fkey";
+            columns: ["payment_id"];
+            isOneToOne: true;
+            referencedRelation: "subscription_payments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       creators: {
         Row: {
           about: string | null;
           approved_at: string | null;
           approved_by: string | null;
           business_name: string;
+          confirmed_phone_e164: string | null;
           contact_email: string | null;
+          cover_item_id: string | null;
           created_at: string;
           experience_years: number | null;
           id: string;
           is_demo: boolean;
           lang: string;
           languages: string[];
+          logo_path: string | null;
+          logo_reviewed_at: string | null;
+          page_layout: NonNullable<Json>;
+          paused_at: string | null;
+          phone_confirmed_at: string | null;
+          phone_confirmed_by: string | null;
           private_details: NonNullable<Json>;
           public_details: NonNullable<Json>;
           rights_declared_at: string | null;
@@ -790,13 +857,21 @@ export type Database = {
           approved_at?: string | null;
           approved_by?: string | null;
           business_name: string;
+          confirmed_phone_e164?: string | null;
           contact_email?: string | null;
+          cover_item_id?: string | null;
           created_at?: string;
           experience_years?: number | null;
           id?: string;
           is_demo?: boolean;
           lang?: string;
           languages?: string[];
+          logo_path?: string | null;
+          logo_reviewed_at?: string | null;
+          page_layout?: NonNullable<Json>;
+          paused_at?: string | null;
+          phone_confirmed_at?: string | null;
+          phone_confirmed_by?: string | null;
           private_details?: NonNullable<Json>;
           public_details?: NonNullable<Json>;
           rights_declared_at?: string | null;
@@ -820,13 +895,21 @@ export type Database = {
           approved_at?: string | null;
           approved_by?: string | null;
           business_name?: string;
+          confirmed_phone_e164?: string | null;
           contact_email?: string | null;
+          cover_item_id?: string | null;
           created_at?: string;
           experience_years?: number | null;
           id?: string;
           is_demo?: boolean;
           lang?: string;
           languages?: string[];
+          logo_path?: string | null;
+          logo_reviewed_at?: string | null;
+          page_layout?: NonNullable<Json>;
+          paused_at?: string | null;
+          phone_confirmed_at?: string | null;
+          phone_confirmed_by?: string | null;
           private_details?: NonNullable<Json>;
           public_details?: NonNullable<Json>;
           rights_declared_at?: string | null;
@@ -846,6 +929,27 @@ export type Database = {
           whatsapp_e164?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: "creators_cover_item_id_fkey";
+            columns: ["cover_item_id"];
+            isOneToOne: false;
+            referencedRelation: "portfolio_items";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "creators_cover_item_id_fkey";
+            columns: ["cover_item_id"];
+            isOneToOne: false;
+            referencedRelation: "public_portfolio_items";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "creators_phone_confirmed_by_fkey";
+            columns: ["phone_confirmed_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "creators_user_id_fkey";
             columns: ["user_id"];
@@ -1583,6 +1687,7 @@ export type Database = {
       };
       profiles: {
         Row: {
+          contact_phone_e164: string | null;
           created_at: string;
           email: string | null;
           email_verified_at: string | null;
@@ -1596,6 +1701,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          contact_phone_e164?: string | null;
           created_at?: string;
           email?: string | null;
           email_verified_at?: string | null;
@@ -1608,6 +1714,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
+          contact_phone_e164?: string | null;
           created_at?: string;
           email?: string | null;
           email_verified_at?: string | null;
@@ -1811,6 +1918,70 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      subscription_payments: {
+        Row: {
+          amount_minor: number;
+          created_at: string;
+          creator_id: string;
+          currency: string;
+          id: string;
+          months: number;
+          note: string | null;
+          paid_at: string | null;
+          provider: string;
+          provider_order_id: string | null;
+          provider_payment_id: string | null;
+          receipt_no: string | null;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_minor: number;
+          created_at?: string;
+          creator_id: string;
+          currency?: string;
+          id?: string;
+          months?: number;
+          note?: string | null;
+          paid_at?: string | null;
+          provider: string;
+          provider_order_id?: string | null;
+          provider_payment_id?: string | null;
+          receipt_no?: string | null;
+          status?: string;
+        };
+        Update: {
+          amount_minor?: number;
+          created_at?: string;
+          creator_id?: string;
+          currency?: string;
+          id?: string;
+          months?: number;
+          note?: string | null;
+          paid_at?: string | null;
+          provider?: string;
+          provider_order_id?: string | null;
+          provider_payment_id?: string | null;
+          receipt_no?: string | null;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "subscription_payments_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "creators";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "subscription_payments_creator_id_fkey";
+            columns: ["creator_id"];
+            isOneToOne: false;
+            referencedRelation: "public_creators";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       synonyms: {
         Row: {
@@ -2333,11 +2504,14 @@ export type Database = {
           accepts_whatsapp: boolean | null;
           approved_at: string | null;
           business_name: string;
+          cover_item_id: string | null;
           experience_years: number | null;
           id: string;
           is_demo: boolean;
           lang: string;
           languages: string[];
+          logo_path: string | null;
+          page_layout: NonNullable<Json>;
           public_details: NonNullable<Json>;
           slug: string;
           tagline: string | null;
@@ -2351,11 +2525,14 @@ export type Database = {
           accepts_whatsapp?: never;
           approved_at?: string | null;
           business_name?: string | null;
+          cover_item_id?: string | null;
           experience_years?: number | null;
           id?: string | null;
           is_demo?: boolean | null;
           lang?: string | null;
           languages?: string[] | null;
+          logo_path?: never;
+          page_layout?: Json | null;
           public_details?: Json | null;
           slug?: string | null;
           tagline?: string | null;
@@ -2368,11 +2545,14 @@ export type Database = {
           accepts_whatsapp?: never;
           approved_at?: string | null;
           business_name?: string | null;
+          cover_item_id?: string | null;
           experience_years?: number | null;
           id?: string | null;
           is_demo?: boolean | null;
           lang?: string | null;
           languages?: string[] | null;
+          logo_path?: never;
+          page_layout?: Json | null;
           public_details?: Json | null;
           slug?: string | null;
           tagline?: string | null;
@@ -2380,7 +2560,22 @@ export type Database = {
           verification_level?: Database["public"]["Enums"]["verification_level"] | null;
           verified_at?: string | null;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "creators_cover_item_id_fkey";
+            columns: ["cover_item_id"];
+            isOneToOne: false;
+            referencedRelation: "portfolio_items";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "creators_cover_item_id_fkey";
+            columns: ["cover_item_id"];
+            isOneToOne: false;
+            referencedRelation: "public_portfolio_items";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       public_locations: {
         Row: {
@@ -2542,12 +2737,18 @@ export type Database = {
       };
     };
     Functions: {
+      admin_delete_application: { Args: { p_application: string; p_reason: string }; Returns: undefined };
+      admin_delete_creator: { Args: { p_creator: string; p_reason: string }; Returns: undefined };
+      admin_grant_free_days: { Args: { p_creator: string; p_days: number; p_note: string }; Returns: string };
+      admin_void_payment: { Args: { p_note: string; p_payment: string }; Returns: undefined };
       album_belongs_to_creator: { Args: { p_album_id: string; p_creator_id: string }; Returns: boolean };
       app_env: { Args: Record<PropertyKey, never>; Returns: string };
       app_setting: { Args: { p_key: string }; Returns: Json };
       check_rate_limit: { Args: { p_bucket: string; p_max: number; p_window: string }; Returns: boolean };
       clear_rate_limit: { Args: { p_bucket: string }; Returns: undefined };
+      ensure_subscription_notice: { Args: Record<PropertyKey, never>; Returns: undefined };
       generate_enquiry_reference: { Args: Record<PropertyKey, never>; Returns: string };
+      has_active_subscription: { Args: { p_creator: string }; Returns: boolean };
       has_role: { Args: { p_role: Database["public"]["Enums"]["app_role"] }; Returns: boolean };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_api_caller: { Args: Record<PropertyKey, never>; Returns: boolean };
@@ -2562,9 +2763,15 @@ export type Database = {
         };
         Returns: number;
       };
+      notify_admins: { Args: { p_payload?: Json; p_template: string }; Returns: undefined };
+      notify_user: { Args: { p_payload?: Json; p_template: string; p_user: string }; Returns: undefined };
       owns_creator: { Args: { p_creator_id: string }; Returns: boolean };
       owns_enquiry: { Args: { p_enquiry_id: string }; Returns: boolean };
       purge_demo_data: { Args: Record<PropertyKey, never>; Returns: Json };
+      record_subscription_payment: {
+        Args: { p_payment: string; p_provider_payment_id: string };
+        Returns: string;
+      };
       submit_creator_for_approval: {
         Args: Record<PropertyKey, never>;
         Returns: Database["public"]["Enums"]["creator_status"];

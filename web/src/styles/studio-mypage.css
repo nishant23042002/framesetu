@@ -1,0 +1,713 @@
+/*
+ * "My page" (mp-): the public page as a list, beside a preview of it. On a phone the two take turns
+ * (Edit | Preview); from 1000px they sit side by side and the preview stays in view.
+ */
+.mp {
+  --st-ease: cubic-bezier(0.32, 0.72, 0, 1);
+  display: grid;
+  gap: 16px;
+}
+/* Places that My page links to stop a little below the top. */
+.mp-anchor {
+  scroll-margin-top: 20px;
+}
+
+.mp-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--st-fill);
+}
+.mp-tabs button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font: 600 14.5px/1 var(--font-sans);
+  cursor: pointer;
+  transition:
+    background-color 200ms ease,
+    color 200ms ease;
+}
+.mp-tabs button[aria-pressed="true"] {
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+}
+.mp-grid {
+  display: grid;
+  gap: 24px;
+  align-items: start;
+}
+.mp-edit {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.mp-stage {
+  display: none;
+}
+.mp[data-tab="preview"] .mp-edit {
+  display: none;
+}
+.mp[data-tab="preview"] .mp-stage {
+  display: grid;
+}
+@media (min-width: 1000px) {
+  .mp {
+    gap: 24px;
+  }
+  .mp-tabs {
+    display: none;
+  }
+  .mp-grid {
+    grid-template-columns: minmax(0, 1fr) 344px;
+    gap: 32px;
+  }
+  .mp[data-tab="preview"] .mp-edit,
+  .mp-edit {
+    display: grid;
+  }
+  .mp-stage {
+    display: grid;
+    position: sticky;
+    top: 20px;
+  }
+}
+
+/* ---- the lists ---- */
+.mp h2 {
+  margin: 0;
+  font: 600 17px/1.3 var(--font-display);
+}
+.mp-top {
+  overflow: hidden;
+}
+.mp-top h2 {
+  padding: 18px 16px 8px;
+}
+.mp-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--st-line);
+  color: inherit;
+  text-decoration: none;
+}
+.mp-top h2 + .mp-row {
+  border-top: 0;
+}
+a.mp-row {
+  transition: background-color 160ms ease;
+}
+.mp-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--st-fill);
+  color: var(--ink);
+}
+.mp-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mp-words {
+  display: grid;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+}
+.mp-words b {
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.mp-words small {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.mp-chev {
+  flex: none;
+  color: var(--muted);
+  transition: transform 200ms var(--st-ease);
+}
+
+.mp-parts-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 14px;
+}
+.mp-parts-head p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.mp-parts-head .sx-btn {
+  min-height: 44px;
+  padding-inline: 16px;
+}
+.mp-parts ol {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mp-parts li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 10px 16px;
+  border-top: 1px solid var(--st-line);
+  background: var(--card);
+}
+/* The whole row opens the part; the Shown/Hidden button sits above that. */
+.mp-open {
+  color: inherit;
+  text-decoration: none;
+}
+.mp-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.mp-open:focus-visible {
+  outline: 0;
+}
+.mp-open:focus-visible::after {
+  outline: 3px solid var(--gh-2);
+  outline-offset: -3px;
+}
+.mp-parts li[data-empty] .mp-tile {
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 24%, transparent);
+  background: transparent;
+  color: var(--muted);
+}
+.mp-parts li[data-hidden] .mp-tile,
+.mp-parts li[data-hidden] .mp-words {
+  opacity: 0.55;
+}
+.mp-add {
+  flex: none;
+  color: var(--accent-text);
+  font: 700 13.5px/1 var(--font-sans);
+}
+.mp-vis {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--muted);
+  font: 600 12.5px/1 var(--font-sans);
+  cursor: pointer;
+  transition:
+    transform 160ms ease-out,
+    background-color 200ms ease,
+    color 200ms ease,
+    border-color 200ms ease;
+}
+.mp-vis:active {
+  transform: scale(0.95);
+}
+.mp-vis[data-on] {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--ok) 13%, transparent);
+  color: var(--ok);
+}
+/* On a phone the whole row is the way in, so the arrow gives its room to the words. */
+@media (max-width: 479px) {
+  .mp-vis ~ .mp-chev,
+  .mp-add ~ .mp-chev {
+    display: none;
+  }
+}
+/* On the narrowest phones the eye alone says it; the words stay for screen readers. */
+@media (max-width: 359px) {
+  .mp-vis {
+    padding: 0;
+  }
+  .mp-vis span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+.mp-hint {
+  margin: 0;
+  padding: 14px 16px 16px;
+  border-top: 1px solid var(--st-line);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.mp-parts {
+  overflow: hidden;
+}
+
+/* ---- changing the order ---- */
+.mp-parts ol[data-ordering] li {
+  gap: 8px;
+  min-height: 62px;
+  padding: 8px 12px 8px 6px;
+}
+.mp-grip,
+.mp-arrow {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.mp-grip {
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+}
+.mp-arrow {
+  background: var(--st-fill);
+  transition: transform 160ms ease-out;
+}
+.mp-arrow:active {
+  transform: scale(0.92);
+}
+.mp-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.mp-parts ol[data-dragging] li {
+  transition: transform 200ms var(--st-ease);
+  user-select: none;
+}
+.mp-parts ol[data-dragging] li[data-lifted] {
+  z-index: 2;
+  border-radius: 14px;
+  box-shadow: var(--shadow-lift);
+  transition: none;
+}
+.mp-parts li[data-lifted] .mp-grip {
+  cursor: grabbing;
+}
+
+/* ---- taking a break ---- */
+.mp-pause {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 16px;
+}
+.mp-pause > div:first-child {
+  flex: 1 1 220px;
+}
+.mp-pause p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.mp-pause-act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mp-pause p[role="alert"] {
+  flex-basis: 100%;
+  color: var(--danger);
+}
+
+/* ---- the preview ---- */
+.mp-stage {
+  justify-items: center;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+}
+.mp-stage > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.mp-phone {
+  box-sizing: border-box;
+  width: min(100%, 344px);
+  padding: 8px;
+  border: 1px solid var(--st-line);
+  border-radius: 34px;
+  background: var(--midnight);
+  box-shadow: var(--shadow-panel);
+}
+.mp-screen {
+  position: relative;
+  height: min(640px, calc(100dvh - 232px));
+  min-height: 420px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 27px;
+  background: var(--surface);
+  scrollbar-width: none;
+}
+@media (min-width: 1000px) {
+  .mp-screen {
+    height: min(660px, calc(100dvh - 100px));
+  }
+}
+.mp-cover {
+  display: block;
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+}
+.mp-cover-blank {
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 13px;
+}
+.mp-id {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  padding: 0 16px 16px;
+}
+.mp-av {
+  display: grid;
+  position: relative;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin-top: -29px;
+  overflow: hidden;
+  border: 3px solid var(--surface);
+  border-radius: 18px;
+  background: var(--golden-hour);
+  color: #0a1224;
+  font: 700 17px/1 var(--font-display);
+}
+.mp-av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mp-id b {
+  margin-top: 4px;
+  font: 600 19px/1.2 var(--font-display);
+  overflow-wrap: anywhere;
+}
+.mp-id small {
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.mp-id strong {
+  font-size: 14px;
+}
+.mp-enquire {
+  justify-self: stretch;
+  margin-top: 8px;
+  padding: 11px;
+  border-radius: 11px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: 600 13px/1 var(--font-sans);
+  text-align: center;
+}
+.mp-blocks {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 0 8px 20px;
+}
+.mp-block {
+  display: grid;
+  gap: 8px;
+  padding: 12px 8px;
+  border-radius: 14px;
+  transition:
+    background-color 200ms ease,
+    box-shadow 200ms ease;
+}
+/* The part being pointed at in the list. */
+.mp-block[data-focus] {
+  background: color-mix(in srgb, var(--gh-2) 16%, transparent);
+  box-shadow: inset 0 0 0 1.5px var(--gh-2);
+}
+.mp-block h3 {
+  margin: 0;
+  font: 600 14px/1.3 var(--font-display);
+}
+.mp-block p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.mp-block dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-size: 12.5px;
+}
+.mp-block dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mp-block dt {
+  color: var(--muted);
+}
+.mp-block dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.mp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.mp-chips li {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: var(--st-fill);
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+.mp-pics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.mp-pics img {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+/* ---- "saved", with a way back ---- */
+.mp-toast-spot {
+  position: fixed;
+  right: 12px;
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  left: 12px;
+  z-index: 45;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .mp-toast-spot {
+    bottom: 24px;
+  }
+}
+.mp-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 2px 6px 2px 16px;
+  border-radius: 14px;
+  background: var(--midnight);
+  color: var(--on-midnight);
+  font: 500 14px/1.35 var(--font-sans);
+  box-shadow:
+    var(--shadow-panel),
+    0 0 0 1px rgb(255 255 255 / 0.1);
+  pointer-events: auto;
+  animation: sx-rise 220ms var(--st-ease) both;
+}
+.mp-toast:not(:has(button)) {
+  padding-right: 16px;
+}
+.mp-toast[data-bad] {
+  background: var(--danger);
+  color: var(--card);
+}
+.mp-toast button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--gh-1);
+  font: 700 14px/1 var(--font-sans);
+  cursor: pointer;
+}
+
+/* ---- choosing the cover ---- */
+.mp-dialog {
+  box-sizing: border-box;
+  width: min(640px, calc(100vw - 24px));
+  max-height: min(84dvh, 680px);
+  margin: auto;
+  padding: 20px;
+  border: 0;
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-panel);
+}
+.mp-dialog::backdrop {
+  background: rgb(7 12 26 / 0.62);
+}
+.mp-dialog[open] {
+  animation: sx-rise 220ms var(--st-ease) both;
+}
+.mp-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.mp-dialog-head h2 {
+  margin: 0;
+  font: 600 20px/1.2 var(--font-display);
+}
+.mp-dialog-head p,
+.mp-dialog-empty {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.mp-dialog-empty a {
+  color: var(--ink);
+}
+.mp-dialog-x {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -8px -8px 0 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--st-fill);
+  color: var(--ink);
+  cursor: pointer;
+}
+.mp-picks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+}
+.mp-picks button {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface-2);
+  cursor: pointer;
+}
+.mp-picks img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mp-picks button[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px var(--gh-2);
+}
+.mp-picks button > span {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--golden-hour);
+  color: #0a1226;
+}
+.mp-dialog-reset {
+  min-height: 44px;
+  margin-top: 14px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: 600 14px/1 var(--font-sans);
+  cursor: pointer;
+}
+.mp-dialog-error {
+  margin: 10px 0 0;
+  color: var(--danger);
+  font-size: 14px;
+}
+
+@media (hover: hover) {
+  a.mp-row:hover,
+  .mp-parts ol:not([data-ordering]) li:hover {
+    background: color-mix(in srgb, var(--ink) 4%, var(--card));
+  }
+  a.mp-row:hover .mp-chev,
+  .mp-parts li:hover .mp-chev {
+    transform: translateX(3px);
+  }
+  .mp-grip:hover,
+  .mp-dialog-reset:hover {
+    background: var(--st-fill);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-tabs button,
+  .mp-chev,
+  .mp-vis,
+  .mp-arrow,
+  .mp-parts ol[data-dragging] li,
+  .mp-block,
+  .mp-toast,
+  .mp-dialog[open] {
+    transition: none;
+    animation: none;
+  }
+}

@@ -42,7 +42,7 @@ test.describe("the sign-in modal", () => {
   test("/sign-in opens the modal on the home page, labelled and comfortable on a phone", async ({ page }) => {
     await openSignIn(page, "/sign-in");
     await expect(page).toHaveURL(/\/\?signin=1/);
-    const dialog = page.getByRole("dialog", { name: "Sign in with a code" });
+    const dialog = page.getByRole("dialog", { name: "Sign in", exact: true });
     await expect(dialog).toBeVisible();
 
     const phone = page.getByLabel("Mobile number");
@@ -51,7 +51,7 @@ test.describe("the sign-in modal", () => {
     await expect(phone).toHaveAttribute("autocomplete", "tel-national");
     // 16px text stops phones zooming in; 44px is the touch target.
     expect(await phone.evaluate((el) => getComputedStyle(el).fontSize)).toMatch(/^(1[6-9]|2\d)(\.\d+)?px$/);
-    const send = page.getByRole("button", { name: "Send code" });
+    const send = page.getByRole("button", { name: "Get code" });
     expect((await send.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   });
 
@@ -66,22 +66,22 @@ test.describe("the sign-in modal", () => {
     await expect(page.getByText(/Sent to \+91/)).toBeVisible();
     // Resend is not ready yet: the page says how long to wait.
     await expect(
-      page.getByRole("button", { name: /You can ask for a new code in \d+ seconds/ }),
+      page.getByRole("button", { name: /Resend in \d+s/ }),
     ).toBeDisabled();
   });
 
   test("shows plain errors for a bad number and a bad code", async ({ page }) => {
     await openSignIn(page, "/sign-in");
-    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByRole("button", { name: "Get code" }).click();
     await expect(page.locator("#sign-in-error")).toHaveText("Enter your mobile number.");
     await page.getByLabel("Mobile number").fill("12345");
-    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByRole("button", { name: "Get code" }).click();
     await expect(page.locator("#sign-in-error")).toHaveText("Enter a valid 10-digit Indian mobile number.");
     // A real-looking number that cannot be a demo number is accepted only if it is a valid mobile.
     await page.getByLabel("Mobile number").fill(randomDemoNumber());
-    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByRole("button", { name: "Get code" }).click();
     await page.getByLabel("6-digit code").fill("12ab");
-    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await page.getByRole("button", { name: "Verify", exact: true }).click();
     await expect(page.locator("#sign-in-error")).toHaveText("Enter the 6-digit code.");
   });
 });
@@ -92,7 +92,7 @@ test.describe("opening and closing the modal", () => {
     await page.goto("/about");
     await page.waitForLoadState("networkidle");
     await page.getByRole("navigation", { name: /Quick links/ }).getByRole("link", { name: "Sign in" }).click();
-    await expect(page.getByRole("dialog", { name: "Sign in with a code" })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Sign in", exact: true })).toBeVisible();
     await expect(page).toHaveURL(/\/about$/);
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -121,7 +121,7 @@ test.describe("opening and closing the modal", () => {
     await expect(page.locator("header .hdr-signin")).toBeVisible();
     await page.waitForLoadState("networkidle");
     await page.locator("header .hdr-signin").click();
-    await expect(page.getByRole("dialog", { name: "Sign in with a code" })).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Sign in", exact: true })).toBeVisible();
     await expect(page).toHaveURL(/\/about$/);
   });
 
@@ -146,7 +146,9 @@ test.describe("signing in", () => {
     await enterCode(page, await latestCode(phone, before));
 
     await expect(page.getByTestId("signed-in")).toBeVisible();
-    await expect(page.getByText("Roles: customer")).toBeVisible();
+    // Someone new is welcomed and asked for their name.
+    await expect(page.getByRole("heading", { name: "Welcome to FRAMESETU" })).toBeVisible();
+    await expect(page.getByLabel("Your name")).toBeVisible();
 
     const cookie = await authCookie(page);
     expect(cookie, "the session cookie").toBeDefined();
@@ -173,11 +175,11 @@ test.describe("signing in", () => {
     const wrong = real === "000000" ? "111111" : "000000";
 
     await enterCode(page, wrong);
-    await expect(page.locator("#sign-in-error")).toContainText("not right, or it has expired");
+    await expect(page.locator("#sign-in-error")).toContainText("incorrect or has expired");
     for (let i = 0; i < 4; i++) await enterCode(page, wrong);
     // The sixth try is refused even with the right code: a new code is needed.
     await enterCode(page, real);
-    await expect(page.locator("#sign-in-error")).toHaveText("Too many wrong tries. Ask for a new code.");
+    await expect(page.locator("#sign-in-error")).toHaveText("Too many incorrect attempts. Request a new code.");
     await expect(page.getByTestId("signed-in")).toHaveCount(0);
   });
 
@@ -207,7 +209,7 @@ test.describe("signing in", () => {
     // The team signs in on its own page, and lands in the console.
     await signInAt(page, "/admin/login", phone);
     await expect(page).toHaveURL(/\/admin$/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Good (morning|afternoon|evening)/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/Good (morning|afternoon|evening)|Hello/); // "Hello" late at night
 
     const cookie = await authCookie(page);
     const lifetime = cookie!.expires - Date.now() / 1000;
@@ -216,7 +218,7 @@ test.describe("signing in", () => {
 
     // "Fresh code" mode: the form shows again, with a reason, even though a session exists.
     await page.goto("/admin/login?reauth=1");
-    await expect(page.getByText("For your safety, enter a new code to continue.")).toBeVisible();
+    await expect(page.getByText("Confirm it's you with a new code to continue.")).toBeVisible();
     await expect(page.getByLabel("Mobile number")).toBeVisible();
   });
 
@@ -225,7 +227,7 @@ test.describe("signing in", () => {
     const before = Date.now() - 1000;
     await openSignIn(page, "/sign-in?next=%2Fdev%2Foutbox");
     await page.getByLabel("Mobile number").fill(phone);
-    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByRole("button", { name: "Get code" }).click();
     await enterCode(page, await latestCode(phone, before));
     await expect(page.getByTestId("signed-in")).toBeVisible();
     await page.getByRole("link", { name: "Continue" }).click();
@@ -236,7 +238,7 @@ test.describe("signing in", () => {
     await page.context().clearCookies();
     await openSignIn(page, "/sign-in?next=https%3A%2F%2Fevil.example%2F");
     await page.getByLabel("Mobile number").fill(other);
-    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByRole("button", { name: "Get code" }).click();
     await enterCode(page, await latestCode(other, before2));
     await expect(page.getByTestId("signed-in")).toBeVisible();
     await page.getByRole("link", { name: "Continue" }).click();
@@ -279,13 +281,16 @@ test.describe("the optional email", () => {
     await openSignIn(page, "/sign-in");
     await page.getByLabel("Mobile number").fill(phone);
     await page.getByLabel("Email (optional)").fill(email);
-    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByRole("button", { name: "Get code" }).click();
     await expect(page.getByLabel("6-digit code")).toBeVisible();
     await enterCode(page, await latestCode(phone, before));
     await expect(page.getByTestId("signed-in")).toBeVisible();
     const kept = await page.evaluate(() => JSON.parse(localStorage.getItem("framesetu.contact") ?? "null"));
     expect(kept).toEqual({ phone: phone.replace(/\D/g, "").slice(-10), email });
+    // Signing out reloads the page: read storage only after the new one has loaded.
+    const reloaded = page.waitForEvent("load");
     await page.getByRole("button", { name: "Sign out" }).click();
+    await reloaded;
     await expect.poll(() => page.evaluate(() => localStorage.getItem("framesetu.contact"))).toBeNull();
   });
 
@@ -293,7 +298,7 @@ test.describe("the optional email", () => {
     await openSignIn(page, "/sign-in");
     await page.getByLabel("Mobile number").fill(randomDemoNumber());
     await page.getByLabel("Email (optional)").fill("not-an-email");
-    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByRole("button", { name: "Get code" }).click();
     await expect(page.locator("#sign-in-error")).toHaveText("Enter a valid email address.");
   });
 });
@@ -329,6 +334,26 @@ test.describe("the sign-in hook and the limits", () => {
     expect(HOOK_SECRET.startsWith("v1,whsec_")).toBe(true);
   });
 
+  // Asked of the server under test itself, so it holds whichever server the local stack's hook happens to call.
+  test("the hook refuses a sixth code in an hour for one number", async ({ request }) => {
+    const phone = randomDemoNumber();
+    await setRateLimitCount(`otp:send:${phone}`, 5);
+    const body = JSON.stringify({ user: { id: "x", phone: phone.slice(1) }, sms: { otp: "123456" } });
+    const id = `msg_e2e_limit_${Date.now()}`;
+    const now = new Date();
+    const res = await request.post("/api/hooks/send-sms", {
+      data: body,
+      headers: {
+        "content-type": "application/json",
+        "webhook-id": id,
+        "webhook-timestamp": String(Math.floor(now.getTime() / 1000)),
+        "webhook-signature": new Webhook(HOOK_SECRET.replace("v1,whsec_", "")).sign(id, now, body),
+      },
+    });
+    expect(res.ok()).toBe(false);
+    expect(await outboxCount(phone)).toBe(0);
+  });
+
   test("a sixth code in an hour for one number is refused, even by calling Supabase directly", async ({
     request,
   }) => {
@@ -347,9 +372,9 @@ test.describe("the sign-in hook and the limits", () => {
     await setRateLimitCount(`otp:ip:${createHash("sha256").update(myIp).digest("hex").slice(0, 16)}`, 50);
     await openSignIn(page, "/sign-in");
     await page.getByLabel("Mobile number").fill(randomDemoNumber());
-    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByRole("button", { name: "Get code" }).click();
     await expect(page.locator("#sign-in-error")).toHaveText(
-      "Too many codes were asked for. Please try again in an hour.",
+      "Too many code requests. Try again in an hour.",
     );
   });
 });

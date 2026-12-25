@@ -1,0 +1,252 @@
+/*
+ * The Join as a Creator form only (loaded with it): the list of steps beside it, boxed fields with their name
+ * inside, and calmer choice cards. The shared form styles are in studio.css.
+ */
+
+/* The floating shortlist bar would cover the form's buttons. */
+body:has([data-apply-form]) .tray {
+  display: none;
+}
+.cs-apply .cs-block.cs-top0 + .cs-block.cs-top0 {
+  margin-top: 10px !important;
+}
+
+/* ---- the steps, beside the form ---- */
+.cs-rail {
+  display: none;
+}
+.cs-wiz {
+  min-width: 0;
+}
+@media (min-width: 960px) {
+  .cs-join:has(.cs-wiz) {
+    max-width: 1060px;
+  }
+  .cs-wiz {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+  }
+  .cs-rail {
+    display: block;
+    position: sticky;
+    top: 96px;
+  }
+  .cs-rail ol {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: cs-step;
+  }
+  .cs-rail li {
+    counter-increment: cs-step;
+  }
+  .cs-rail button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--muted);
+    font: 500 13.5px/1.3 var(--font-sans);
+    text-align: left;
+    cursor: pointer;
+  }
+  .cs-rail button::before {
+    content: counter(cs-step);
+    content: counter(cs-step) / "";
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1.5px solid var(--line);
+    border-radius: 50%;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .cs-rail button:not(:disabled):hover {
+    color: var(--ink);
+  }
+  .cs-rail button[aria-current] {
+    background: var(--card);
+    box-shadow: 0 0 0 1px var(--line);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .cs-rail button[aria-current]::before {
+    border-color: var(--btn-bg);
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+  }
+  .cs-rail button[data-done]::before {
+    content: "✓";
+    content: "✓" / "";
+    border-color: var(--ok);
+    color: var(--ok);
+  }
+  .cs-rail button[data-flag]::before {
+    content: "!";
+    content: "!" / "";
+    border-color: var(--warn);
+    color: var(--warn);
+  }
+  .cs-rail button:disabled {
+    cursor: default;
+    opacity: 0.7;
+  }
+  .cs-wiz .cs-prog {
+    display: none;
+  }
+  .cs-wiz h2 {
+    margin-top: 6px;
+  }
+}
+
+/* ---- the card ---- */
+.cs-apply .cs-panel {
+  border-radius: 20px;
+  box-shadow: 0 0 0 1px var(--line);
+}
+.cs-apply .cs-panel h2 {
+  font-size: clamp(1.4rem, 3.5vw, 1.75rem);
+}
+.cs-apply .cs-eyebrow {
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.cs-apply .cs-prog i[data-on] {
+  background: var(--ink);
+}
+
+/* ---- fields: the name sits inside the box ---- */
+.cs-apply label.cs-f:has(> input, > select, > textarea) {
+  position: relative;
+}
+.cs-apply label.cs-f:has(> input, > select, > textarea) > span:first-child {
+  position: absolute;
+  top: 9px;
+  left: 17px;
+  right: 17px;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.cs-apply label.cs-f > input:not([type="checkbox"]),
+.cs-apply label.cs-f > select {
+  height: 60px;
+  padding: 20px 16px 2px;
+  border-radius: 14px;
+  background-color: var(--card);
+}
+.cs-apply label.cs-f > select {
+  padding-left: 12px;
+}
+.cs-apply label.cs-f > textarea {
+  padding: 30px 16px 12px;
+  border-radius: 14px;
+  background-color: var(--card);
+}
+.cs-apply label.cs-f > :is(input, select, textarea):focus-visible {
+  border-color: var(--ink);
+  outline: 3px solid color-mix(in srgb, var(--gh-2) 60%, transparent);
+  outline-offset: 0;
+}
+.cs-apply .cs-in-pre {
+  min-height: 56px;
+  background: var(--card);
+}
+
+/* ---- choices ---- */
+.cs-apply .cs-chips button {
+  border-width: 1px;
+  border-radius: 12px;
+  background: var(--card);
+}
+.cs-apply .cs-chips button[aria-pressed="true"] {
+  border-color: var(--btn-bg);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+}
+.cs-apply .cs-offer button {
+  position: relative;
+  padding-right: 40px;
+  border-width: 1px;
+  border-radius: 14px;
+  background: var(--card);
+}
+.cs-apply .cs-offer button[aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.cs-apply .cs-offer button::after {
+  content: "";
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--field-border);
+  border-radius: 6px;
+}
+.cs-apply .cs-offer button[aria-pressed="true"]::after {
+  border-color: var(--btn-bg);
+  background: var(--btn-bg);
+  box-shadow: inset 0 0 0 3.5px var(--card);
+}
+.cs-apply .cs-types {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+.cs-apply .cs-types label {
+  min-height: 56px;
+  border-width: 1px;
+  border-radius: 14px;
+  background: var(--card);
+}
+.cs-apply .cs-types label:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+.cs-apply .cs-chk {
+  padding: 13px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+/* ---- the buttons ---- */
+.cs-apply .cs-go {
+  min-height: 48px;
+  /* Narrower on the smallest phones, where Back, Skip and Next share one line. */
+  padding: 0 clamp(16px, 7vw, 30px);
+  border-radius: 12px;
+  font-weight: 600;
+}
+.cs-apply .cs-add {
+  border-radius: 12px;
+}
+@media (min-width: 960px) {
+  .cs-apply .cs-setup-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin-bottom: -16px;
+    padding-bottom: 16px;
+    background: var(--card);
+  }
+}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand/Wordmark";
-import { SignInForm } from "@/components/auth/SignInModal";
+import { SignInForm } from "@/components/auth/SignInForm";
 import { buildSignInLabels } from "@/components/auth/sign-in-labels";
 import { getTranslator } from "@/i18n/messages";
 import { availableChannels } from "@/lib/otp/channels";

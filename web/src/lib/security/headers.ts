@@ -1,9 +1,9 @@
 /**
- * The response headers every page gets, and the stricter ones for the private areas (/admin and /creator).
+ * The response headers every page gets, and the stricter ones for the private areas (/admin, /creator and /account).
  * Pure, so the rules are tested. A full Content-Security-Policy is not set yet (the pages rely on small inline
  * scripts for the theme and structured data); the parts of it that cannot break anything are.
  */
-const PRIVATE = /^\/(admin|creator)(\/|$)/;
+const PRIVATE = /^\/(admin|creator|account)(\/|$)/;
 
 export const isPrivateArea = (pathname: string) => PRIVATE.test(pathname);
 
@@ -15,7 +15,7 @@ export const isPrivateArea = (pathname: string) => PRIVATE.test(pathname);
 export function loginForPrivatePath(pathname: string): "/admin/login" | "/sign-in" | null {
   if (/^\/admin\/login\/?$/.test(pathname)) return null;
   if (/^\/admin(\/|$)/.test(pathname)) return "/admin/login";
-  if (/^\/creator(\/|$)/.test(pathname)) return "/sign-in";
+  if (/^\/(creator|account)(\/|$)/.test(pathname)) return "/sign-in";
   return null;
 }
 

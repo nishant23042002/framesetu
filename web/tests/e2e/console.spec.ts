@@ -5,7 +5,6 @@ import {
   createCreatorProfile,
   deleteApplicationsOf,
   deleteCreatorProfile,
-  deleteSampleApplications,
   enterCode,
   freshAccount,
   latestCode,
@@ -34,7 +33,6 @@ const applicants: string[] = [];
 test.afterEach(async () => {
   for (const id of created.splice(0)) await deleteCreatorProfile(id);
   for (const id of applicants.splice(0)) await deleteApplicationsOf(id);
-  await deleteSampleApplications();
 });
 
 /** Collects what the page prints to the console (errors and warnings) and any uncaught exception. */
@@ -111,7 +109,7 @@ test.describe("the console stays clean", () => {
       await base.fill("Rat");
       await base.press("Enter");
     }
-    for (let i = 0; i < 8; i++) await page.getByRole("button", { name: "Next", exact: true }).click();
+    for (let i = 0; i < 9; i++) await page.getByRole("button", { name: "Next", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Check and send" })).toBeVisible();
     expect(problems, problems.join("\n")).toEqual([]);
   });
@@ -124,7 +122,7 @@ test.describe("the console stays clean", () => {
     const problems = watch(page);
     await publicSignIn(page, phone);
     await visit(page, "/about");
-    for (const path of ["/creator", "/creator/profile", "/creator/photos", "/join"]) await visit(page, path);
+    for (const path of ["/creator", "/creator/my-page", "/creator/profile", "/creator/packages", "/creator/photos", "/creator/enquiries", "/creator/subscription", "/join"]) await visit(page, path);
     // The profile editor's places and tag fields.
     await visit(page, "/creator/profile");
     const places = page.getByLabel("Search a place");
@@ -138,7 +136,7 @@ test.describe("the console stays clean", () => {
     const problems = watch(page);
     await signInAt(page, "/admin/login", phone);
     await expect(page).toHaveURL(/\/admin$/);
-    for (const path of ["/admin", "/admin/applications", "/admin/photos", "/admin/pages"]) await visit(page, path);
+    for (const path of ["/admin", "/admin/applications", "/admin/photos", "/admin/pages", "/admin/subscriptions"]) await visit(page, path);
     expect(problems, problems.join("\n")).toEqual([]);
   });
 });

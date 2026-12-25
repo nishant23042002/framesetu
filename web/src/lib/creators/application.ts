@@ -7,15 +7,70 @@ import { mobile10, parseAmount, looksLikePhone, yearsSince } from "@/lib/studio-
  * public.creator_applications. Pure (no database, no cookies), so the same rules run in the browser, in the
  * server action and in the tests. Everything a person typed is kept in "payload"; the reviewer's filters are
  * real columns.
+ *
+ * Two schemas: `applicationSchema` reads a saved application (older ones do not have the newer answers), and
+ * `submissionSchema` is what a new or re-sent application must satisfy.
  */
 
 const text = (max: number) => z.string().trim().max(max);
 const list = (max: number, each: number) => z.array(text(each)).max(max);
 
-export const CRAFT_VALUES = ["photography", "videography", "makeup"] as const;
+export const CRAFT_VALUES = ["photography", "videography", "makeup", "salon"] as const;
+
+/** The kind of business, asked up front so the team never has to guess it. */
+export const BUSINESS_TYPES = ["individual", "studio", "salon_parlour"] as const;
+export type BusinessType = (typeof BUSINESS_TYPES)[number];
+export const BUSINESS_TYPE_LABEL: Record<BusinessType, string> = {
+  individual: "Individual artist",
+  studio: "Studio or agency",
+  salon_parlour: "Salon or parlour",
+};
+
+export const DELIVERY_MODES = ["studio", "on_location", "home_visit"] as const;
+export type DeliveryMode = (typeof DELIVERY_MODES)[number];
+export const DELIVERY_LABEL: Record<DeliveryMode, string> = {
+  studio: "At my studio or salon",
+  on_location: "At the customer's venue",
+  home_visit: "Home service",
+};
+
+/** Government IDs that may be named. Aadhaar is deliberately not one of them (BRIEF.md). */
+export const ID_TYPES = ["driving_licence", "passport", "voter_id", "pan"] as const;
+export type IdType = (typeof ID_TYPES)[number];
+export const ID_TYPE_LABEL: Record<IdType, string> = {
+  driving_licence: "Driving licence",
+  passport: "Passport",
+  voter_id: "Voter ID",
+  pan: "PAN card",
+};
+
+/** Twelve digits written together or in fours: how an Aadhaar number looks. We never store one. */
+export const looksLikeAadhaar = (value: string) => /\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/.test(value);
+
+/** A public web address: with or without https://, but never a bare word or a local address. */
+export function isPublicLink(value: string): boolean {
+  const v = value.trim();
+  if (!v || /\s/.test(v)) return false;
+  try {
+    const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v}`);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return false;
+    return /^[^.]+(\.[^.]+)+$/.test(url.hostname) && !/^[\d.]+$/.test(url.hostname) && url.username === "";
+  } catch {
+    return false;
+  }
+}
+
+/** True when at least one thing the team can open and look at was given. */
+export function hasPublicWork(profile: { instagram: string; youtube: string; facebook: string }, workLinks: string[]): boolean {
+  const instagram = profile.instagram.trim().replace(/^@/, "");
+  return (
+    /^[A-Za-z0-9._]{2,30}$/.test(instagram) ||
+    [profile.instagram, profile.youtube, profile.facebook, ...workLinks].some(isPublicLink)
+  );
+}
 
 export const profileSchema = z.object({
-  crafts: z.array(z.enum(CRAFT_VALUES)).min(1, "Choose what you do").max(3),
+  crafts: z.array(z.enum(CRAFT_VALUES)).min(1, "Choose what you do").max(CRAFT_VALUES.length),
   business: text(120).min(2, "Enter your business or display name"),
   owner: text(120).min(2, "Enter a contact person"),
   email: text(254).toLowerCase(),
@@ -44,6 +99,14 @@ export const profileSchema = z.object({
   extras: z.record(z.string().max(40), z.union([z.string().max(200), z.boolean()])),
 });
 
+export const proofSchema = z.object({
+  idType: z.union([z.literal(""), z.enum(ID_TYPES)]).default(""),
+  idLast4: text(4).default(""),
+  businessRef: text(80).default(""),
+});
+export type Proof = z.infer<typeof proofSchema>;
+export const NO_PROOF: Proof = { idType: "", idLast4: "", businessRef: "" };
+
 export const applicationSchema = z
   .object({
     profile: profileSchema,
@@ -51,6 +114,10 @@ export const applicationSchema = z
     styles: list(12, 40),
     workLinks: list(5, 300),
     note: text(500),
+    type: z.enum(BUSINESS_TYPES).optional(),
+    deliveryModes: z.array(z.enum(DELIVERY_MODES)).max(DELIVERY_MODES.length).default([]),
+    studioAddress: text(200).default(""),
+    proof: proofSchema.default(NO_PROOF),
     consents: z.object({ ownWork: z.literal(true), display: z.literal(true), terms: z.literal(true) }),
   })
   .superRefine((v, ctx) => {
@@ -66,6 +133,21 @@ export const applicationSchema = z
     if (v.services.length === 0) ctx.addIssue({ code: "custom", path: ["services"], message: "Choose at least one service" });
     if (p.since && yearsSince(p.since, 2100) === null) ctx.addIssue({ code: "custom", path: ["profile", "since"], message: "Enter the year you started" });
   });
+
+/** The extra rules for sending an application now. */
+export const submissionSchema = applicationSchema.superRefine((v, ctx) => {
+  if (!v.type) ctx.addIssue({ code: "custom", path: ["type"], message: "Choose what kind of business you are" });
+  if (v.deliveryModes.length === 0) ctx.addIssue({ code: "custom", path: ["deliveryModes"], message: "Say where you do the work" });
+  const bad = v.workLinks.findIndex((l) => l !== "" && !isPublicLink(l));
+  if (bad >= 0) ctx.addIssue({ code: "custom", path: ["workLinks"], message: `Link ${bad + 1} does not look like a web address` });
+  if (!hasPublicWork(v.profile, v.workLinks))
+    ctx.addIssue({ code: "custom", path: ["workLinks"], message: "Add at least one public link to your work, like Instagram, YouTube or your website" });
+  const { idType, idLast4, businessRef } = v.proof;
+  if (Boolean(idType) !== Boolean(idLast4) || (idLast4 && !/^[A-Za-z0-9]{4}$/.test(idLast4)))
+    ctx.addIssue({ code: "custom", path: ["proof"], message: "Give the ID type and its last 4 characters together, or leave both empty" });
+  if ([businessRef, v.note, v.studioAddress].some(looksLikeAadhaar))
+    ctx.addIssue({ code: "custom", path: ["proof"], message: "Please do not send an Aadhaar number. Remove it and try again" });
+});
 
 export type ApplicationInput = z.infer<typeof applicationSchema>;
 
@@ -88,6 +170,7 @@ export const CRAFT_CATEGORY: Record<(typeof CRAFT_VALUES)[number], string> = {
   photography: "photography",
   videography: "films-and-videography",
   makeup: "beauty-and-makeup",
+  salon: "salon-and-beauty",
 };
 
 export const slugify = (text: string) =>

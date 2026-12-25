@@ -15,7 +15,8 @@ import { isDevLike } from "@/config/env";
 import { features } from "@/config/flags";
 import { localizedPath } from "@/i18n/config";
 import { getTranslator } from "@/i18n/messages";
-import { getHomeData } from "@/lib/catalog";
+import { getHomeData, getDirectory } from "@/lib/catalog";
+import { creatorHref } from "@/lib/catalog/filter";
 import { CreatorCards } from "./CreatorCards";
 import { Deck, type DeckCardData } from "./Deck";
 import { EnquiryPreview } from "./EnquiryPreview";
@@ -51,6 +52,10 @@ export async function HomePage({ variant }: { variant: number }) {
   const path = (p: string) => localizedPath(locale, p);
   const discover = features.discover;
   const joinHref = features.creatorSignup ? path("/join") : undefined;
+  // Every creator's page, for the "View profile" link on a picture in the feed.
+  const profileHrefs = Object.fromEntries(
+    (await getDirectory()).listings.map((l) => [l.card.id, path(creatorHref(l.card))]),
+  );
 
   const deckCards: DeckCardData[] = data.styles.map((s) => ({
     slug: s.slug,
@@ -101,6 +106,7 @@ export async function HomePage({ variant }: { variant: number }) {
             </div>
             <div className="hl-srch">
               <HeroSearch
+                action={discover ? path("/discover") : undefined}
                 suggestions={data.suggestions}
                 popular={data.popular}
                 copy={{
@@ -155,7 +161,7 @@ export async function HomePage({ variant }: { variant: number }) {
                 tiles={data.feed}
                 chips={data.categories.map((c) => ({ slug: c.slug, label: c.shortName }))}
                 discoverHref={discover ? path("/discover") : undefined}
-                profileHref={discover ? (id) => path(`/creators/${id}`) : undefined}
+                profileHrefs={profileHrefs}
                 copy={{
                   filter: t("home.feed.filter"),
                   all: t("home.feed.all"),
@@ -319,7 +325,7 @@ export async function HomePage({ variant }: { variant: number }) {
             </div>
             <CreatorCards
               creators={data.creators}
-              hrefFor={(c) => path(`/creators/${c.areaSlug ?? "raigad"}/${c.slug}`)}
+              hrefFor={(c) => path(creatorHref(c))}
             />
           </div>
         </section>

@@ -27,7 +27,7 @@ import {
 import { AreaPicker, Chips, Field, Ico, Switch, TagInput } from "./studio-fields";
 import { useStudio } from "./studio-context";
 
-/** What do you do? Photography, videography, makeup: any mix. */
+/** What do you do? Photography, videography, makeup, salon: any mix. */
 export function OfferBlock() {
   const { p, set, services, setServices, styles, setStyles } = useStudio();
   const toggle = (c: Craft) => {
@@ -36,7 +36,7 @@ export function OfferBlock() {
     // Keep only the services and styles that still make sense.
     const okS = servicesFor(next);
     const okT = stylesFor(next);
-    setServices(services.filter((s) => okS.includes(s) || !servicesFor(["photography", "videography", "makeup"]).includes(s)));
+    setServices(services.filter((s) => okS.includes(s) || !servicesFor(CRAFTS.map((x) => x.id)).includes(s)));
     setStyles(styles.filter((s) => okT.includes(s)));
   };
   return (
@@ -159,57 +159,74 @@ export function ServicesBlock() {
         </div>
         <p className="cs-note">Your own services are checked by the FrameSetu team before they show.</p>
       </div>
-      <div className="cs-block">
-        <h3>Your style</h3>
-        <Chips options={stylesFor(p.crafts)} value={styles} onChange={setStyles} />
-      </div>
+      {stylesFor(p.crafts).length > 0 ? (
+        <div className="cs-block">
+          <h3>Your style</h3>
+          <Chips options={stylesFor(p.crafts)} value={styles} onChange={setStyles} />
+        </div>
+      ) : null}
     </>
   );
 }
 
-export function PriceBlock() {
-  const { p, set, year: thisYear } = useStudio();
+/** The starting price, and how it is counted. */
+export function PriceFields() {
+  const { p, set } = useStudio();
   const amount = parseAmount(p.price);
-  const years = yearsSince(p.since, thisYear);
   return (
-    <>
-      <div className="cs-block cs-top0">
-        <h3>Starting price</h3>
-        <div className="cs-price">
-          <Field label="Type it your way" hint={amount ? <>Customers see: <b>from {rupees(amount)} {p.unit}</b></> : "Like 30k, 30,000 or 5k per day."}>
-            <input
-              disabled={p.quoteOnly}
-              value={p.price}
-              onChange={(e) => {
-                const g = guessUnit(e.target.value);
-                set("price", e.target.value);
-                if (g) set("unit", g);
-              }}
-            />
-          </Field>
-          <Field label="Per">
-            <select disabled={p.quoteOnly} value={p.unit} onChange={(e) => set("unit", e.target.value)}>
-              {PRICE_UNITS.map((u) => <option key={u}>{u}</option>)}
-            </select>
-          </Field>
-        </div>
-        <Switch on={p.quoteOnly} onChange={(v) => set("quoteOnly", v)} label="I prefer to give a quote for each job" />
-        <p className="cs-note">You decide your prices. FrameSetu never sets or promises them.</p>
-      </div>
-      <div className="cs-grid cs-block">
-        <Field label="Working since" hint={years === null ? "The year you started." : years === 0 ? "Just started." : `That is ${years} year${years > 1 ? "s" : ""} of experience.`}>
-          <select value={p.since} onChange={(e) => set("since", e.target.value)}>
-            <option value="">Choose a year</option>
-            {Array.from({ length: thisYear - 1994 }, (_, i) => String(thisYear - i)).map((y) => <option key={y}>{y}</option>)}
+    <div className="cs-block cs-top0">
+      <h3>Starting price</h3>
+      <div className="cs-price">
+        <Field label="Type it your way" hint={amount ? <>Customers see: <b>from {rupees(amount)} {p.unit}</b></> : "Like 30k, 30,000 or 5k per day."}>
+          <input
+            disabled={p.quoteOnly}
+            value={p.price}
+            onChange={(e) => {
+              const g = guessUnit(e.target.value);
+              set("price", e.target.value);
+              if (g) set("unit", g);
+            }}
+          />
+        </Field>
+        <Field label="Per">
+          <select disabled={p.quoteOnly} value={p.unit} onChange={(e) => set("unit", e.target.value)}>
+            {PRICE_UNITS.map((u) => <option key={u}>{u}</option>)}
           </select>
         </Field>
-        <Field label="Team size" hint="Including you.">
-          <input inputMode="numeric" value={p.team} onChange={(e) => set("team", e.target.value.replace(/\D/g, ""))} />
-        </Field>
-        <Field label="Speciality" hint="One line, like “Candid weddings”.">
-          <input value={p.speciality} onChange={(e) => set("speciality", e.target.value)} />
-        </Field>
       </div>
+      <Switch on={p.quoteOnly} onChange={(v) => set("quoteOnly", v)} label="I prefer to give a quote for each job" />
+      <p className="cs-note">You decide your prices. FrameSetu never sets or promises them.</p>
+    </div>
+  );
+}
+
+/** Since when, how big the team is, and the one-line speciality. */
+export function ExperienceFields() {
+  const { p, set, year: thisYear } = useStudio();
+  const years = yearsSince(p.since, thisYear);
+  return (
+    <div className="cs-grid cs-block">
+      <Field label="Working since" hint={years === null ? "The year you started." : years === 0 ? "Just started." : `That is ${years} year${years > 1 ? "s" : ""} of experience.`}>
+        <select value={p.since} onChange={(e) => set("since", e.target.value)}>
+          <option value="">Choose a year</option>
+          {Array.from({ length: thisYear - 1994 }, (_, i) => String(thisYear - i)).map((y) => <option key={y}>{y}</option>)}
+        </select>
+      </Field>
+      <Field label="Team size" hint="Including you.">
+        <input inputMode="numeric" value={p.team} onChange={(e) => set("team", e.target.value.replace(/\D/g, ""))} />
+      </Field>
+      <Field label="Speciality" hint="One line, like “Candid weddings”.">
+        <input value={p.speciality} onChange={(e) => set("speciality", e.target.value)} />
+      </Field>
+    </div>
+  );
+}
+
+export function PriceBlock() {
+  return (
+    <>
+      <PriceFields />
+      <ExperienceFields />
     </>
   );
 }
@@ -232,7 +249,8 @@ export function GearBlock() {
   );
 }
 
-export function AboutBlock() {
+/** The words about the creator, in English and Marathi. */
+export function AboutTexts() {
   const { p, set } = useStudio();
   const [lang, setLang] = useState<"en" | "mr">("en");
   const text = p.about[lang];
@@ -250,10 +268,25 @@ export function AboutBlock() {
       <Field label="In your words (optional)" hint="What your work means to you, or where you want to take it.">
         <textarea rows={3} maxLength={300} value={p.story} onChange={(e) => set("story", e.target.value)} />
       </Field>
-      <div className="cs-block">
-        <h3>Languages you speak</h3>
-        <Chips options={LANGUAGES} value={p.languages} onChange={(v) => set("languages", v)} />
-      </div>
+    </>
+  );
+}
+
+export function LanguageFields() {
+  const { p, set } = useStudio();
+  return (
+    <div className="cs-block">
+      <h3>Languages you speak</h3>
+      <Chips options={LANGUAGES} value={p.languages} onChange={(v) => set("languages", v)} />
+    </div>
+  );
+}
+
+export function AboutBlock() {
+  return (
+    <>
+      <AboutTexts />
+      <LanguageFields />
     </>
   );
 }

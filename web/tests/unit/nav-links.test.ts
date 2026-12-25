@@ -32,6 +32,11 @@ function builtPaths(): Set<string> {
   return found;
 }
 
+/** Footer links to one category use the category page, whose address has a variable part. */
+function pageFor(path: string): string {
+  return path.replace(/^\/c\/[^/]+$/, "/c/[category]");
+}
+
 function pathOf(href: string): string {
   const cut = href.search(/[?#]/);
   return cut === -1 ? href : href.slice(0, cut) || "/";
@@ -51,6 +56,9 @@ describe("links never point at a page that does not exist", () => {
     expect(pages.has("/about")).toBe(true);
     // The Join as a Creator application and the admin review queue.
     expect(pages.has("/join")).toBe(true);
+    expect(pages.has("/discover")).toBe(true);
+    expect(pages.has("/c/[category]")).toBe(true);
+    expect(pages.has("/locations/[slug]")).toBe(true);
     expect(pages.has("/admin/applications")).toBe(true);
   });
 
@@ -61,19 +69,19 @@ describe("links never point at a page that does not exist", () => {
       ...visibleItems(DOCK_ITEMS, features),
     ];
     for (const item of shown) {
-      expect(pages.has(pathOf(item.href)), `${item.id} -> ${item.href} has no page`).toBe(true);
+      expect(pages.has(pageFor(pathOf(item.href))), `${item.id} -> ${item.href} has no page`).toBe(true);
     }
   });
 
-  it("enables the M2a features and the Join as a Creator application", () => {
+  it("enables the home, browsing, help and legal pages, and the Join as a Creator application", () => {
     expect(features).toEqual({
       homeSections: true,
       ourStory: true,
       shortlist: true,
-      discover: false,
+      discover: true,
       creatorSignup: true,
       enquiries: false,
-      legalPages: false,
+      legalPages: true,
     });
   });
 });

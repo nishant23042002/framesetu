@@ -24,7 +24,8 @@
     "db:reset": "supabase db reset --workdir ..",
     "db:test": "supabase test db --workdir ..",
     "db:types": "tsx scripts/gen-db-types.ts",
-    "db:purge-demo": "tsx scripts/purge-demo.ts"
+    "db:purge-demo": "tsx scripts/purge-demo.ts",
+    "db:sample": "tsx scripts/seed-sample.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

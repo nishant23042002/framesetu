@@ -1,9 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import "@/styles/globals.css";
+// Here and not beside their screens: a prefetched link would preload them unused, and the browser warns.
+import "@/styles/crumbs.css";
+import "@/styles/discover.css";
 import { env, isProduction } from "@/config/env";
 import { site } from "@/config/site";
 import { locales } from "@/i18n/config";
 import { fontVariables } from "@/lib/fonts";
+import { InlineScript } from "@/components/layout/InlineScript";
 import { THEME_COLOR, THEME_SCRIPT } from "@/components/layout/theme";
 
 export const metadata: Metadata = {
@@ -49,7 +53,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
   return (
     <html lang={locale} data-theme="light" className={fontVariables} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <InlineScript html={THEME_SCRIPT} />
       </head>
       <body className="flex min-h-dvh flex-col">{children}</body>
     </html>

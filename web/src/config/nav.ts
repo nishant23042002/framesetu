@@ -72,6 +72,7 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
       { id: "f-our-story", labelKey: "nav.ourStory", href: "/about", feature: "ourStory" },
       { id: "f-how", labelKey: "footer.howItWorks", href: "/#how", feature: "homeSections" },
       { id: "f-trust", labelKey: "footer.trust", href: "/trust", feature: "legalPages" },
+      { id: "f-faq", labelKey: "footer.faq", href: "/faq", feature: "legalPages" },
       { id: "f-join", labelKey: "footer.join", href: "/join", feature: "creatorSignup" },
       { id: "f-contact", labelKey: "footer.contact", href: "/contact", feature: "legalPages" },
     ],

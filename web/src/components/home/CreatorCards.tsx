@@ -14,18 +14,26 @@ import { SaveButton } from "./SaveButton";
 export async function CreatorCards({
   creators,
   hrefFor,
+  layout = "rail",
+  labelledBy = "creators-h",
 }: {
   creators: CreatorCard[];
   hrefFor?: (creator: CreatorCard) => string;
+  /** "rail": a swipe row on a phone (the home page). "list": one under another, for pages that list many. */
+  layout?: "rail" | "list";
+  /** The heading that names this list. */
+  labelledBy?: string;
 }) {
   const { t } = await getTranslator();
   return (
     <ul
       className="cr-grid"
       data-count={Math.min(creators.length, 4)}
+      data-layout={layout}
       data-reveal="stagger"
-      tabIndex={0}
-      aria-labelledby="creators-h"
+      // A row that scrolls sideways must be reachable from the keyboard.
+      tabIndex={layout === "rail" ? 0 : undefined}
+      aria-labelledby={labelledBy}
     >
       {creators.map((c, i) => (
         <li key={c.id} className="cr-card" style={{ "--i": i } as React.CSSProperties}>

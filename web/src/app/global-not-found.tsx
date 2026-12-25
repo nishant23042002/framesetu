@@ -5,6 +5,7 @@ import { fontVariables } from "@/lib/fonts";
 import { getTranslator } from "@/i18n/messages";
 import { Wordmark } from "@/components/brand/Wordmark";
 import { ButtonLink } from "@/components/ui/Button";
+import { InlineScript } from "@/components/layout/InlineScript";
 import { THEME_SCRIPT } from "@/components/layout/theme";
 
 /**
@@ -23,7 +24,7 @@ export default async function GlobalNotFound() {
   return (
     <html lang="en" data-theme="light" className={fontVariables} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <InlineScript html={THEME_SCRIPT} />
       </head>
       <body className="min-h-dvh">
         <div className="wrap py-10">

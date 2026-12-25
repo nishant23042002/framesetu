@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { devInboxAction, type DevMessage } from "./actions";
+import { devApplicantAction, devInboxAction, type DevApplicant, type DevMessage } from "./actions";
 import "@/styles/devtools.css";
 
-export type DevAccount = { label: string; number: string; team?: boolean };
+/** applicant: the test account is made (or put back into that state) before signing in as it. */
+export type DevAccount = { label: string; number: string; team?: boolean; applicant?: DevApplicant };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const digits = (v: string) => v.replace(/\D/g, "").slice(-10);
@@ -27,6 +28,7 @@ function typeInto(input: HTMLInputElement, value: string) {
 }
 
 const q = <T extends Element>(selector: string) => document.querySelector<T>(selector);
+const signedInShown = () => Boolean(q("[data-testid='signed-in']"));
 const button = (form: HTMLFormElement, intent: string) =>
   form.querySelector<HTMLButtonElement>(`button[name="intent"][value="${intent}"]`);
 
@@ -46,6 +48,7 @@ export function DevTools({ accounts }: { accounts: DevAccount[] }) {
   const [working, setWorking] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const known = useRef<Set<string> | null>(null);
+  const wasSignedIn = useRef(false);
 
   const refresh = useCallback(async () => {
     const all = await devInboxAction().catch(() => null);
@@ -60,7 +63,7 @@ export function DevTools({ accounts }: { accounts: DevAccount[] }) {
       const added = list.find((m) => !known.current!.has(m.id));
       list.forEach((m) => known.current!.add(m.id));
       // Only a message that has just arrived pops the helper open, like a text message arriving on a phone.
-      if (added && Date.now() - added.at < 20_000) {
+      if (added && Date.now() - added.at < 20_000 && !signedInShown()) {
         setFresh(added.id);
         setOpen(true);
       }
@@ -87,14 +90,18 @@ export function DevTools({ accounts }: { accounts: DevAccount[] }) {
   // moves inside it then, and back to the page afterwards.
   useEffect(() => {
     const place = () => {
-      setHost(q<HTMLElement>("dialog.si[open]") ?? document.body);
+      setHost(q<HTMLElement>("dialog.si[open], dialog.pt-dialog[open]") ?? document.body);
       setOnTeamPage(window.location.pathname.startsWith("/admin"));
       setHasApply(Boolean(q("[data-apply-form]")));
+      // Once the code has done its job the panel gets out of the way, so it never covers the welcome on a phone.
+      const signedIn = signedInShown();
+      if (signedIn && !wasSignedIn.current) setOpen(false);
+      wasSignedIn.current = signedIn;
     };
     place();
     const watch = new MutationObserver(place);
     watch.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-    watch.observe(document.body, { childList: true, subtree: true });
+    watch.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open"] });
     window.addEventListener("popstate", place);
     return () => {
       watch.disconnect();
@@ -107,15 +114,20 @@ export function DevTools({ accounts }: { accounts: DevAccount[] }) {
     window.setTimeout(() => setNote((n) => (n === text ? null : n)), 3500);
   }, []);
 
-  /** Types a code into the sign-in form's code boxes and presses Sign in, as a person would. */
+  /** Types a code into the sign-in form's code boxes and lets the form send it, as it does for a person. */
   const enterCode = useCallback(
     async (code: string) => {
+      // The console's "confirm it is you" window sends the code as soon as all six digits are in.
+      const again = q<HTMLInputElement>("input#reauth-code");
+      if (again) {
+        typeInto(again, code);
+        setFresh(null);
+        return;
+      }
       const input = await waitFor(() => q<HTMLInputElement>("input#code"), 2500);
       if (!input?.form) return say("Ask for a code in the sign-in form first.");
+      // A full code is sent by the form itself.
       typeInto(input, code);
-      await sleep(80);
-      const submit = button(input.form, "verify");
-      if (submit) input.form.requestSubmit(submit);
       setFresh(null);
     },
     [say],
@@ -126,6 +138,7 @@ export function DevTools({ accounts }: { accounts: DevAccount[] }) {
     async (a: DevAccount) => {
       setWorking(a.label);
       try {
+        if (a.applicant && !(await devApplicantAction(a.applicant))) return say("Could not prepare that test account.");
         let phone = q<HTMLInputElement>("input#phone");
         if (!phone) {
           const form = q<HTMLFormElement>("form.si-form");
@@ -139,7 +152,7 @@ export function DevTools({ accounts }: { accounts: DevAccount[] }) {
         typeInto(phone, a.number);
         const since = Date.now() - 2000;
         const send = button(phone.form, "send");
-        if (!send) return say("Could not find the Send code button.");
+        if (!send) return say("Could not find the Get code button.");
         phone.form.requestSubmit(send);
         let code: string | null = null;
         const end = Date.now() + 9000;

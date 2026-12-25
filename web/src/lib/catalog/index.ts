@@ -1,15 +1,12 @@
-import { isProduction } from "@/config/env";
+import { env, isProduction } from "@/config/env";
 import { getTranslator } from "@/i18n/messages";
 import { getCatalog } from "./fetch";
-import { buildHome, type HomeLabels } from "./home";
-import type { HomeData } from "./types";
+import { buildHome, buildListings, type HomeLabels } from "./home";
+import type { HomeData, Listing, RawCatalog } from "./types";
 
-/**
- * The home page data for the current language: the cached catalog rows, turned into the page's shape.
- * Server only. The layout also calls it (to know which home sections exist, so the header never links
- * to a section that is not on the page); the cached read is shared.
- */
-export async function getHomeData(): Promise<HomeData> {
+const photoBase = () => `${env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/portfolio-public/`;
+
+async function cardLabels(): Promise<{ labels: HomeLabels; locale: string }> {
   const { t, locale } = await getTranslator();
   const labels: HomeLabels = {
     roles: {
@@ -30,6 +27,23 @@ export async function getHomeData(): Promise<HomeData> {
     familyPhoto: t("home.styles.photo"),
     familyBeauty: t("home.styles.beauty"),
   };
+  return { labels, locale };
+}
+
+/**
+ * The home page data for the current language: the cached catalog rows, turned into the page's shape.
+ * Server only. The layout also calls it (to know which home sections exist, so the header never links
+ * to a section that is not on the page); the cached read is shared.
+ */
+export async function getHomeData(): Promise<HomeData> {
+  const { labels, locale } = await cardLabels();
   const raw = await getCatalog();
-  return buildHome(raw, labels, { isProduction, locale });
+  return buildHome(raw, labels, { isProduction, locale, photoBase: photoBase() });
+}
+
+/** Everything the discovery pages (all creators, a category, a place) are built from. */
+export async function getDirectory(): Promise<{ raw: RawCatalog; listings: Listing[]; locale: string }> {
+  const { labels, locale } = await cardLabels();
+  const raw = await getCatalog();
+  return { raw, locale, listings: buildListings(raw, labels, { locale, photoBase: photoBase() }) };
 }

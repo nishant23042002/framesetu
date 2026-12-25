@@ -3,8 +3,8 @@ import { isPrivateArea, loginForPrivatePath, securityHeaders } from "@/lib/secur
 
 describe("private areas", () => {
   it("knows which paths are private", () => {
-    for (const p of ["/admin", "/admin/photos", "/creator", "/creator/profile", "/admin/login"]) expect(isPrivateArea(p), p).toBe(true);
-    for (const p of ["/", "/about", "/creators/alibag/x", "/administrator", "/join"]) expect(isPrivateArea(p), p).toBe(false);
+    for (const p of ["/admin", "/admin/photos", "/creator", "/creator/profile", "/admin/login", "/account"]) expect(isPrivateArea(p), p).toBe(true);
+    for (const p of ["/", "/about", "/creators/alibag/x", "/administrator", "/join", "/accounts"]) expect(isPrivateArea(p), p).toBe(false);
   });
 
   it("points a signed-out visitor to the sign-in page of the area, but never loops on a login page", () => {
@@ -12,6 +12,7 @@ describe("private areas", () => {
     // The team has its own page; creators use the website's one sign-in.
     expect(loginForPrivatePath("/creator")).toBe("/sign-in");
     expect(loginForPrivatePath("/creator/photos")).toBe("/sign-in");
+    expect(loginForPrivatePath("/account")).toBe("/sign-in");
     expect(loginForPrivatePath("/admin/login")).toBeNull();
     expect(loginForPrivatePath("/admin/login/")).toBeNull();
     expect(loginForPrivatePath("/about")).toBeNull();

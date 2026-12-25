@@ -1,24 +1,55 @@
 import type { Translate } from "@/i18n/translator";
 import type { SignInErrorCode } from "@/app/[lang]/(site)/sign-in/state";
 
+/** The words of the welcome view (messages "welcome.*"). */
+export type WelcomeLabels = Record<
+  "morning"
+  | "afternoon"
+  | "evening"
+  | "hello"
+  | "titleNew"
+  | "titleBack"
+  | "titleBackNoName"
+  | "titleTeam"
+  | "lineCreator"
+  | "lineTeam"
+  | "verifiedPhone"
+  | "verifiedEmail"
+  | "nameLabel"
+  | "nameHint"
+  | "nameSave"
+  | "nameSaving"
+  | "nameSaved"
+  | "nameError"
+  | "statusSubmitted"
+  | "statusChanges"
+  | "statusDeclined"
+  | "quickTitle"
+  | "shortlist"
+  | "shortlistCount"
+  | "account"
+  | "accountNote"
+  | "browse"
+  | "browseNote",
+  string
+>;
+
 export type SignInLabels = {
-  welcome: string;
-  panelLead: string;
-  points: string[];
+  welcomeCard: WelcomeLabels;
+  mobileOptLabel: string;
+  mobileOptHint: string;
+  emailPrimaryHint: string;
   close: string;
-  /** Contains {n}. */
-  stepOf: string;
   title: string;
   lead: string;
+  leadEmail: string;
+  codeTitle: string;
   reauthNotice: string;
   phoneLabel: string;
   phonePrefix: string;
-  phoneHint: string;
   emailLabel: string;
-  emailHint: string;
   emailOptLabel: string;
   emailOptHint: string;
-  phoneHintEmail: string;
   sendCode: string;
   sending: string;
   codeLabel: string;
@@ -66,22 +97,50 @@ const ERROR_CODES: SignInErrorCode[] = [
 /** The words of the sign-in modal, resolved on the server so the browser gets plain strings. */
 export function buildSignInLabels(t: Translate): SignInLabels {
   return {
-    welcome: t("signIn.welcome"),
-    panelLead: t("signIn.panelLead"),
-    points: [t("signIn.p1"), t("signIn.p2"), t("signIn.p3")],
+    welcomeCard: {
+      morning: t("welcome.morning"),
+      afternoon: t("welcome.afternoon"),
+      evening: t("welcome.evening"),
+      hello: t("welcome.hello"),
+      titleNew: t("welcome.titleNew"),
+      titleBack: t("welcome.titleBack", { greeting: "{greeting}", name: "{name}" }),
+      titleBackNoName: t("welcome.titleBackNoName"),
+      titleTeam: t("welcome.titleTeam"),
+      lineCreator: t("welcome.lineCreator"),
+      lineTeam: t("welcome.lineTeam"),
+      verifiedPhone: t("welcome.verifiedPhone"),
+      verifiedEmail: t("welcome.verifiedEmail"),
+      nameLabel: t("welcome.nameLabel"),
+      nameHint: t("welcome.nameHint"),
+      nameSave: t("welcome.nameSave"),
+      nameSaving: t("welcome.nameSaving"),
+      nameSaved: t("welcome.nameSaved", { name: "{name}" }),
+      nameError: t("welcome.nameError"),
+      statusSubmitted: t("welcome.statusSubmitted"),
+      statusChanges: t("welcome.statusChanges"),
+      statusDeclined: t("welcome.statusDeclined"),
+      quickTitle: t("welcome.quickTitle"),
+      shortlist: t("welcome.shortlist"),
+      shortlistCount: t("welcome.shortlistCount", { n: "{n}" }),
+      account: t("welcome.account"),
+      accountNote: t("welcome.accountNote"),
+      browse: t("welcome.browse"),
+      browseNote: t("welcome.browseNote"),
+    },
+    mobileOptLabel: t("signIn.mobileOptLabel"),
+    mobileOptHint: t("signIn.mobileOptHint"),
+    emailPrimaryHint: t("signIn.emailPrimaryHint"),
     close: t("signIn.close"),
-    stepOf: t("signIn.stepOf", { n: "{n}" }),
     title: t("signIn.title"),
     lead: t("signIn.lead"),
+    leadEmail: t("signIn.leadEmail"),
+    codeTitle: t("signIn.codeTitle"),
     reauthNotice: t("signIn.reauthNotice"),
     phoneLabel: t("signIn.phoneLabel"),
     phonePrefix: t("signIn.phonePrefix"),
-    phoneHint: t("signIn.phoneHint"),
     emailLabel: t("signIn.emailLabel"),
     emailOptLabel: t("signIn.emailOptLabel"),
     emailOptHint: t("signIn.emailOptHint"),
-    phoneHintEmail: t("signIn.phoneHintEmail"),
-    emailHint: t("signIn.emailHint"),
     sendCode: t("signIn.sendCode"),
     sending: t("signIn.sending"),
     codeLabel: t("signIn.codeLabel"),

@@ -31,12 +31,21 @@ export type RawCatalog = {
     verification_level: "listed" | "verified";
     approved_at: string | null;
     is_demo: boolean;
+    /** The photo the creator chose for the top of their page. */
+    cover_item_id?: string | null;
+    /** The style names the creator chose, and their one-line speciality. */
+    styles?: string[];
+    tagline?: string | null;
   }[];
   creatorCategories: { creator_id: string; category_id: string }[];
   creatorServices: { creator_id: string; service_id: string; from_price_minor: number | null }[];
   creatorAreas: { creator_id: string; location_id: string; is_primary: boolean }[];
-  /** Number of approved portfolio items (no images are shown yet; the photo pipeline is M2b and M3b). */
+  /** Number of approved portfolio items. */
   portfolioItemCount: number;
+  /** Approved photos (not videos) with a website copy, in each creator's own order. */
+  photos?: { id: string; creator_id: string; path: string }[];
+  /** Every place's parent, so a district page also counts the small towns inside it. */
+  locationTree?: { id: string; parent_id: string | null }[];
 };
 
 export const EMPTY_CATALOG: RawCatalog = {
@@ -138,4 +147,15 @@ export type HomeData = {
   hasDemo: boolean;
   /** Which home sections have content, by anchor: feed, categories, styles, creators, locations. */
   sections: Record<"feed" | "categories" | "styles" | "creators" | "locations", boolean>;
+};
+
+/** A creator in a list: the card, and what the discovery pages filter and search on. */
+export type Listing = {
+  card: CreatorCard;
+  categories: string[];
+  /** The places they work in, with every place those sit inside. */
+  areaIds: string[];
+  styles: string[];
+  tagline: string | null;
+  services: string[];
 };

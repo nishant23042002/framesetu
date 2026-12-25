@@ -1,0 +1,444 @@
+/*
+ * The studio's Home (sh-): whether customers can see you, then the one next thing to do, with enquiries and the
+ * plan beside it. Spacing follows one scale: 16 on a phone, 24 on a computer.
+ */
+.sh {
+  display: grid;
+  gap: 16px;
+}
+.sh-tag {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--st-fill);
+  color: var(--muted);
+  font: 600 12.5px/1 var(--font-sans);
+}
+
+/* ---- can customers see me? ---- */
+.sh-status {
+  display: grid;
+  overflow: hidden;
+  /* Keeps the card's edge in the dark theme, where the page is the same midnight. */
+  border: 1px solid var(--st-line);
+  border-radius: 24px;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgb(242 166 94 / 0.22), transparent 55%),
+    var(--midnight);
+  color: var(--on-midnight);
+}
+.sh-status-text {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 22px 20px;
+}
+.sh-status h2 {
+  margin: 0;
+  font: 600 clamp(23px, 2.6vw, 30px) / 1.15 var(--font-display);
+  letter-spacing: -0.015em;
+}
+.sh-status p {
+  margin: 0;
+  max-width: 48ch;
+  color: var(--mist);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+.sh-status blockquote {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--gh-2);
+  border-radius: 4px 10px 10px 4px;
+  background: rgb(255 255 255 / 0.08);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.sh-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px 7px 11px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  font: 600 12.5px/1 var(--font-sans);
+}
+.sh-pill::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--platinum);
+}
+.sh-pill[data-tone="live"]::before {
+  background: #4ade80;
+  box-shadow: 0 0 0 3px rgb(74 222 128 / 0.22);
+}
+.sh-pill[data-tone="wait"]::before {
+  background: #f5b04a;
+}
+.sh-pill[data-tone="stop"]::before {
+  background: #f8797f;
+}
+.sh-status p.sh-url {
+  max-width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.08);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.sh-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sh-status .sx-quiet {
+  border-color: rgb(255 255 255 / 0.34);
+  background: transparent;
+  color: var(--on-midnight);
+}
+.sh-status :focus-visible {
+  outline-color: var(--gh-1);
+}
+.sh-status-cover {
+  display: none;
+}
+@media (min-width: 900px) {
+  .sh-status:has(.sh-status-cover) {
+    grid-template-columns: minmax(0, 1fr) 36%;
+  }
+  .sh-status-text {
+    padding: 32px;
+  }
+  .sh-status-cover {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    max-height: 340px;
+    object-fit: cover;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%);
+    mask-image: linear-gradient(90deg, transparent, #000 45%);
+  }
+}
+/* The four stages on the way to being on the website. */
+.sh-track {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  max-width: 520px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 379px) {
+  .sh-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 8px;
+  }
+}
+.sh-track li {
+  padding-top: 10px;
+  border-top: 4px solid rgb(255 255 255 / 0.16);
+  color: var(--platinum);
+  font-size: 12px;
+  line-height: 1.35;
+}
+.sh-track li[data-state="done"] {
+  border-image: var(--golden-hour) 1;
+  color: var(--on-midnight);
+}
+.sh-track li[data-state="current"] {
+  border-top-color: var(--on-midnight);
+  color: var(--on-midnight);
+  font-weight: 700;
+}
+
+/* ---- the next thing to do ---- */
+.sh-grid {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+}
+.sh-side {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+@media (min-width: 768px) {
+  .sh,
+  .sh-grid,
+  .sh-side {
+    gap: 24px;
+  }
+}
+@media (min-width: 960px) {
+  .sh-grid {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  }
+}
+.sh-steps {
+  overflow: hidden;
+}
+.sh-steps-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 12px 16px;
+  padding: 20px 20px 18px;
+}
+.sh-steps h2,
+.sh-mini h2,
+.sh-plan h2 {
+  margin: 0;
+  font: 600 17px/1.3 var(--font-display);
+}
+.sh-steps-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.sh-bar {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 4px;
+}
+.sh-bar i {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--st-fill);
+}
+.sh-bar i[data-on] {
+  background: var(--golden-hour);
+}
+.sh-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sh-list li {
+  border-top: 1px solid var(--st-line);
+}
+.sh-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 8px 20px;
+}
+summary.sh-row {
+  cursor: pointer;
+  list-style: none;
+  transition: background-color 160ms ease;
+}
+summary.sh-row::-webkit-details-marker {
+  display: none;
+}
+summary.sh-row:focus-visible {
+  outline-offset: -3px;
+}
+.sh-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.sh-row > svg {
+  flex: none;
+  color: var(--muted);
+  transition: transform 220ms var(--st-ease);
+}
+details[open] > .sh-row > svg {
+  transform: rotate(90deg);
+}
+.sh-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 2px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  border-radius: 50%;
+}
+details[open] .sh-mark {
+  border-color: var(--gh-2);
+}
+details[open] .sh-mark::after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--golden-hour);
+}
+.sh-list li[data-waiting] .sh-mark {
+  border-style: dashed;
+}
+.sh-list li[data-done] .sh-mark {
+  border: 0;
+  background: var(--ok);
+}
+.sh-list li[data-done] .sh-mark::after {
+  content: "";
+  width: 6px;
+  height: 11px;
+  margin-top: -3px;
+  border: solid var(--card);
+  border-width: 0 2.5px 2.5px 0;
+  transform: rotate(45deg);
+}
+.sh-list li[data-done] .sh-title {
+  color: var(--muted);
+  font-weight: 500;
+}
+.sh-body {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 0 20px 22px;
+}
+@media (min-width: 480px) {
+  /* In line with the step's title. */
+  .sh-body {
+    padding-left: 58px;
+  }
+}
+details[open] > .sh-body {
+  animation: sx-rise 220ms var(--st-ease) both;
+}
+.sh-body > p {
+  margin: -4px 0 0;
+  max-width: 52ch;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.sh-all {
+  margin: 0;
+  padding: 18px 20px 22px;
+  border-top: 1px solid var(--st-line);
+  color: var(--muted);
+  font-size: 14px;
+}
+/* A photo for every one the page needs. */
+.sh-slots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  max-width: 440px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 600px) {
+  .sh-slots {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+.sh-list .sh-slots li {
+  box-sizing: border-box;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 24%, transparent);
+  border-radius: 10px;
+}
+.sh-list .sh-slots li[data-full] {
+  border: 0;
+  background: color-mix(in srgb, var(--gh-2) 45%, transparent);
+}
+.sh-slots img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The email and send forms, in the studio's own shapes. */
+.sh-body .cs-f input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--field-border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+.sh-body .cs-verify {
+  display: grid;
+  gap: 14px;
+}
+.sh-body .cs-verify,
+.sh-body > #email {
+  width: 100%;
+  max-width: 420px;
+}
+.sh-body .cs-go {
+  justify-self: start;
+  width: auto;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 12px;
+}
+.sh-body .cs-go:disabled {
+  background: var(--st-fill);
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* ---- beside the list ---- */
+.sh-mini {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px;
+}
+.sh-mini-ico {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--st-fill);
+}
+.sh-mini p,
+.sh-plan p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.sh-plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px;
+}
+.sh-plan p.sh-big {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 10px;
+}
+.sh-big b {
+  color: var(--ink);
+  font: 600 34px/1.1 var(--font-display);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sh-row > svg,
+  details[open] > .sh-body {
+    transition: none;
+    animation: none;
+  }
+}

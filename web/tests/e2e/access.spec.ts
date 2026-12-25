@@ -43,13 +43,13 @@ test.describe("there are two doors: the team's own page, and the website's one s
     // Creators have no door of their own: the Creator Studio asks for the website's sign-in and comes back to it.
     await page.goto("/creator/profile");
     await expect(page).toHaveURL(/signin=1&next=%2Fcreator%2Fprofile/);
-    await expect(page.getByRole("heading", { name: "Sign in with a code" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
   });
 
   test("there is no separate creator sign-in page", async ({ page }) => {
     await page.goto("/creator/login");
     await expect(page.getByRole("heading", { name: "Creator sign-in" })).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: "Sign in with a code" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
   });
 
   test("the team's sign-in page is private and not linked from the website", async ({ page }) => {
@@ -89,7 +89,7 @@ test.describe("the team", () => {
     test.skip(isMobile, "checked once");
     const { phone } = await freshAccount(["admin"]);
     await publicSignIn(page, phone);
-    await expect(page.locator("#sign-in-error")).toContainText("belongs to the FRAMESETU team");
+    await expect(page.locator("#sign-in-error")).toContainText("This is a team account");
     // No session was left behind.
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/admin\/login/);
@@ -116,7 +116,7 @@ test.describe("a customer", () => {
     const phone = randomDemoNumber();
     // On the team page: refused after the code, nothing left behind.
     await signInAt(page, "/admin/login", phone);
-    await expect(page.locator("#sign-in-error")).toContainText("not on the FRAMESETU team");
+    await expect(page.locator("#sign-in-error")).toContainText("on the FRAMESETU team");
     await page.goto("/admin");
     await expect(page).toHaveURL(/\/admin\/login/);
 
@@ -126,7 +126,7 @@ test.describe("a customer", () => {
     await expect(page.getByTestId("signed-in")).toBeVisible();
     // A customer is offered the application, never a creator area.
     const done = page.getByTestId("signed-in");
-    await expect(done.getByRole("link", { name: "Open your Creator Studio" })).toHaveCount(0);
+    await expect(done.getByRole("link", { name: "Open Creator Studio" })).toHaveCount(0);
     await expect(done.getByRole("link", { name: "Become a creator" })).toBeVisible();
     await page.goto("/admin");
     await expect(page.getByText("Team console")).toHaveCount(0);
@@ -140,9 +140,9 @@ test.describe("a customer", () => {
     const phone = randomDemoNumber();
     const before = Date.now() - 1000;
     await page.goto("/creator");
-    await expect(page.getByRole("heading", { name: "Sign in with a code" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Sign in", exact: true })).toBeVisible();
     await page.getByLabel("Mobile number").fill(phone);
-    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByRole("button", { name: "Get code" }).click();
     await expect(page.getByLabel("6-digit code")).toBeVisible({ timeout: 20_000 });
     await enterCode(page, await latestCode(phone, before));
     await page.getByRole("link", { name: "Continue" }).click();
@@ -175,15 +175,15 @@ test.describe("a creator", () => {
     await page.waitForLoadState("networkidle");
     await page.getByRole("link", { name: "Sign in" }).first().click();
     await page.getByLabel("Mobile number").fill(phone);
-    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByRole("button", { name: "Get code" }).click();
     await expect(page.getByLabel("6-digit code")).toBeVisible({ timeout: 20_000 });
     await enterCode(page, await latestCode(phone, before));
     await expect(page.getByTestId("signed-in")).toBeVisible();
     // "Continue" keeps them on the page they were reading; their own area is offered next to it.
     await expect(page.getByRole("link", { name: "Continue" })).toHaveAttribute("href", "/about");
-    await page.getByRole("link", { name: "Open your Creator Studio" }).click();
+    await page.getByRole("link", { name: "Open Creator Studio" }).click();
     await expect(page).toHaveURL(/\/creator$/);
-    await expect(page.getByRole("navigation", { name: "Creator Studio" }).getByRole("link", { name: "Photos" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Creator Studio" }).getByRole("link", { name: "Portfolio" })).toBeVisible();
     // A creator cannot see the console.
     await page.goto("/admin");
     await expect(page.getByText("Team console")).toHaveCount(0);
@@ -197,7 +197,7 @@ test.describe("a creator", () => {
     const before = Date.now() - 1000;
     await page.goto("/creator/photos");
     await page.getByLabel("Mobile number").fill(phone);
-    await page.getByRole("button", { name: "Send code" }).click();
+    await page.getByRole("button", { name: "Get code" }).click();
     await expect(page.getByLabel("6-digit code")).toBeVisible({ timeout: 20_000 });
     await enterCode(page, await latestCode(phone, before));
     await page.getByRole("link", { name: "Continue" }).click();
@@ -215,10 +215,13 @@ test.describe("a creator", () => {
     await expect(page.getByRole("link", { name: "Creator Studio" }).first()).toBeVisible();
     // The header's call to action is theirs now, not an invitation to apply.
     await expect(page.locator("header").getByRole("link", { name: "Join as a Creator" })).toHaveCount(0);
-    // One way into the studio, and no account menu or Sign out on the public site: that is inside the studio.
+    // One way into the studio. Their account menu (notifications, account, sign out) does not repeat it.
     await expect(page.locator("header").getByRole("link", { name: "Creator Studio" })).toHaveCount(1);
-    await expect(page.getByRole("button", { name: "Your account" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Sign out" })).toHaveCount(0);
+    await page.getByRole("button", { name: /^Your account/ }).click();
+    await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: /Notifications/ })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Creator Studio" })).toHaveCount(0);
+    await page.keyboard.press("Escape");
     // And the invitations to apply are gone from the pages they sit on.
     await page.goto("/");
     await expect(page.locator("#join")).toHaveCount(0);

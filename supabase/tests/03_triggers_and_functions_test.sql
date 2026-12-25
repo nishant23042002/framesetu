@@ -211,6 +211,12 @@ select throws_ok($$select public.submit_creator_for_approval()$$, '23514', 'Acce
 select lives_ok($$update public.creators set rights_declared_at = now(), rights_text_version = 'test-1' where id = 'c4000000-0000-4000-8000-000000000001'$$, 'submit: a creator can accept the rights declaration');
 select throws_ok($$select public.submit_creator_for_approval()$$, '23514', 'Add at least 8 portfolio items (you have 0)', 'submit: needs at least 8 portfolio items');
 reset role;
+insert into public.portfolio_items (creator_id, kind, video_provider, video_id, video_url, alt_text, moderation_status)
+values ('c4000000-0000-4000-8000-000000000001', 'video', 'youtube', 'aaaaaaaaaaa', 'https://www.youtube.com/watch?v=aaaaaaaaaaa', 'A test film', 'pending');
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub": "40000000-0000-4000-8000-000000000001", "role": "authenticated"}', true);
+select throws_ok($$select public.submit_creator_for_approval()$$, '23514', 'Add at least 8 portfolio items (you have 0)', 'submit: video links do not count as photos');
+reset role;
 
 insert into public.portfolio_items (creator_id, kind, original_path, moderation_status)
 select 'c4000000-0000-4000-8000-000000000001', 'image', 'private/s-' || g, 'pending' from generate_series(1, 8) g;

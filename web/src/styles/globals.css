@@ -15,8 +15,8 @@
 @import "./how.css";
 @import "./enquiry.css";
 @import "./trust.css";
-@import "./signin.css";
 @import "./about.css";
+@import "./account.css";
 
 /* Mode is chosen by the data-theme attribute on <html>, not by the phone's setting. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

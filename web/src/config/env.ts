@@ -29,6 +29,9 @@ const schema = z.object({
   SEND_SMS_HOOK_SECRET: z.string().min(20).optional(),
   /** Which SmsProvider delivers sign-in codes. See src/lib/otp/registry.ts. */
   SMS_PROVIDER: z.enum(["dev-outbox", "email-code", "twilio", "gateway", "none"]).optional(),
+  /** Razorpay keys for the creator subscription. Both needed; without them production takes no payments. */
+  RAZORPAY_KEY_ID: z.string().min(8).optional(),
+  RAZORPAY_KEY_SECRET: z.string().min(8).optional(),
 });
 
 export type AppEnv = z.infer<typeof schema>["APP_ENV"];
@@ -41,6 +44,8 @@ const parsed = schema.parse({
   SUPABASE_SERVICE_ROLE_KEY: emptyToUndefined(process.env.SUPABASE_SERVICE_ROLE_KEY),
   SEND_SMS_HOOK_SECRET: emptyToUndefined(process.env.SEND_SMS_HOOK_SECRET),
   SMS_PROVIDER: emptyToUndefined(process.env.SMS_PROVIDER),
+  RAZORPAY_KEY_ID: emptyToUndefined(process.env.RAZORPAY_KEY_ID),
+  RAZORPAY_KEY_SECRET: emptyToUndefined(process.env.RAZORPAY_KEY_SECRET),
 });
 
 export const env = parsed;

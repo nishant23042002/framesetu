@@ -1,0 +1,333 @@
+/*
+ * The signed-in person, on every page: the avatar and menu in the header and phone menu, and the notification
+ * drawer and bell. (/account has its own file, account-page.css; the sign-in window is signin.css.) Colours come
+ * from tokens.css, so both themes follow.
+ */
+
+/* ---- Header avatar and account menu -------------------------------------------------------------- */
+.hdr-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+/* Without room for the name, the avatar is the button: no second outline around it. */
+@media (max-width: 1279px) {
+  .hdr-signin-on {
+    padding: 0;
+    box-shadow: none;
+  }
+  .hdr-signin-on .hdr-avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 12.5px;
+  }
+}
+@media (min-width: 1280px) {
+  .hdr-signin.hdr-signin-on {
+    padding: 0 16px 0 6px;
+  }
+}
+.hdr-signin-on[aria-expanded="true"] .hdr-avatar {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--gh-2);
+}
+.hdr-avatar svg {
+  width: 16px;
+  height: 16px;
+}
+.hdr-avatar i,
+.dock-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gh-3);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.hdr-acct-menu {
+  min-width: 252px;
+  border-radius: 14px;
+}
+.hdr-acct-menu .hdr-acct-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 6px;
+  padding: 10px 10px 14px;
+  color: var(--ink);
+  font-size: 14.5px;
+}
+.hdr-acct-who .hdr-avatar {
+  width: 38px;
+  height: 38px;
+  font-size: 13px;
+}
+.hdr-acct-who b {
+  overflow-wrap: anywhere;
+}
+.hdr-acct-menu [role="menuitem"] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.hdr-acct-menu [role="menuitem"] > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--muted);
+}
+.hdr-acct-menu [role="menuitem"] em {
+  margin-left: auto;
+}
+.hdr-acct-menu .hdr-acct-out {
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 8px 8px;
+  color: var(--muted);
+}
+.hdr-acct-menu em,
+.hdr-sheet-me em,
+.nc-list em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+}
+
+/* ---- Phone menu: the signed-in person ------------------------------------------------------------ */
+.hdr-sheet-me {
+  grid-column: 1 / -1;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+.hdr-sheet-me p {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 14px;
+}
+.hdr-sheet-me p span {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-size: 13px;
+  font-weight: 700;
+}
+.hdr-sheet-me > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hdr-sheet-me a,
+.hdr-sheet-me button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* ---- Notification bell and drawer ---------------------------------------------------------------- */
+.nc-bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink);
+}
+.nc-bell em {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+dialog.nc {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(420px, 100vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+dialog.nc::backdrop {
+  background: rgb(5 9 20 / 0.6);
+}
+dialog.nc[open] {
+  animation: nc-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.nc-in {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.nc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 16px 14px 22px;
+  border-bottom: 1px solid var(--line);
+}
+.nc-top h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.nc-x {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--ink);
+}
+.nc-x:hover {
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+.nc-x svg {
+  width: 20px;
+  height: 20px;
+}
+.nc-all {
+  align-self: flex-end;
+  min-height: 40px;
+  margin: 4px 12px 0;
+  padding: 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nc-empty {
+  margin: 0;
+  padding: 24px 22px;
+  color: var(--muted);
+}
+/* A timeline: a filled gold mark is new, a ring has been read. */
+.nc-list {
+  flex: 1;
+  margin: 0;
+  padding: 10px 14px 24px;
+  overflow-y: auto;
+  list-style: none;
+}
+.nc-list li {
+  position: relative;
+  padding: 0 0 6px 26px;
+}
+.nc-list li::before {
+  content: "";
+  position: absolute;
+  top: 17px;
+  left: 4px;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid var(--field-border);
+  border-radius: 50%;
+}
+.nc-list li[data-unread]::before {
+  border-color: #d1ae7c;
+  background: var(--gh-2);
+}
+.nc-list li::after {
+  content: "";
+  position: absolute;
+  top: 34px;
+  bottom: -11px;
+  left: 9px;
+  width: 1px;
+  background: var(--line);
+}
+.nc-list li:last-child::after {
+  display: none;
+}
+.nc-list a {
+  display: grid;
+  gap: 3px;
+  padding: 11px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--ink);
+  transition: background-color 160ms ease;
+}
+.nc-list a:hover {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+.nc-list li[data-unread] a {
+  border-color: var(--line);
+  background: var(--card);
+}
+.nc-list b {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 14px;
+}
+.nc-list span {
+  font-size: 13px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.nc-list time {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+@keyframes nc-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.nc[open] {
+    animation: none;
+  }
+}

@@ -21,7 +21,16 @@ export type SignInErrorCode =
 
 /** Who has just signed in (or is already signed in), for the confirmation view. Nothing private: the contact is masked. */
 export type SignedInInfo = {
+  /** The name when given, otherwise the masked mobile number or email. */
   who: string;
+  /** The full name, or null when the person has not told us yet. */
+  name: string | null;
+  /** True in the first few minutes of a new account, for "welcome" instead of "welcome back". */
+  firstTime: boolean;
+  /** The contact that was proven with a code. */
+  verified: "phone" | "email" | null;
+  /** Unread notifications. */
+  unread: number;
   roles: string[];
   /** Where this person's own area is ("/admin", "/creator" or "/"), so the window can offer the right next step. */
   home: string;

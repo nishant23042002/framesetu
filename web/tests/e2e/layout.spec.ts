@@ -4,7 +4,19 @@ const noHorizontalScroll = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
 
 test.describe("shell layout", () => {
-  for (const path of ["/", "/dev/styleguide"]) {
+  for (const path of [
+    "/",
+    "/dev/styleguide",
+    "/discover",
+    "/c/photography",
+    "/locations/alibag",
+    "/creators/alibag/sahyadri-frames",
+    "/trust",
+    "/faq",
+    "/contact",
+    "/report",
+    "/terms",
+  ]) {
     test(`${path} has no sideways scrolling`, async ({ page }) => {
       await page.goto(path);
       expect(await noHorizontalScroll(page)).toBe(true);
@@ -56,9 +68,8 @@ test.describe("shell layout", () => {
     const hrefs = await links.evaluateAll((els) =>
       els.map((e) => (e as HTMLAnchorElement).getAttribute("href")),
     );
-    expect(hrefs.every((h) => h?.startsWith("/#") || h === "/" || h === "/about" || h === "/sign-in" || h === "/join")).toBe(
-      true,
-    );
+    const built = /^\/(#.*|(about|sign-in|join|discover|trust|faq|contact|report|terms|privacy|cookies)|c\/[a-z-]+|locations\/[a-z-]+)?$/;
+    expect(hrefs.filter((h) => !built.test((h ?? "").split("?")[0]!))).toEqual([]);
     expect(hrefs).toContain("/about");
     expect(await page.locator("body > nav").count()).toBe(1);
   });

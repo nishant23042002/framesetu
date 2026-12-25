@@ -1,0 +1,422 @@
+/*
+ * The creator area's own screens: overview, subscription, packages, enquiries. Prefix ch-.
+ * Plain cards. Phones first. (The Overview has its own stylesheet, studio-overview.css.)
+ */
+.ch {
+  --ch-gold: #c9a063;
+  --ch-r: 22px;
+  display: grid;
+  gap: 18px;
+  max-width: 1040px;
+  color: var(--ink);
+}
+.ch h1,
+.ch h2,
+.ch h3 {
+  margin: 0;
+  font-family: var(--font-display, var(--font-sans));
+  letter-spacing: -0.01em;
+}
+.ch-eyebrow {
+  margin: 0;
+  font: 600 11px/1.2 var(--font-sans);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.ch-lead {
+  margin: 6px 0 0;
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+.ch-fine {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.ch-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ch-head h1 {
+  margin-top: 8px;
+  font-size: clamp(26px, 5vw, 36px);
+  line-height: 1.1;
+}
+.ch-warn {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.ch-err {
+  margin: 8px 0 0;
+  color: var(--danger);
+  font-size: 14px;
+}
+.ch-ok {
+  color: var(--ok);
+  font-size: 14px;
+}
+
+/* Buttons */
+.ch-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: 600 15px/1 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 160ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 160ms ease;
+}
+.ch-btn:active {
+  transform: scale(0.97);
+}
+.ch-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.ch-btn:focus-visible {
+  outline: 3px solid var(--gh-2);
+  outline-offset: 3px;
+}
+.ch-btn-quiet {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--field-border);
+}
+.ch-btn-add {
+  justify-self: start;
+}
+
+/* A plain card */
+.ch-card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 20px 18px;
+  border-radius: var(--ch-r);
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--shadow-card);
+}
+.ch-card h2 {
+  font-size: 19px;
+}
+
+/* Subscription */
+.ch-plan {
+  display: grid;
+  gap: 18px;
+  padding: 22px 20px;
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--shadow-card);
+  border-top: 4px solid var(--ch-gold);
+}
+.ch-plan[data-state="active"] {
+  border-top-color: var(--ok);
+}
+.ch-plan[data-state="ending"] {
+  border-top-color: var(--warn);
+}
+.ch-plan[data-state="lapsed"] {
+  border-top-color: var(--danger);
+}
+.ch-price {
+  margin: 12px 0 0;
+  font: 500 15px/1 var(--font-sans);
+  color: var(--muted);
+}
+.ch-price b {
+  color: var(--ink);
+  font: 700 clamp(38px, 9vw, 54px) / 1 var(--font-sans);
+  letter-spacing: -0.03em;
+}
+.ch-valid {
+  margin: 10px 0 0;
+  font-size: 15.5px;
+}
+.ch-plan-act {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 8px;
+}
+.ch-plan-act small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.ch-chip {
+  display: inline-block;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 600 11.5px/1 var(--font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ch-chip[data-state="active"] {
+  background: color-mix(in srgb, var(--ok) 18%, transparent);
+  color: var(--ok);
+}
+.ch-chip[data-state="ending"] {
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+  color: var(--warn);
+}
+.ch-chip[data-state="lapsed"] {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+.ch-two {
+  display: grid;
+  gap: 12px;
+}
+.ch-list {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding-left: 20px;
+  list-style: disc;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.ch-list li::marker {
+  color: var(--ch-gold);
+}
+.ch-scroll {
+  overflow-x: auto;
+}
+.ch-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+}
+.ch-table th,
+.ch-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.ch-table thead th {
+  color: var(--muted);
+  font: 600 11px/1 var(--font-sans);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.ch-table tbody th {
+  font-weight: 500;
+}
+.ch-table-wide {
+  min-width: 560px;
+}
+@media (min-width: 720px) {
+  .ch-plan {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: center;
+    padding: 28px 30px;
+  }
+  .ch-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The test checkout (development and staging only) */
+.ch-dialog {
+  inset: 0;
+  margin: auto;
+  width: min(92vw, 420px);
+  padding: 24px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow-lift);
+}
+.ch-dialog::backdrop {
+  background: rgb(10 18 36 / 0.55);
+}
+.ch-dialog h2 {
+  margin: 8px 0;
+  font-size: 26px;
+}
+.ch-dialog p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.ch-dialog .ch-eyebrow {
+  color: var(--warn);
+}
+.ch-dialog-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+/* Empty states */
+.ch-empty {
+  justify-items: start;
+  gap: 10px;
+  padding: 26px 22px;
+}
+.ch-empty p {
+  margin: 0;
+  max-width: 58ch;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.55;
+}
+.ch-empty-mark {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--golden-hour);
+  opacity: 0.9;
+}
+
+/* Packages */
+.ch-pkgs {
+  display: grid;
+  gap: 14px;
+}
+.ch-pkg {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-radius: var(--ch-r);
+  background: var(--card);
+  box-shadow:
+    0 0 0 1px var(--line),
+    var(--shadow-card);
+}
+.ch-pkg[data-off] {
+  opacity: 0.72;
+}
+.ch-pkg-top {
+  display: grid;
+  gap: 12px;
+  align-items: end;
+}
+.ch-pkg-nums {
+  align-items: start;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.ch-fld {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+}
+.ch-fld > span {
+  font: 600 13px/1.2 var(--font-sans);
+}
+.ch-fld small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.ch-grow {
+  flex: 1;
+}
+.ch-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 14px;
+}
+.ch-switch input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--btn-bg);
+}
+.ch-pkg-act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+@media (min-width: 720px) {
+  .ch-pkg-top {
+    grid-template-columns: 1fr auto;
+  }
+}
+@media (max-width: 520px) {
+  .ch-pkg-nums {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Logo */
+.ch-logo {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+.ch-logo img,
+.ch-logo-ph {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 24px;
+  object-fit: cover;
+  background: var(--golden-hour);
+  color: #0a1224;
+  font: 700 26px/1 var(--font-sans);
+}
+.ch-logo-act {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-btn {
+    transition: none;
+  }
+}
+
+/* Admin: record a payment by hand */
+.ch-manual {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ch-manual input {
+  flex: 1 1 150px;
+  min-height: 40px;
+}
+.ch-manual .ch-btn {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+}

@@ -119,6 +119,9 @@ export function Header({
     kbdNavigate: t("header.kbdNavigate"),
     kbdSelect: t("header.kbdSelect"),
     kbdClose: t("header.kbdClose"),
+    notifications: t("header.notifications"),
+    myAccount: t("header.myAccount"),
+    signOut: t("header.signOut"),
   };
 
   const categories = links.find((l) => l.id === "categories");
@@ -180,6 +183,7 @@ export function Header({
       adminHref={localizedPath(locale, "/admin")}
       creatorHref={localizedPath(locale, "/creator")}
       joinHref={joinHref}
+      accountHref={localizedPath(locale, "/account")}
       labels={{
         signIn: copy.signIn,
         account: t("header.account"),
@@ -188,6 +192,9 @@ export function Header({
         becomeCreator: t("header.becomeCreator"),
         application: t("header.yourApplication"),
         signOut: t("header.signOut"),
+        notifications: t("header.notifications"),
+        myAccount: t("header.myAccount"),
+        unread: t("header.unread", { n: "{n}" }),
         join: copy.join,
       }}
     />
@@ -255,12 +262,16 @@ export function Header({
         cta={cta}
         searchIcon={<SearchIcon strokeWidth={1.5} />}
         joinHref={joinHref}
+        accountHref={localizedPath(locale, "/account")}
+        adminAccountHref={localizedPath(locale, "/admin/account")}
         ownAreas={{
           creator: { href: localizedPath(locale, "/creator"), label: t("header.creatorArea") },
           team: { href: localizedPath(locale, "/admin"), label: t("header.adminConsole") },
         }}
         signInHref={signInHref}
         craftHref={categories?.href ?? null}
+        searchHref={on.discover ? localizedPath(locale, "/discover") : null}
+        craftBase={on.discover ? localizedPath(locale, "/c") : null}
         copy={copy}
         suggestions={suggestions}
         popular={popular}

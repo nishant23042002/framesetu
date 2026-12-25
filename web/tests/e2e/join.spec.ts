@@ -4,10 +4,10 @@ import {
   assertLocalStack,
   createApplication,
   deleteApplicationsOf,
-  deleteSampleApplications,
   freshAccount,
   enterCode,
   latestCode,
+  profileByPhone,
   randomDemoNumber,
   signInAt,
 } from "./support/supabase";
@@ -25,9 +25,14 @@ test.beforeEach(async ({ context }) => {
   await context.setExtraHTTPHeaders({ "x-forwarded-for": ip });
 });
 
-// The application test leaves a row in the local review queue; remove it.
+// The application test leaves rows in the local review queue; it removes only its own, because other test files run at
+// the same time and their applications carry the same sample number.
+const applied: string[] = [];
 test.afterEach(async () => {
-  await deleteSampleApplications();
+  for (const phone of applied.splice(0)) {
+    const person = await profileByPhone(phone);
+    if (person) await deleteApplicationsOf(String(person.id));
+  }
 });
 
 test.describe("Join as a Creator", () => {
@@ -85,6 +90,7 @@ test.describe("Join as a Creator", () => {
   test("an applicant fills the application and sends it", async ({ page, isMobile }) => {
     test.skip(isMobile, "the long form is checked once, on the desktop project");
     const phone = randomDemoNumber();
+    applied.push(phone);
     const before = Date.now() - 1000;
     await askForCode(page, phone);
     await enterCode(page, await latestCode(phone, before));
@@ -95,8 +101,12 @@ test.describe("Join as a Creator", () => {
     // The form itself has no shortcut (it is what customers get); the development helper fills it with sample answers.
     await expect(page.getByRole("button", { name: "Use sample answers" })).toHaveCount(0);
     await page.getByRole("button", { name: "Dev", exact: true }).click();
-    await page.getByRole("button", { name: "Fill with sample answers" }).click();
-    for (let i = 0; i < 8; i++) await page.getByRole("button", { name: "Next", exact: true }).click();
+    // The form hears the helper only once it has loaded, so ask again until the answers are in.
+    await expect(async () => {
+      await page.getByRole("button", { name: "Fill with sample answers" }).click();
+      await expect(page.getByRole("button", { name: "Next", exact: true })).toBeEnabled({ timeout: 1000 });
+    }).toPass();
+    for (let i = 0; i < 9; i++) await page.getByRole("button", { name: "Next", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Check and send" })).toBeVisible();
 
     // Sending is switched off until all three confirmations are ticked.
@@ -105,10 +115,19 @@ test.describe("Join as a Creator", () => {
     for (const box of await page.getByRole("checkbox").all()) await box.check();
     await send.click();
 
-    await expect(page.getByRole("heading", { name: "Your application is with the team" })).toBeVisible({ timeout: 20_000 });
+    const received = page.getByRole("heading", { name: /Application Received/ });
+    await expect(received).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText(/^FSA-[0-9A-F]{8}$/)).toBeVisible();
     // The form does not come back: a second application is not possible while one is waiting.
     await page.reload();
-    await expect(page.getByRole("heading", { name: "Your application is with the team" })).toBeVisible();
+    await expect(received).toBeVisible();
     await expect(page.getByRole("button", { name: "Send my application" })).toHaveCount(0);
+
+    // It can be taken back, after being asked once more, and sent again.
+    await page.getByRole("button", { name: "Withdraw application" }).click();
+    await page.getByRole("button", { name: "Yes, withdraw it" }).click();
+    await expect(page.getByRole("heading", { name: "You withdrew this application" })).toBeVisible({ timeout: 20_000 });
+    await page.getByRole("link", { name: "Send a new application" }).click();
+    await expect(page.getByRole("heading", { name: "Tell us who you are" })).toBeVisible();
   });
 });

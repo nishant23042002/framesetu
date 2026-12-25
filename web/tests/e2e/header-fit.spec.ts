@@ -236,7 +236,9 @@ test.describe("header search and links", () => {
     await expect(input).toBeFocused();
     await expect(page.locator("dialog").getByRole("option", { name: "Our Story" })).toBeVisible();
     await input.fill("zzzz-nothing");
-    await expect(page.locator("dialog").getByText("No match yet.")).toBeVisible();
+    // With nothing else to offer, what was typed can still be searched.
+    await expect(page.locator("dialog").getByRole("option")).toHaveCount(1);
+    await expect(page.locator("dialog").getByRole("option", { name: "zzzz-nothing" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(page.locator("dialog")).toHaveCount(0);
   });

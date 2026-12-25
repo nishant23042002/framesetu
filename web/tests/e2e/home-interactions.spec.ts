@@ -45,16 +45,15 @@ test("on a phone, a tap on a card peeking out behind the top one brings it to th
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
 
-test("search preview explains that results arrive later", async ({ page }) => {
+test("the hero search opens the creators that match", async ({ page }) => {
   await page.goto("/");
   await page
     .getByRole("combobox", { name: "Search services, styles, places or creators" })
     .fill("Bridal Makeup");
   await expect(page.getByRole("listbox")).toBeVisible();
   await page.getByRole("search").getByRole("button", { name: "Search" }).click(); // the hero form, not the header button
-  await expect(
-    page.getByText("Search results are built in the next update.", { exact: false }),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/\/discover\?q=Bridal(\+|%20)Makeup$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Find your creator");
 });
 
 test("the inspiration feed filters by craft, and its viewer steps through the works", async ({ page }) => {

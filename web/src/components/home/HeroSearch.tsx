@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useState, type FormEvent, type KeyboardEvent } from "react";
 import { SearchIcon } from "@/components/ui/icons";
 
@@ -21,20 +22,24 @@ export type SearchSuggestion = { group: "services" | "styles" | "places"; label:
 type Group = { key: string; title: string; items: string[] };
 
 /**
- * The smart search bar: the box and the typeahead only. Real search (results, typo tolerance, filters)
- * is built in M2b, so a submit shows a plain note instead of results and nothing is invented. The
- * suggestions are real service, style and place names from the database. They open above the deck
- * (z-index) and work with the arrow keys, Enter and Escape.
+ * The smart search bar: the box and the typeahead. A search (or a chosen suggestion) goes to the creator
+ * list at `action`; without one, a plain note says search is coming. The suggestions are real service, style
+ * and place names from the database. They open above the deck (z-index) and work with the arrow keys, Enter
+ * and Escape.
  */
 export function HeroSearch({
   suggestions,
   popular,
   copy,
+  action,
 }: {
   suggestions: SearchSuggestion[];
   popular: string[];
   copy: SearchCopy;
+  /** The page that lists search results. */
+  action?: string;
 }) {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -80,10 +85,17 @@ export function HeroSearch({
   const flat = groups.flatMap((g) => g.items);
   const showList = open && (groups.length > 0 || query.trim().length > 0);
 
+  function search(text: string) {
+    if (!action) return setNote(true);
+    const q = text.trim();
+    router.push(q ? `${action}?q=${encodeURIComponent(q)}` : action);
+  }
+
   function choose(label: string) {
     setQuery(label);
     setOpen(false);
     setActive(-1);
+    if (action) search(label);
   }
 
   function onKey(e: KeyboardEvent<HTMLInputElement>) {
@@ -106,7 +118,7 @@ export function HeroSearch({
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     setOpen(false);
-    setNote(true);
+    search(query);
   }
 
   let counter = -1;
